@@ -44,8 +44,10 @@ class ReliabilityITCase {
 	static void setUpBeforeClass() throws Exception {
 		var url = ReliabilityITCase.class.getResource("/spinn4.json");
 		var mapper = MapperFactory.createMapper();
-		var fromJson = mapper.readValue(url, MachineBean.class);
-		jsonMachine = new Machine(fromJson);
+		try (var stream = url.openStream()) {
+			var fromJson = mapper.readValue(stream, MachineBean.class);
+			jsonMachine = new Machine(fromJson);
+		}
 	}
 
 	private static final int REPETITIONS = 8;

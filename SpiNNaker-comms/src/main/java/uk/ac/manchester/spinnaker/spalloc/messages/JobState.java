@@ -17,8 +17,8 @@ package uk.ac.manchester.spinnaker.spalloc.messages;
 
 import jakarta.validation.constraints.Positive;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
 import com.google.errorprone.annotations.Immutable;
 
 /**

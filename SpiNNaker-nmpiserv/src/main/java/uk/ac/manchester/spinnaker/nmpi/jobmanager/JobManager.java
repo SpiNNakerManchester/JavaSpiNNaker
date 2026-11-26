@@ -59,8 +59,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import uk.ac.manchester.spinnaker.nmpi.machinemanager.MachineManager;
 import uk.ac.manchester.spinnaker.nmpi.model.job.JobMachineAllocated;

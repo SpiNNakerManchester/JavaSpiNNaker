@@ -16,13 +16,16 @@
 package uk.ac.manchester.spinnaker.spalloc;
 
 import java.io.IOException;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 /**
  * A deserialiser which deserialises classes based on unique properties that
@@ -33,7 +36,6 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
  *            The type of values being deserialised.
  */
 class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
-	private static final long serialVersionUID = 1L;
 
 	private final Map<String, Class<? extends T>> registry = new HashMap<>();
 
@@ -65,7 +67,6 @@ class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
 		if (type == null) {
 			throw new IllegalArgumentException("type must be non-null");
 		}
-
 		registry.put(propertyName, type);
 	}
 
@@ -77,9 +78,9 @@ class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
 	 * @return The class, or {@code null} if nothing matches (i.e., if we've
 	 *         gone through the iterator and had no matches).
 	 */
-	private Class<? extends T> getTargetClass(Iterator<String> elementNames) {
-		while (elementNames.hasNext()) {
-			var cls = registry.get(elementNames.next());
+	private Class<? extends T> getTargetClass(Collection<String> elementNames) {
+		for (var elementName : elementNames) {
+			var cls = registry.get(elementName);
 			if (cls != null) {
 				return cls;
 			}
@@ -104,12 +105,16 @@ class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
 	 */
 	@Override
 	public T deserialize(JsonParser parser, DeserializationContext context)
-			throws IOException {
-		var root = parser.readValueAsTree();
-		var cls = getTargetClass(root.fieldNames());
+			throws JacksonException {
+		var rootTree = parser.readValueAsTree();
+		if (!(rootTree instanceof JsonNode)) {
+			throw DatabindException.from(parser, "Not a JsonNode: " + rootTree);
+		}
+		var root = (JsonNode) rootTree;
+		var cls = getTargetClass(root.propertyNames());
 		if (cls == null) {
 			return null;
 		}
-		return parser.getCodec().treeToValue(root, cls);
+		return context.readTreeAsValue(root, cls);
 	}
 }

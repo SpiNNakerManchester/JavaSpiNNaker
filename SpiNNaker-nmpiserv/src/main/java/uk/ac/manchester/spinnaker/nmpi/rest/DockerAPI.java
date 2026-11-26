@@ -21,7 +21,10 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.EOFException;
 import java.io.IOException;
-import java.util.List;
+
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -31,11 +34,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
-
-import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 /**
  * Interface to the Docker API.
@@ -157,9 +155,11 @@ public interface DockerAPI {
 	 * @return A proxy of the API.
 	 */
 	static DockerAPI createClient(String url) {
-		var mapper = new ObjectMapper();
-		return JAXRSClientFactory.create(url, DockerAPI.class,
-				List.of(new JacksonJsonProvider(mapper)));
+		RestClient restClient = RestClient.create(url);
+		RestClientAdapter adapter = RestClientAdapter.create(restClient);
+		HttpServiceProxyFactory factory =
+				HttpServiceProxyFactory.builderFor(adapter).build();
+		return factory.createClient(DockerAPI.class);
 	}
 
 	/**

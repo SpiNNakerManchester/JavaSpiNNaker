@@ -33,7 +33,7 @@ import java.util.StringJoiner;
 
 import org.keycloak.representations.AccessTokenResponse;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Developer credentials for initial access to client registration using the

@@ -22,10 +22,10 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
 
 /**
  * A deserialiser which deserialises classes based on unique properties that
@@ -36,7 +36,6 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
  *      The type of values being deserialised.
  */
 public class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
-	private static final long serialVersionUID = 1L;
 
 	/**
 	 * The registry of known elements.
@@ -79,7 +78,7 @@ public class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
 	@Override
 	public T deserialize(final JsonParser parser,
 			final DeserializationContext context)
-			throws IOException, JsonProcessingException {
+			throws JacksonException {
 		final var root = parser.readValueAsTree();
 		final var elementsIterator = root.fieldNames();
 		while (elementsIterator.hasNext()) {

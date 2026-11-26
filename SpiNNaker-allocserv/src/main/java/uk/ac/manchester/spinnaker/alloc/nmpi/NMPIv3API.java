@@ -15,7 +15,7 @@
  */
 package uk.ac.manchester.spinnaker.alloc.nmpi;
 
-import static com.fasterxml.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
+import static tools.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
 
 import java.util.List;
 
@@ -31,7 +31,7 @@ import jakarta.ws.rs.QueryParam;
 
 import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 /**

@@ -16,7 +16,7 @@
 package uk.ac.manchester.spinnaker.nmpi.machinemanager.responses;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A response that is the successful result of a request.

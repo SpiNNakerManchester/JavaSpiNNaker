@@ -15,9 +15,10 @@
  */
 package uk.ac.manchester.spinnaker.spalloc;
 
-import static com.fasterxml.jackson.databind.DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY;
-import static com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
-import static com.fasterxml.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
+import static tools.jackson.databind.DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY;
+import static tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
+import static tools.jackson.databind.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES;
+import static tools.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
 import static java.lang.Integer.parseInt;
 import static org.slf4j.LoggerFactory.getLogger;
 import static uk.ac.manchester.spinnaker.spalloc.JobConstants.KEEPALIVE_PROPERTY;
@@ -39,8 +40,9 @@ import java.util.Set;
 
 import org.slf4j.Logger;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 import com.google.errorprone.annotations.MustBeClosed;
 
 import uk.ac.manchester.spinnaker.machine.HasChipLocation;
@@ -174,14 +176,13 @@ public class SpallocClient extends SpallocConnection implements SpallocAPI {
 	 * @return The Object Mapper used by the Spalloc client,
 	 */
 	public static ObjectMapper createMapper() {
-		var mapper = new ObjectMapper();
-		var module = new SimpleModule();
-		module.addDeserializer(Response.class, new ResponseDeserializer());
-		mapper.registerModule(module);
-		mapper.setPropertyNamingStrategy(SNAKE_CASE);
-		mapper.configure(FAIL_ON_UNKNOWN_PROPERTIES, false);
-		mapper.configure(ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-		return mapper;
+		return JsonMapper.builder().addModule(new SimpleModule()
+				.addDeserializer(Response.class, new ResponseDeserializer()))
+				.propertyNamingStrategy(SNAKE_CASE)
+				.configure(FAIL_ON_UNKNOWN_PROPERTIES, false)
+				.configure(ACCEPT_SINGLE_VALUE_AS_ARRAY, true)
+				.configure(FAIL_ON_NULL_FOR_PRIMITIVES, false)
+				.build();
 	}
 
 	@Override
@@ -454,8 +455,6 @@ public class SpallocClient extends SpallocConnection implements SpallocAPI {
 
 	private static class ResponseDeserializer
 			extends PropertyBasedDeserialiser<Response> {
-		// This class should never be serialised
-		private static final long serialVersionUID = 1L;
 
 		ResponseDeserializer() {
 			super(Response.class);

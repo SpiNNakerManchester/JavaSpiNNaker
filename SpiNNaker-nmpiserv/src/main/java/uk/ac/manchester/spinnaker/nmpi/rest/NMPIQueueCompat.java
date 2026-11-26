@@ -27,9 +27,9 @@ import jakarta.ws.rs.QueryParam;
 import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 import uk.ac.manchester.spinnaker.nmpi.model.NMPILog;
-import uk.ac.manchester.spinnaker.nmpi.model.QueueEmpty;
+import uk.ac.manchester.spinnaker.nmpi.model.QueueEmptyCompat;
 import uk.ac.manchester.spinnaker.nmpi.model.QueueJobCompat;
-import uk.ac.manchester.spinnaker.nmpi.model.QueueNextResponse;
+import uk.ac.manchester.spinnaker.nmpi.model.QueueNextResponseCompat;
 import uk.ac.manchester.spinnaker.nmpi.rest.utils.CustomJacksonJsonProvider;
 import uk.ac.manchester.spinnaker.nmpi.rest.utils.JAXRSClientCreator;
 import uk.ac.manchester.spinnaker.nmpi.rest.utils.PropertyBasedDeserialiser;
@@ -69,7 +69,7 @@ public interface NMPIQueueCompat {
 	@GET
 	@Path("queue/submitted/next/{hardware}/")
 	@Produces("application/json")
-	QueueNextResponse getNextJob(
+	QueueNextResponseCompat getNextJob(
 			@HeaderParam("Authorization") String authHeader,
 			@PathParam("hardware") String hardware);
 
@@ -141,7 +141,7 @@ public interface NMPIQueueCompat {
 	 */
 	static JacksonJsonProvider createProvider() {
 		var provider = new CustomJacksonJsonProvider();
-		provider.addDeserialiser(QueueNextResponse.class,
+		provider.addDeserialiser(QueueNextResponseCompat.class,
 				new NMPIQueueResponseDeserialiserCompat());
 		return provider;
 	}
@@ -152,13 +152,13 @@ public interface NMPIQueueCompat {
  */
 @SuppressWarnings("serial")
 class NMPIQueueResponseDeserialiserCompat
-		extends PropertyBasedDeserialiser<QueueNextResponse> {
+		extends PropertyBasedDeserialiser<QueueNextResponseCompat> {
 	/**
 	 * Make a deserialiser.
 	 */
 	NMPIQueueResponseDeserialiserCompat() {
-		super(QueueNextResponse.class);
+		super(QueueNextResponseCompat.class);
 		register("id", QueueJobCompat.class);
-		register("warning", QueueEmpty.class);
+		register("warning", QueueEmptyCompat.class);
 	}
 }

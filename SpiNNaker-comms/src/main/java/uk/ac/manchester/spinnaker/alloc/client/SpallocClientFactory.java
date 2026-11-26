@@ -15,8 +15,9 @@
  */
 package uk.ac.manchester.spinnaker.alloc.client;
 
-import static com.fasterxml.jackson.databind.PropertyNamingStrategies.KEBAB_CASE;
-import static com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS;
+import static tools.jackson.databind.PropertyNamingStrategies.KEBAB_CASE;
+import static tools.jackson.databind.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES;
+import static tools.jackson.databind.cfg.DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS;
 import static java.lang.Integer.toUnsignedString;
 import static java.lang.String.format;
 import static java.lang.Thread.sleep;
@@ -56,8 +57,8 @@ import java.util.stream.Stream;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.errorprone.annotations.MustBeClosed;
 import com.google.errorprone.annotations.concurrent.GuardedBy;
 
@@ -119,8 +120,8 @@ public class SpallocClientFactory {
 	/** Used to convert to/from JSON. */
 	static final JsonMapper JSON_MAPPER = JsonMapper.builder()
 			.findAndAddModules().disable(WRITE_DATES_AS_TIMESTAMPS)
-			.addModule(new JavaTimeModule())
-			.propertyNamingStrategy(KEBAB_CASE).build();
+			.propertyNamingStrategy(KEBAB_CASE)
+			.configure(FAIL_ON_NULL_FOR_PRIMITIVES, false).build();
 
 	private final URI baseUrl;
 
@@ -187,7 +188,7 @@ public class SpallocClientFactory {
 
 		try {
 			return JSON_MAPPER.readValue(json, cls);
-		} catch (IOException e) {
+		} catch (JacksonException e) {
 			log.error("Error while reading json {}", json);
 			throw e;
 		}

@@ -25,6 +25,8 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.module.SimpleModule;
 
 import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
@@ -139,11 +141,11 @@ public interface NMPIQueue {
 	 *
 	 * @return The provider.
 	 */
-	static JacksonJsonProvider createProvider() {
-		var provider = new CustomJacksonJsonProvider();
-		provider.addDeserialiser(QueueNextResponse.class,
+	static JacksonModule createModule() {
+		var module = new SimpleModule();
+		module.addDeserializer(QueueNextResponse.class,
 				new NMPIQueueResponseDeserialiser());
-		return provider;
+		return module;
 	}
 }
 

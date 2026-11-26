@@ -15,18 +15,15 @@
  */
 package uk.ac.manchester.spinnaker.nmpi.rest.utils;
 
-import static org.apache.cxf.transports.http.configuration.ConnectionType.CLOSE;
-import static com.fasterxml.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
-
 import java.util.List;
 
-import org.apache.cxf.jaxrs.client.ClientConfiguration;
-import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
-import org.apache.cxf.jaxrs.client.WebClient;
-import org.apache.cxf.transport.http.HTTPConduit;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Creates JAX-RS clients with default settings.
@@ -42,18 +39,23 @@ public abstract class JAXRSClientCreator {
 	 *            The base URL of the REST service.
 	 * @param clazz
 	 *            The interface class of the REST service.
-	 * @param provider
-	 * 		      The JSON provider to use for serialization/deserialization.
+	 * @param modules
+	 * 		      Additional modules to register with the JSON mapper.
 	 * @return A client proxy for the REST service.
 	 */
 	public static <T> T createClient(String url, Class<T> clazz,
-			JacksonJsonProvider provider) {
-		var proxy = JAXRSClientFactory.create(url, clazz,
-				List.of(provider), true);
-		ClientConfiguration config = WebClient.getConfig(proxy);
-		HTTPConduit conduit = config.getHttpConduit();
-		conduit.getClient().setConnection(CLOSE);
-		return proxy;
+			List<JacksonModule> modules) {
+		var builder = RestClient.builder().baseUrl(url);
+		if (!modules.isEmpty()) {
+			builder.configureMessageConverters(c -> {
+				c.addCustomConverter(new JacksonJsonHttpMessageConverter(
+						JsonMapper.builder().addModules(modules)));
+			});
+		}
+		var restClient = builder.build();
+		var adapter = RestClientAdapter.create(restClient);
+		var factory = HttpServiceProxyFactory.builderFor(adapter).build();
+		return factory.createClient(clazz);
 	}
 
 	/**
@@ -69,7 +71,6 @@ public abstract class JAXRSClientCreator {
 	 * @return A client proxy for the REST service.
 	 */
 	public static <T> T createClient(String url, Class<T> clazz) {
-		return createClient(url, clazz, new JacksonJsonProvider(
-				new ObjectMapper().setPropertyNamingStrategy(SNAKE_CASE)));
+		return createClient(url, clazz, List.of());
 	}
 }

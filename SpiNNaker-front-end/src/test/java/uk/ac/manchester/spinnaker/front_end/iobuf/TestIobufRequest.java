@@ -24,7 +24,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
+import tools.jackson.databind.exc.ValueInstantiationException;
 
 import uk.ac.manchester.spinnaker.machine.ChipLocation;
 

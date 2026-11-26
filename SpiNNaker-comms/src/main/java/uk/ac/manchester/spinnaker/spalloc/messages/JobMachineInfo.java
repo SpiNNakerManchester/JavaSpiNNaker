@@ -19,8 +19,8 @@ import static uk.ac.manchester.spinnaker.utils.CollectionUtils.copy;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
 
 /**
  * A description of a machine associated with a job, in terms of width, height,

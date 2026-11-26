@@ -18,15 +18,16 @@ package uk.ac.manchester.spinnaker.machine.board;
 import static java.lang.Integer.compare;
 import static java.lang.Integer.parseInt;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.errorprone.annotations.Immutable;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Physical board coordinates. The {@code cabinet} and {@code frame} (with
@@ -50,157 +51,156 @@ import com.google.errorprone.annotations.Immutable;
 @Immutable
 @JsonDeserialize(using = PhysicalCoords.Deserializer.class)
 public final class PhysicalCoords implements Comparable<PhysicalCoords> {
-	/** Cabinet number. */
-	@ValidCabinetNumber
-	public final int c;
+    /** Cabinet number. */
+    @ValidCabinetNumber
+    public final int c;
 
-	/** Frame number. */
-	@ValidFrameNumber
-	public final int f;
+    /** Frame number. */
+    @ValidFrameNumber
+    public final int f;
 
-	/** Board number. */
-	@ValidBoardNumber
-	public final int b;
+    /** Board number. */
+    @ValidBoardNumber
+    public final int b;
 
-	/**
-	 * Create an instance.
-	 *
-	 * @param c
-	 *            Cabinet number.
-	 * @param f
-	 *            Frame number.
-	 * @param b
-	 *            Board number.
-	 */
-	@JsonCreator
-	public PhysicalCoords(@JsonProperty("c") int c, @JsonProperty("f") int f,
-			@JsonProperty("b") int b) {
-		this.c = c;
-		this.f = f;
-		this.b = b;
-	}
+    /**
+     * Create an instance.
+     *
+     * @param c
+     *            Cabinet number.
+     * @param f
+     *            Frame number.
+     * @param b
+     *            Board number.
+     */
+    @JsonCreator
+    public PhysicalCoords(@JsonProperty("c") int c, @JsonProperty("f") int f,
+            @JsonProperty("b") int b) {
+        this.c = c;
+        this.f = f;
+        this.b = b;
+    }
 
-	private static final Pattern PATTERN =
-			Pattern.compile("^\\[c:(\\d+),f:(\\d+),b:(\\d+)\\]$");
+    private static final Pattern PATTERN =
+            Pattern.compile("^\\[c:(\\d+),f:(\\d+),b:(\\d+)\\]$");
 
-	/**
-	 * Create an instance from its serial form. The serial form (where the
-	 * numbers may vary) is:
-	 *
-	 * <pre>
-	 * [c:34,f:12,b:23]
-	 * </pre>
-	 *
-	 * @param serialForm
-	 *            The form to deserialise.
-	 * @throws IllegalArgumentException
-	 *             If the string is not in the right form.
-	 */
-	@JsonCreator
-	public PhysicalCoords(String serialForm) {
-		var m = PATTERN.matcher(serialForm);
-		if (!m.matches()) {
-			throw new IllegalArgumentException("bad argument: " + serialForm);
-		}
-		int idx = 0;
-		c = parseInt(m.group(++idx));
-		f = parseInt(m.group(++idx));
-		b = parseInt(m.group(++idx));
-	}
+    /**
+     * Create an instance from its serial form. The serial form (where the
+     * numbers may vary) is:
+     *
+     * <pre>
+     * [c:34,f:12,b:23]
+     * </pre>
+     *
+     * @param serialForm
+     *            The form to deserialise.
+     * @throws IllegalArgumentException
+     *             If the string is not in the right form.
+     */
+    @JsonCreator
+    public PhysicalCoords(String serialForm) {
+        var m = PATTERN.matcher(serialForm);
+        if (!m.matches()) {
+            throw new IllegalArgumentException("bad argument: " + serialForm);
+        }
+        int idx = 0;
+        c = parseInt(m.group(++idx));
+        f = parseInt(m.group(++idx));
+        b = parseInt(m.group(++idx));
+    }
 
-	@Override
-	public boolean equals(Object obj) {
-		if (obj instanceof PhysicalCoords) {
-			var other = (PhysicalCoords) obj;
-			return c == other.c && f == other.f && b == other.b;
-		}
-		return false;
-	}
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof PhysicalCoords) {
+            var other = (PhysicalCoords) obj;
+            return c == other.c && f == other.f && b == other.b;
+        }
+        return false;
+    }
 
-	@Override
-	public int hashCode() {
-		return c * 25 + f * 5 + b;
-	}
+    @Override
+    public int hashCode() {
+        return c * 25 + f * 5 + b;
+    }
 
-	@Override
-	public String toString() {
-		return "[c:" + c + ",f:" + f + ",b:" + b + "]";
-	}
+    @Override
+    public String toString() {
+        return "[c:" + c + ",f:" + f + ",b:" + b + "]";
+    }
 
-	/**
-	 * {@return The coordinates of the BMP that manages this board}
-	 */
-	@JsonIgnore
-	public BMPCoords getBmpCoords() {
-		return new BMPCoords(c, f);
-	}
+    /**
+     * {@return The coordinates of the BMP that manages this board}
+     */
+    @JsonIgnore
+    public BMPCoords getBmpCoords() {
+        return new BMPCoords(c, f);
+    }
 
-	@Override
-	public int compareTo(PhysicalCoords other) {
-		int cmp = compare(c, other.c);
-		if (cmp != 0) {
-			return cmp;
-		}
-		cmp = compare(f, other.f);
-		if (cmp != 0) {
-			return cmp;
-		}
-		return compare(b, other.b);
-	}
+    @Override
+    public int compareTo(PhysicalCoords other) {
+        int cmp = compare(c, other.c);
+        if (cmp != 0) {
+            return cmp;
+        }
+        cmp = compare(f, other.f);
+        if (cmp != 0) {
+            return cmp;
+        }
+        return compare(b, other.b);
+    }
 
-	/** JSON deserializer for {@link PhysicalCoords}. */
-	static final class Deserializer extends DeserializerHelper<PhysicalCoords> {
-		private static final long serialVersionUID = 1L;
+    /** JSON deserializer for {@link PhysicalCoords}. */
+    static final class Deserializer extends DeserializerHelper<PhysicalCoords> {
 
-		Deserializer() {
-			super(PhysicalCoords.class);
-		}
+        Deserializer() {
+            super(PhysicalCoords.class);
+        }
 
-		@Override
-		PhysicalCoords deserializeArray() throws IOException {
-			int c = getNextIntOfArray();
-			int f = getNextIntOfArray();
-			int b = getNextIntOfArray();
-			requireEndOfArray();
-			return new PhysicalCoords(c, f, b);
-		}
+        @Override
+        PhysicalCoords deserializeArray() throws JacksonException {
+            int c = getNextIntOfArray();
+            int f = getNextIntOfArray();
+            int b = getNextIntOfArray();
+            requireEndOfArray();
+            return new PhysicalCoords(c, f, b);
+        }
 
-		@Override
-		PhysicalCoords deserializeObject() throws IOException {
-			Integer c = null, f = null, b = null;
-			String name;
-			while ((name = getNextFieldName()) != null) {
-				switch (name) {
-				case "cabinet":
-				case "c":
-					c = requireSetOnceInt(name, c);
-					break;
-				case "frame":
-				case "f":
-					f = requireSetOnceInt(name, f);
-					break;
-				case "board":
-				case "b":
-					b = requireSetOnceInt(name, b);
-					break;
-				default:
-					unknownProperty(name);
-				}
-			}
-			if (c == null || f == null || b == null) {
-				missingProperty("c", c, "f", f, "b", b);
-			}
-			return new PhysicalCoords(c, f, b);
-		}
+        @Override
+        PhysicalCoords deserializeObject() throws JacksonException {
+            Integer c = null, f = null, b = null;
+            String name;
+            while ((name = getNextFieldName()) != null) {
+                switch (name) {
+                case "cabinet":
+                case "c":
+                    c = requireSetOnceInt(name, c);
+                    break;
+                case "frame":
+                case "f":
+                    f = requireSetOnceInt(name, f);
+                    break;
+                case "board":
+                case "b":
+                    b = requireSetOnceInt(name, b);
+                    break;
+                default:
+                    unknownProperty(name);
+                }
+            }
+            if (c == null || f == null || b == null) {
+                missingProperty("c", c, "f", f, "b", b);
+            }
+            return new PhysicalCoords(c, f, b);
+        }
 
-		@Override
-		PhysicalCoords deserializeString(String string) {
-			return new PhysicalCoords(string);
-		}
+        @Override
+        PhysicalCoords deserializeString(String string) {
+            return new PhysicalCoords(string);
+        }
 
-		@Override
-		public List<Object> getKnownPropertyNames() {
-			return List.of("c", "f", "b");
-		}
-	}
+        @Override
+        public List<Object> getKnownPropertyNames() {
+            return List.of("c", "f", "b");
+        }
+    }
 }

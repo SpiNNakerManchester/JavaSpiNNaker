@@ -20,7 +20,7 @@ import uk.ac.manchester.spinnaker.nmpi.model.job.nmpi.Job;
 /**
  * A Job that is a response from the queue.
  */
-public class QueueJobCompat extends Job implements QueueNextResponse {
+public class QueueJobCompat extends Job implements QueueNextResponseCompat {
 	/**
 	 * Sets the collab ID. Wrapper to handle old API.
 	 *

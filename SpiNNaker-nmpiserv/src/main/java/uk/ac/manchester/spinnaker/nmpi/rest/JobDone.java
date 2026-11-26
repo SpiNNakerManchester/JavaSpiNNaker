@@ -17,8 +17,8 @@ package uk.ac.manchester.spinnaker.nmpi.rest;
 
 import org.joda.time.DateTime;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.node.ObjectNode;
 
 import uk.ac.manchester.spinnaker.nmpi.model.DateTimeSerialiser;
 import uk.ac.manchester.spinnaker.nmpi.model.OutputData;
