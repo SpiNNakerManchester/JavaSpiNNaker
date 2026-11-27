@@ -51,7 +51,7 @@ import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
 import uk.ac.manchester.spinnaker.nmpi.machinemanager.commands.Command;
@@ -76,7 +76,7 @@ import uk.ac.manchester.spinnaker.nmpi.machinemanager.responses.ReturnResponse;
 import uk.ac.manchester.spinnaker.nmpi.machinemanager.responses.WhereIs;
 import uk.ac.manchester.spinnaker.nmpi.model.machine.ChipCoordinates;
 import uk.ac.manchester.spinnaker.nmpi.model.machine.SpinnakerMachine;
-import uk.ac.manchester.spinnaker.nmpi.rest.utils.PropertyBasedDeserialiser;
+import uk.ac.manchester.spinnaker.spalloc.PropertyBasedDeserialiser;
 
 /**
  * A machine manager that interfaces to the old spalloc service.
@@ -116,7 +116,7 @@ public class SpallocMachineManagerImpl implements MachineManager {
 	private String owner;
 
 	/** Unmarshaller of objects. */
-	private final ObjectMapper mapper = new ObjectMapper();
+	private final JsonMapper mapper;
 
 	/** The machines that have been allocated by job ID. */
 	private final Map<Integer, SpinnakerMachine> machinesAllocated =
@@ -145,7 +145,6 @@ public class SpallocMachineManagerImpl implements MachineManager {
 	/**
 	 * Deserialiser for spalloc responses.
 	 */
-	@SuppressWarnings("serial")
 	private static final class ResponseDeserializer
 			extends PropertyBasedDeserialiser<Response> {
 		/**
@@ -165,9 +164,9 @@ public class SpallocMachineManagerImpl implements MachineManager {
 	public SpallocMachineManagerImpl() {
 		final var module = new SimpleModule();
 		module.addDeserializer(Response.class, new ResponseDeserializer());
-		mapper.registerModule(module);
-		mapper.setPropertyNamingStrategy(SNAKE_CASE);
-		mapper.configure(FAIL_ON_UNKNOWN_PROPERTIES, false);
+		mapper = JsonMapper.builder().addModule(module)
+				.configure(FAIL_ON_UNKNOWN_PROPERTIES, false)
+				.propertyNamingStrategy(SNAKE_CASE).build();
 	}
 
 	/**

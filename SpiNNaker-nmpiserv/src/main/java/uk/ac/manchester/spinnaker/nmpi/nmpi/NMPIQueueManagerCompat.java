@@ -46,7 +46,8 @@ import uk.ac.manchester.spinnaker.nmpi.model.job.nmpi.DataItem;
 import uk.ac.manchester.spinnaker.nmpi.model.job.nmpi.Job;
 import uk.ac.manchester.spinnaker.nmpi.model.NMPILog;
 import uk.ac.manchester.spinnaker.nmpi.model.QueueEmpty;
-import uk.ac.manchester.spinnaker.nmpi.model.QueueNextResponse;
+import uk.ac.manchester.spinnaker.nmpi.model.QueueEmptyCompat;
+import uk.ac.manchester.spinnaker.nmpi.model.QueueNextResponseCompat;
 import uk.ac.manchester.spinnaker.nmpi.rest.JobDoneCompat;
 import uk.ac.manchester.spinnaker.nmpi.rest.JobStatusOnlyCompat;
 import uk.ac.manchester.spinnaker.nmpi.rest.NMPIQueueCompat;
@@ -151,11 +152,11 @@ public class NMPIQueueManagerCompat implements NMPIQueueManager {
 		while (!done) {
 			try {
 				logger.debug("Getting next job");
-				QueueNextResponse response;
+				QueueNextResponseCompat response;
 				try {
 					response = queue.getNextJob(nmpiAuthHeader, hardware);
 				} catch (final NotFoundException e) {
-					response = new QueueEmpty();
+					response = new QueueEmptyCompat();
 				}
 				processResponse(response);
 			} catch (final WebApplicationException e) {
@@ -174,7 +175,7 @@ public class NMPIQueueManagerCompat implements NMPIQueueManager {
 	 * @param response
 	 *            The response to process
 	 */
-	private void processResponse(final QueueNextResponse response) {
+	private void processResponse(final QueueNextResponseCompat response) {
 		if (response instanceof QueueEmpty) {
 			sleep(EMPTY_QUEUE_SLEEP_MS);
 		} else if (response instanceof Job) {

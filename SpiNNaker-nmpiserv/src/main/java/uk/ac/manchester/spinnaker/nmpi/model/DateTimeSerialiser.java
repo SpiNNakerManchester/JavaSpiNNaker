@@ -15,21 +15,17 @@
  */
 package uk.ac.manchester.spinnaker.nmpi.model;
 
-import java.io.IOException;
-
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
-import tools.jackson.core.JsonGenerationException;
 import tools.jackson.core.JsonGenerator;
-import tools.jackson.databind.SerializerProvider;
+import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ser.std.StdSerializer;
 
 /**
  * Simple serialiser for ISO 8601 dates, as Java likes them to be.
  */
-@SuppressWarnings("serial")
 public class DateTimeSerialiser extends StdSerializer<DateTime> {
 	/** The format of the Date and Time. */
 	private static final DateTimeFormatter FORMAT =
@@ -47,8 +43,7 @@ public class DateTimeSerialiser extends StdSerializer<DateTime> {
 	 */
 	@Override
 	public void serialize(final DateTime value, final JsonGenerator jgen,
-			final SerializerProvider provider)
-			throws IOException, JsonGenerationException {
+			final SerializationContext provider) {
 		jgen.writeString(FORMAT.print(value));
 	}
 }

@@ -15,21 +15,17 @@
  */
 package uk.ac.manchester.spinnaker.nmpi.rest.utils;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-import static java.util.Objects.nonNull;
 import static jakarta.ws.rs.core.Response.Status.Family.CLIENT_ERROR;
 import static jakarta.ws.rs.core.Response.Status.Family.SERVER_ERROR;
 import static org.slf4j.LoggerFactory.getLogger;
 
 import java.io.IOException;
-import java.io.StringWriter;
 
 import jakarta.ws.rs.client.ClientRequestContext;
 import jakarta.ws.rs.client.ClientResponseContext;
 import jakarta.ws.rs.client.ClientResponseFilter;
 import jakarta.ws.rs.ext.Provider;
 
-import org.apache.commons.io.output.WriterOutputStream;
 import org.slf4j.Logger;
 
 /**
@@ -38,9 +34,6 @@ import org.slf4j.Logger;
 // Only public because of the annotation
 @Provider
 public class ErrorCaptureResponseFilter implements ClientResponseFilter {
-	/** The JSON provider of the filter. */
-	private final CustomJacksonJsonProvider provider =
-			new CustomJacksonJsonProvider();
 
 	/** Logging. */
 	private static final Logger logger =
@@ -74,38 +67,6 @@ public class ErrorCaptureResponseFilter implements ClientResponseFilter {
 
 			logger.trace(INDENT + "Entity:");
 			logger.trace(IND2 + "{}", requestContext.getEntity());
-
-			final var json = getRequestAsJSON(requestContext);
-			if (nonNull(json)) {
-				logger.trace(INDENT + "JSON version:");
-				logger.trace(IND2 + "{}", json);
-			}
-		}
-	}
-
-	/**
-	 * Convert a request to a JSON object.
-	 *
-	 * @param requestContext
-	 *            The context of the request
-	 * @return A JSON String
-	 */
-	private String getRequestAsJSON(final ClientRequestContext requestContext) {
-		try {
-			final var jsonWriter = new StringWriter();
-			try (var jsonOutput = WriterOutputStream.builder()
-					.setWriter(jsonWriter).setCharset(UTF_8).get()) {
-				provider.writeTo(requestContext.getEntity(),
-						requestContext.getEntityClass(),
-						requestContext.getEntityType(),
-						requestContext.getEntityAnnotations(),
-						requestContext.getMediaType(),
-						requestContext.getHeaders(), jsonOutput);
-			}
-			return jsonWriter.toString();
-		} catch (final Exception e) {
-			logger.trace("problem when converting request to JSON", e);
-			return null;
 		}
 	}
 }

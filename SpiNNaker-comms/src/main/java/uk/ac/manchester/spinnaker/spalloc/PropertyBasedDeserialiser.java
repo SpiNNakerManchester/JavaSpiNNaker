@@ -35,7 +35,7 @@ import tools.jackson.databind.deser.std.StdDeserializer;
  * @param <T>
  *            The type of values being deserialised.
  */
-class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
+public class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
 
 	private final Map<String, Class<? extends T>> registry = new HashMap<>();
 
@@ -45,7 +45,7 @@ class PropertyBasedDeserialiser<T> extends StdDeserializer<T> {
 	 * @param type
 	 *            The (super)class of the values that will be produced.
 	 */
-	PropertyBasedDeserialiser(Class<T> type) {
+	public PropertyBasedDeserialiser(Class<T> type) {
 		super(type);
 	}
 

@@ -23,16 +23,17 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.module.SimpleModule;
 
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
+import java.util.List;
 
 import uk.ac.manchester.spinnaker.nmpi.model.NMPILog;
 import uk.ac.manchester.spinnaker.nmpi.model.QueueEmptyCompat;
 import uk.ac.manchester.spinnaker.nmpi.model.QueueJobCompat;
 import uk.ac.manchester.spinnaker.nmpi.model.QueueNextResponseCompat;
-import uk.ac.manchester.spinnaker.nmpi.rest.utils.CustomJacksonJsonProvider;
 import uk.ac.manchester.spinnaker.nmpi.rest.utils.JAXRSClientCreator;
-import uk.ac.manchester.spinnaker.nmpi.rest.utils.PropertyBasedDeserialiser;
+import uk.ac.manchester.spinnaker.spalloc.PropertyBasedDeserialiser;
 
 /**
  * The REST API for the HBP Neuromorphic Platform Interface queue.
@@ -130,7 +131,7 @@ public interface NMPIQueueCompat {
 	 */
 	static NMPIQueueCompat createClient(String url) {
 		return JAXRSClientCreator.createClient(
-				url, NMPIQueueCompat.class, createProvider());
+				url, NMPIQueueCompat.class, List.of(createModule()));
 	}
 
 	/**
@@ -139,18 +140,17 @@ public interface NMPIQueueCompat {
 	 *
 	 * @return The provider.
 	 */
-	static JacksonJsonProvider createProvider() {
-		var provider = new CustomJacksonJsonProvider();
-		provider.addDeserialiser(QueueNextResponseCompat.class,
+	static JacksonModule createModule() {
+		var module = new SimpleModule();
+		module.addDeserializer(QueueNextResponseCompat.class,
 				new NMPIQueueResponseDeserialiserCompat());
-		return provider;
+		return module;
 	}
 }
 
 /**
  * How to understand messages coming from the queue.
  */
-@SuppressWarnings("serial")
 class NMPIQueueResponseDeserialiserCompat
 		extends PropertyBasedDeserialiser<QueueNextResponseCompat> {
 	/**

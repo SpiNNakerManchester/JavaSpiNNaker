@@ -20,10 +20,6 @@ import static java.util.Collections.singleton;
 
 import java.net.URL;
 
-import org.apache.cxf.bus.spring.SpringBus;
-import org.apache.cxf.endpoint.Server;
-import org.apache.cxf.jaxrs.JAXRSServerFactoryBean;
-import org.apache.cxf.jaxrs.spring.JaxRsConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
@@ -33,8 +29,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.support.ConversionServiceFactoryBean;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.convert.converter.Converter;
-
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 import uk.ac.manchester.spinnaker.nmpi.jobmanager.DockerExecutorFactory;
 import uk.ac.manchester.spinnaker.nmpi.jobmanager.JobExecuterFactory;
@@ -62,7 +56,6 @@ import uk.ac.manchester.spinnaker.nmpi.status.StatusMonitorManager;
 @Configuration
 // @EnableGlobalMethodSecurity(prePostEnabled=true, proxyTargetClass=true)
 // @EnableWebSecurity
-@Import(JaxRsConfig.class)
 public class RemoteSpinnakerBeans {
 
 	/**
@@ -264,21 +257,5 @@ public class RemoteSpinnakerBeans {
 			}
 		}
 		return new NullStatusMonitorManagerImpl();
-	}
-
-	/**
-	 * The JAX-RS interface.
-	 *
-	 * @return bean
-	 */
-	@Bean
-	public Server jaxRsServer() {
-		final var factory = new JAXRSServerFactoryBean();
-		factory.setAddress(restPath);
-		factory.setBus(ctx.getBean(SpringBus.class));
-		factory.setServiceBeans(asList(outputManager(), jobManager()));
-		factory.setProviders(
-				asList(new JacksonJsonProvider(), new NullExceptionMapper()));
-		return factory.create();
 	}
 }

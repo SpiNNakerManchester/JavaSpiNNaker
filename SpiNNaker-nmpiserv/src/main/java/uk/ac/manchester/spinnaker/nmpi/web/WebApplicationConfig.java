@@ -27,7 +27,6 @@ import java.util.EnumSet;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 
-import org.apache.cxf.transport.servlet.CXFServlet;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.core.env.PropertySource;
@@ -68,9 +67,6 @@ public class WebApplicationConfig implements WebApplicationInitializer {
 			if (ADD_SERVLET | ADD_FILTER) {
 				container.addListener(getContextLoaderListener(properties));
 			}
-			if (ADD_SERVLET) {
-				addServlet(container, properties);
-			}
 			if (ADD_FILTER) {
 				addFilterChain(container);
 			}
@@ -94,20 +90,6 @@ public class WebApplicationConfig implements WebApplicationInitializer {
 				.addFirst(properties);
 		annotationConfig.register(RemoteSpinnakerBeans.class);
 		return new ContextLoaderListener(annotationConfig);
-	}
-
-	/**
-	 * Add a servlet.
-	 *
-	 * @param container
-	 *            The servlet context
-	 * @param properties
-	 *            The properties of the servlet
-	 */
-	private void addServlet(final ServletContext container,
-			final PropertySource<?> properties) {
-		container.addServlet("cxf", CXFServlet.class)
-				.addMapping(properties.getProperty("cxf.path") + "/*");
 	}
 
 	/**
