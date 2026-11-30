@@ -92,10 +92,10 @@ limitations under the License.
         <module name="RightCurly"/>
 
         <!-- Design Checks -->
-        <!-- module name="DesignForExtension"/ TODO -->
+        <!-- module name="DesignForExtension"/ False positives with @overrides -->
         <module name="FinalClass" />
         <module name="HideUtilityClassConstructor" />
-        <!-- module name="InnerTypeLast"/ TODO -->
+        <module name="InnerTypeLast"/>
         <!-- module name="InterfaceIsType"/ TODO -->
         <!-- module name="MutableException"/ TODO -->
         <!-- module name="OneTopLevelClass"/ -->
