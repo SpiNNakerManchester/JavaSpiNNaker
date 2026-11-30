@@ -514,11 +514,11 @@
 <a class="jxr_linenumber" name="L506" href="#L506">506</a> 		<strong class="jxr_keyword">try</strong> {
 <a class="jxr_linenumber" name="L507" href="#L507">507</a> 			<strong class="jxr_keyword">if</strong> (!file.getCanonicalPath().startsWith(
 <a class="jxr_linenumber" name="L508" href="#L508">508</a> 					folder.getCanonicalPath() + File.separator)) {
-<a class="jxr_linenumber" name="L509" href="#L509">509</a> 				logger.error(<span class="jxr_string">"File {} is not in folder {}"</span>, file, folder);
+<a class="jxr_linenumber" name="L509" href="#L509">509</a> 				logger.error(<span class="jxr_string">"File {} is not in required folder"</span>, file, folder);
 <a class="jxr_linenumber" name="L510" href="#L510">510</a> 				<strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> WebApplicationException(INTERNAL_SERVER_ERROR);
 <a class="jxr_linenumber" name="L511" href="#L511">511</a> 			}
 <a class="jxr_linenumber" name="L512" href="#L512">512</a> 		} <strong class="jxr_keyword">catch</strong> (<strong class="jxr_keyword">final</strong> IOException e) {
-<a class="jxr_linenumber" name="L513" href="#L513">513</a> 			logger.error(<span class="jxr_string">"Error checking if file {} is in folder {}"</span>,
+<a class="jxr_linenumber" name="L513" href="#L513">513</a> 			logger.error(<span class="jxr_string">"Error checking if file {} is in required folder"</span>,
 <a class="jxr_linenumber" name="L514" href="#L514">514</a> 					file, folder, e);
 <a class="jxr_linenumber" name="L515" href="#L515">515</a> 			<strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> WebApplicationException(INTERNAL_SERVER_ERROR);
 <a class="jxr_linenumber" name="L516" href="#L516">516</a> 		}
