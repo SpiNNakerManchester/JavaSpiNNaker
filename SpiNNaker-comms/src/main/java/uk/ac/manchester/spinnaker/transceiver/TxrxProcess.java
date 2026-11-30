@@ -521,118 +521,6 @@ public class TxrxProcess {
         private long nextSendTime = 0;
 
         /**
-         * Per message record.
-         *
-         * @param <T>
-         *            The type of response expected to the request in the
-         *            message.
-         */
-        private final class Request<T extends SCPResponse> implements Req {
-            /** Request in progress. */
-            private final SCPRequest<T> request;
-
-            /** Payload of request in progress. */
-            private final ByteBuffer requestData;
-
-            private int seq;
-
-            /** Callback function for response. */
-            private final Consumer<T> callback;
-
-            /** Retry reasons. */
-            private final List<String> retryReason;
-
-            /** Number of retries remaining for the packet. */
-            private int retries;
-
-            /**
-             * Make a record.
-             *
-             * @param request
-             *            The request.
-             * @param callback
-             *            The success callback.
-             */
-            private Request(SCPRequest<T> request, Consumer<T> callback) {
-                this.request = request;
-                this.requestData = request.getMessageData(connection.getChip());
-                this.seq = request.scpRequestHeader.getSequence();
-                this.callback = callback;
-                retryReason = new ArrayList<>();
-                retries = numRetries;
-            }
-
-            @Override
-            public void send() throws IOException {
-                if (waitUntil(nextSendTime)) {
-                    throw new InterruptedIOException(
-                            "interrupted while waiting to send");
-                }
-                log.debug("Sending request {} with connection {}", request,
-                        connection);
-                switch (request.sdpHeader.getFlags()) {
-                case REPLY_EXPECTED:
-                case REPLY_EXPECTED_NO_P2P:
-                    connection.send(requestData, seq);
-                    break;
-                default:
-                    connection.send(requestData);
-                }
-                nextSendTime = nanoTime() + INTER_SEND_INTERVAL_NS;
-            }
-
-            @Override
-            public void resend(Object reason) throws IOException {
-                retries--;
-                retryReason.add(reason.toString());
-                if (retryTracker != null) {
-                    retryTracker.retryNeeded();
-                }
-                requestData.rewind();
-                send();
-            }
-
-            @Override
-            public boolean allTimeoutFailures() {
-                return retryReason.stream().allMatch(REASON_TIMEOUT::equals);
-            }
-
-            @Override
-            public void parseReceivedResponse(SCPResultMessage msg)
-                    throws Exception {
-                var response = msg.parsePayload(request);
-                if (callback != null) {
-                    callback.accept(response);
-                }
-            }
-
-            @Override
-            public SDPLocation getDestination() {
-                return request.sdpHeader.getDestination();
-            }
-
-            @Override
-            public void handleError(Exception exception) {
-                failure = new Failure(request, exception);
-            }
-
-            @Override
-            public CommandCode getCommand() {
-                return request.scpRequestHeader.command;
-            }
-
-            @Override
-            public int getRetries() {
-                return retries;
-            }
-
-            @Override
-            public List<String> getRetryReasons() {
-                return retryReason;
-            }
-        }
-
-        /**
          * Create a request handling pipeline.
          *
          * @param connection
@@ -937,6 +825,118 @@ public class TxrxProcess {
                         super.toString(), numRequests,
                         outstandingRequests.size(),
                         numResent, numRetryCodeResent, numTimeouts);
+            }
+        }
+
+        /**
+         * Per message record.
+         *
+         * @param <T>
+         *            The type of response expected to the request in the
+         *            message.
+         */
+        private final class Request<T extends SCPResponse> implements Req {
+            /** Request in progress. */
+            private final SCPRequest<T> request;
+
+            /** Payload of request in progress. */
+            private final ByteBuffer requestData;
+
+            private int seq;
+
+            /** Callback function for response. */
+            private final Consumer<T> callback;
+
+            /** Retry reasons. */
+            private final List<String> retryReason;
+
+            /** Number of retries remaining for the packet. */
+            private int retries;
+
+            /**
+             * Make a record.
+             *
+             * @param request
+             *            The request.
+             * @param callback
+             *            The success callback.
+             */
+            private Request(SCPRequest<T> request, Consumer<T> callback) {
+                this.request = request;
+                this.requestData = request.getMessageData(connection.getChip());
+                this.seq = request.scpRequestHeader.getSequence();
+                this.callback = callback;
+                retryReason = new ArrayList<>();
+                retries = numRetries;
+            }
+
+            @Override
+            public void send() throws IOException {
+                if (waitUntil(nextSendTime)) {
+                    throw new InterruptedIOException(
+                            "interrupted while waiting to send");
+                }
+                log.debug("Sending request {} with connection {}", request,
+                        connection);
+                switch (request.sdpHeader.getFlags()) {
+                    case REPLY_EXPECTED:
+                    case REPLY_EXPECTED_NO_P2P:
+                        connection.send(requestData, seq);
+                        break;
+                    default:
+                        connection.send(requestData);
+                }
+                nextSendTime = nanoTime() + INTER_SEND_INTERVAL_NS;
+            }
+
+            @Override
+            public void resend(Object reason) throws IOException {
+                retries--;
+                retryReason.add(reason.toString());
+                if (retryTracker != null) {
+                    retryTracker.retryNeeded();
+                }
+                requestData.rewind();
+                send();
+            }
+
+            @Override
+            public boolean allTimeoutFailures() {
+                return retryReason.stream().allMatch(REASON_TIMEOUT::equals);
+            }
+
+            @Override
+            public void parseReceivedResponse(SCPResultMessage msg)
+                    throws Exception {
+                var response = msg.parsePayload(request);
+                if (callback != null) {
+                    callback.accept(response);
+                }
+            }
+
+            @Override
+            public SDPLocation getDestination() {
+                return request.sdpHeader.getDestination();
+            }
+
+            @Override
+            public void handleError(Exception exception) {
+                failure = new Failure(request, exception);
+            }
+
+            @Override
+            public CommandCode getCommand() {
+                return request.scpRequestHeader.command;
+            }
+
+            @Override
+            public int getRetries() {
+                return retries;
+            }
+
+            @Override
+            public List<String> getRetryReasons() {
+                return retryReason;
             }
         }
     }

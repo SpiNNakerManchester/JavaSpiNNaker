@@ -75,53 +75,6 @@ public final class CreateJob {
     @Positive
     private Integer nmpiJobId;
 
-    /**
-     * Used when asking for a rectangle of boards.
-     */
-    @JsonAutoDetect(setterVisibility = NON_PRIVATE)
-    public static final class Dimensions {
-        @ValidTriadWidth
-        private int width;
-
-        @ValidTriadHeight
-        private int height;
-
-        /**
-         * Constructs a description of a rectangle.
-         *
-         * @param width
-         *            The width of rectangle to ask for, in triads.
-         * @param height
-         *            The height of rectangle to ask for, in triads.
-         */
-        public Dimensions(int width, int height) {
-            this.width = width;
-            this.height = height;
-        }
-
-        /**
-         * {@return The width of the allocation, in triads}
-         */
-        public int getWidth() {
-            return width;
-        }
-
-        void setWidth(int width) {
-            this.width = width;
-        }
-
-        /**
-         * {@return The height of the allocation, in triads}
-         */
-        public int getHeight() {
-            return height;
-        }
-
-        void setHeight(int height) {
-            this.height = height;
-        }
-    }
-
     // TODO Support a request for dimensions rooted at a board
 
     /**
@@ -457,6 +410,53 @@ public final class CreateJob {
      */
     public void setNmpiJobId(Integer nmpiJobId) {
         this.nmpiJobId = nmpiJobId;
+    }
+
+    /**
+     * Used when asking for a rectangle of boards.
+     */
+    @JsonAutoDetect(setterVisibility = NON_PRIVATE)
+    public static final class Dimensions {
+        @ValidTriadWidth
+        private int width;
+
+        @ValidTriadHeight
+        private int height;
+
+        /**
+         * Constructs a description of a rectangle.
+         *
+         * @param width
+         *            The width of rectangle to ask for, in triads.
+         * @param height
+         *            The height of rectangle to ask for, in triads.
+         */
+        public Dimensions(int width, int height) {
+            this.width = width;
+            this.height = height;
+        }
+
+        /**
+         * {@return The width of the allocation, in triads}
+         */
+        public int getWidth() {
+            return width;
+        }
+
+        void setWidth(int width) {
+            this.width = width;
+        }
+
+        /**
+         * {@return The height of the allocation, in triads}
+         */
+        public int getHeight() {
+            return height;
+        }
+
+        void setHeight(int height) {
+            this.height = height;
+        }
     }
 
     /**

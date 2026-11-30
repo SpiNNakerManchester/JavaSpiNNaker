@@ -199,378 +199,6 @@ final class ClientSession implements Session {
         return c;
     }
 
-    /**
-     * A websocket client that implements the Spalloc-proxied protocol.
-     */
-    class ProxyProtocolClientImpl extends WebSocketClient
-            implements ProxyProtocolClient {
-        /** Correlation ID is always second 4-byte word. */
-        private static final int CORRELATION_ID_POSITION = 4;
-
-        /** Size of IPv4 address. SpiNNaker always uses IPv4. */
-        private static final int INET_SIZE = 4;
-
-        /**
-         * Where to put the response messages from a call. Keys are correlation
-         * IDs.
-         */
-        private final Map<Integer, CompletableFuture<ByteBuffer>> replyHandlers;
-
-        /** What channels are we remembering. Keys are channel IDs. */
-        private final Map<Integer, ChannelBase> channels;
-
-        private int correlationCounter;
-
-        private Exception failure;
-
-        /**
-         * Constructs a websocket client.
-         *
-         * @param uri
-         *            The address of the websocket.
-         */
-        ProxyProtocolClientImpl(URI uri) {
-            super(uri);
-            replyHandlers = new HashMap<>();
-            channels = new HashMap<>();
-        }
-
-        @Override
-        public void onWebsocketPong(WebSocket conn, Framedata f) {
-            log.debug("pong received");
-        }
-
-        private synchronized int issueCorrelationId() {
-            return correlationCounter++;
-        }
-
-        /**
-         * Do a synchronous call. Only some proxy operations support this.
-         *
-         * @param message
-         *            The composed call message. The second word of this will be
-         *            changed to be the correlation ID; all protocol messages
-         *            that have correlated replies have a correlation ID at that
-         *            position.
-         * @return The payload of the response. The header (protocol message
-         *         type ID, correlation ID) will have been stripped from the
-         *         message body prior to returning.
-         * @throws InterruptedException
-         *             If interrupted waiting for a reply.
-         * @throws RuntimeException
-         *             If an unexpected exception occurs.
-         */
-        ByteBuffer call(ByteBuffer message) throws InterruptedException {
-            int correlationId = issueCorrelationId();
-            var event = new CompletableFuture<ByteBuffer>();
-            message.putInt(CORRELATION_ID_POSITION, correlationId);
-
-            // Prepare to handle the reply
-            replyHandlers.put(correlationId, event);
-
-            // Do the send
-            send(message);
-
-            // Wait for the reply
-            try {
-                return event.get();
-            } catch (ExecutionException e) {
-                // Decode the cause
-                try {
-                    throw requireNonNull(e.getCause(),
-                            "cause of execution exception was null");
-                } catch (Error | RuntimeException | InterruptedException ex) {
-                    throw ex;
-                } catch (Throwable ex) {
-                    throw new RuntimeException("unexpected exception", ex);
-                }
-            }
-        }
-
-        @Override
-        public void onOpen(ServerHandshake handshakedata) {
-            log.info("websocket connection opened");
-        }
-
-        @Override
-        public void onMessage(String message) {
-            log.warn("Unexpected text message on websocket: {}", message);
-        }
-
-        private IOException manufactureException(ByteBuffer message) {
-            var bytes = new byte[message.remaining()];
-            message.get(bytes);
-            return new IOException(new String(bytes, UTF_8));
-        }
-
-        @Override
-        public void onMessage(ByteBuffer message) {
-            message.order(LITTLE_ENDIAN);
-            int code = message.getInt();
-            switch (ProxyProtocol.values()[code]) {
-            case OPEN:
-            case CLOSE:
-            case OPEN_U:
-                requireNonNull(replyHandlers.remove(message.getInt()),
-                        "uncorrelated response").complete(message);
-                break;
-            case MSG:
-                requireNonNull(channels.get(message.getInt()),
-                        "unrecognised channel").receive(message);
-                break;
-            case ERR:
-                requireNonNull(replyHandlers.remove(message.getInt()),
-                        "uncorrelated response")
-                        .completeExceptionally(manufactureException(message));
-                break;
-            // case MSG_TO: // Never sent
-            default:
-                log.error("unexpected message code: {}", code);
-            }
-        }
-
-        @Override
-        public ConnectedChannel openChannel(ChipLocation chip, int port,
-                BlockingQueue<ByteBuffer> receiveQueue)
-                throws InterruptedException {
-            requireNonNull(receiveQueue);
-
-            var b = OPEN.allocate();
-            b.putInt(0); // dummy
-            b.putInt(chip.getX());
-            b.putInt(chip.getY());
-            b.putInt(port);
-            b.flip();
-
-            int channelId = call(b).getInt();
-
-            return new ConnectedChannelImpl(channelId, receiveQueue);
-        }
-
-        @Override
-        public UnconnectedChannel openUnconnectedChannel(
-                BlockingQueue<ByteBuffer> receiveQueue)
-                throws InterruptedException {
-            requireNonNull(receiveQueue);
-
-            var b = OPEN_U.allocate();
-            b.putInt(0); // dummy
-            b.flip();
-
-            var msg = call(b);
-
-            int channelId = msg.getInt();
-            var addr = new byte[INET_SIZE];
-            msg.get(addr);
-            int port = msg.getInt();
-            return new UnconnectedChannelImpl(channelId,
-                    getByAddressQuietly(addr), port, receiveQueue);
-        }
-
-        @Override
-        public void onClose(int code, String reason, boolean remote) {
-            log.info("websocket connection closed: {}", reason);
-        }
-
-        @Override
-        public void onError(Exception ex) {
-            log.error("Failure on websocket", ex);
-            failure = ex;
-        }
-
-        private void rethrowFailure() throws IOException, InterruptedException {
-            try {
-                throw failure;
-            } catch (IOException | InterruptedException | RuntimeException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new IOException("unexpected exception", e);
-            }
-        }
-
-        /** Base class for channels routed via the proxy. */
-        private abstract class ChannelBase implements AutoCloseable {
-            /** Channel ID. Issued by server. */
-            final int id;
-
-            /** Whether this channel is closed. */
-            boolean closed;
-
-            /** Where we enqueue the received messages. */
-            private final BlockingQueue<ByteBuffer> receiveQueue;
-
-            /**
-             * Constructs a base class for channels routed via the proxy.
-             *
-             * @param id
-             *            The ID of the channel.
-             * @param receiveQueue
-             *            Where to enqueue received messages.
-             */
-            ChannelBase(int id, BlockingQueue<ByteBuffer> receiveQueue) {
-                this.id = id;
-                this.receiveQueue = receiveQueue;
-                channels.put(id, this);
-            }
-
-            /**
-             * The receive handler. Strips the header and sends the contents to
-             * the registered receiver handler.
-             *
-             * @param msg
-             *            The message off the websocket.
-             */
-            private void receive(ByteBuffer msg) {
-                msg = msg.slice();
-                msg.order(LITTLE_ENDIAN);
-                receiveQueue.add(msg);
-            }
-
-            /**
-             * Close this channel.
-             *
-             * @throws IOException
-             *             If things fail.
-             */
-            @Override
-            public void close() throws IOException {
-                if (closed) {
-                    return;
-                }
-
-                var b = CLOSE.allocate();
-                b.putInt(0); // dummy
-                b.putInt(id);
-                b.flip();
-
-                try {
-                    int reply = call(b).getInt();
-                    channels.remove(id);
-                    if (reply != id) {
-                        log.warn("did not properly close channel");
-                    }
-                    closed = true;
-                } catch (InterruptedException e) {
-                    throw new IOException("failed to close channel", e);
-                }
-            }
-
-            /**
-             * Forward a (fully prepared) message to the websocket, provided the
-             * channel is open.
-             *
-             * @param fullMessage
-             *            The fully prepared message to send, <em>including the
-             *            proxy protocol header</em>.
-             * @throws EOFException
-             *             If the channel is closed.
-             */
-            final void sendPreparedMessage(ByteBuffer fullMessage)
-                    throws EOFException {
-                if (closed) {
-                    throw new EOFException("connection closed");
-                }
-                send(fullMessage);
-            }
-        }
-
-        /**
-         * A channel that is connected to a particular board.
-         */
-        private class ConnectedChannelImpl extends ChannelBase
-                implements ProxyProtocolClient.ConnectedChannel {
-
-            /**
-             * Constructs a channel that is connected to a particular board.
-             *
-             * @param id
-             *            The ID of the channel.
-             * @param receiveQueue
-             *            Where to enqueue received messages.
-             */
-            ConnectedChannelImpl(int id,
-                    BlockingQueue<ByteBuffer> receiveQueue) {
-                super(id, receiveQueue);
-            }
-
-            @Override
-            public void send(ByteBuffer msg) throws IOException {
-                var b = MSG.allocate();
-                b.putInt(id);
-                b.put(msg);
-                b.flip();
-
-                sendPreparedMessage(b);
-            }
-
-            @Override
-            public String toString() {
-                return "Connected Channel " + id;
-            }
-        }
-
-        /**
-         * A channel that is not connected to any particular board.
-         */
-        private class UnconnectedChannelImpl extends ChannelBase
-                implements ProxyProtocolClient.UnconnectedChannel {
-            private final Inet4Address addr;
-
-            private final int port;
-
-            /**
-             * Constructs a channel that is
-             *     not connected to any particular board.
-             *
-             * @param id
-             *            The ID of the channel.
-             * @param addr
-             *            The "local" address for this channel (on the server)
-             * @param port
-             *            The "local" port for this channel (on the server)
-             * @param receiveQueue
-             *            Where to enqueue received messages.
-             * @throws RuntimeException
-             *             If the address can't be parsed. Really not expected!
-             */
-            UnconnectedChannelImpl(int id, Inet4Address addr, int port,
-                    BlockingQueue<ByteBuffer> receiveQueue) {
-                super(id, receiveQueue);
-                this.addr = addr;
-                this.port = port;
-            }
-
-            @Override
-            public Inet4Address getAddress() {
-                return addr;
-            }
-
-            @Override
-            public int getPort() {
-                return port;
-            }
-
-            @Override
-            public void send(ChipLocation chip, int port, ByteBuffer msg)
-                    throws IOException {
-                var b = MSG_TO.allocate();
-                b.putInt(id);
-                b.putInt(chip.getX());
-                b.putInt(chip.getY());
-                b.putInt(port);
-                b.put(msg);
-                b.flip();
-
-                sendPreparedMessage(b);
-            }
-
-            @Override
-            public String toString() {
-                return "Unconnected channel " + id;
-            }
-        }
-    }
-
     /** Time between pings of the websocket. 30s. */
     private static final int PING_DELAY = 30;
 
@@ -749,6 +377,378 @@ final class ClientSession implements Session {
             root.csrfHeader = null;
             root.csrfToken = null;
             return root;
+        }
+    }
+
+    /**
+     * A websocket client that implements the Spalloc-proxied protocol.
+     */
+    class ProxyProtocolClientImpl extends WebSocketClient
+            implements ProxyProtocolClient {
+        /** Correlation ID is always second 4-byte word. */
+        private static final int CORRELATION_ID_POSITION = 4;
+
+        /** Size of IPv4 address. SpiNNaker always uses IPv4. */
+        private static final int INET_SIZE = 4;
+
+        /**
+         * Where to put the response messages from a call. Keys are correlation
+         * IDs.
+         */
+        private final Map<Integer, CompletableFuture<ByteBuffer>> replyHandlers;
+
+        /** What channels are we remembering. Keys are channel IDs. */
+        private final Map<Integer, ChannelBase> channels;
+
+        private int correlationCounter;
+
+        private Exception failure;
+
+        /**
+         * Constructs a websocket client.
+         *
+         * @param uri
+         *            The address of the websocket.
+         */
+        ProxyProtocolClientImpl(URI uri) {
+            super(uri);
+            replyHandlers = new HashMap<>();
+            channels = new HashMap<>();
+        }
+
+        @Override
+        public void onWebsocketPong(WebSocket conn, Framedata f) {
+            log.debug("pong received");
+        }
+
+        private synchronized int issueCorrelationId() {
+            return correlationCounter++;
+        }
+
+        /**
+         * Do a synchronous call. Only some proxy operations support this.
+         *
+         * @param message
+         *            The composed call message. The second word of this will be
+         *            changed to be the correlation ID; all protocol messages
+         *            that have correlated replies have a correlation ID at that
+         *            position.
+         * @return The payload of the response. The header (protocol message
+         *         type ID, correlation ID) will have been stripped from the
+         *         message body prior to returning.
+         * @throws InterruptedException
+         *             If interrupted waiting for a reply.
+         * @throws RuntimeException
+         *             If an unexpected exception occurs.
+         */
+        ByteBuffer call(ByteBuffer message) throws InterruptedException {
+            int correlationId = issueCorrelationId();
+            var event = new CompletableFuture<ByteBuffer>();
+            message.putInt(CORRELATION_ID_POSITION, correlationId);
+
+            // Prepare to handle the reply
+            replyHandlers.put(correlationId, event);
+
+            // Do the send
+            send(message);
+
+            // Wait for the reply
+            try {
+                return event.get();
+            } catch (ExecutionException e) {
+                // Decode the cause
+                try {
+                    throw requireNonNull(e.getCause(),
+                            "cause of execution exception was null");
+                } catch (Error | RuntimeException | InterruptedException ex) {
+                    throw ex;
+                } catch (Throwable ex) {
+                    throw new RuntimeException("unexpected exception", ex);
+                }
+            }
+        }
+
+        @Override
+        public void onOpen(ServerHandshake handshakedata) {
+            log.info("websocket connection opened");
+        }
+
+        @Override
+        public void onMessage(String message) {
+            log.warn("Unexpected text message on websocket: {}", message);
+        }
+
+        private IOException manufactureException(ByteBuffer message) {
+            var bytes = new byte[message.remaining()];
+            message.get(bytes);
+            return new IOException(new String(bytes, UTF_8));
+        }
+
+        @Override
+        public void onMessage(ByteBuffer message) {
+            message.order(LITTLE_ENDIAN);
+            int code = message.getInt();
+            switch (ProxyProtocol.values()[code]) {
+                case OPEN:
+                case CLOSE:
+                case OPEN_U:
+                    requireNonNull(replyHandlers.remove(message.getInt()),
+                            "uncorrelated response").complete(message);
+                    break;
+                case MSG:
+                    requireNonNull(channels.get(message.getInt()),
+                            "unrecognised channel").receive(message);
+                    break;
+                case ERR:
+                    requireNonNull(replyHandlers.remove(message.getInt()),
+                            "uncorrelated response")
+                            .completeExceptionally(manufactureException(message));
+                    break;
+                // case MSG_TO: // Never sent
+                default:
+                    log.error("unexpected message code: {}", code);
+            }
+        }
+
+        @Override
+        public ConnectedChannel openChannel(ChipLocation chip, int port,
+                                            BlockingQueue<ByteBuffer> receiveQueue)
+                throws InterruptedException {
+            requireNonNull(receiveQueue);
+
+            var b = OPEN.allocate();
+            b.putInt(0); // dummy
+            b.putInt(chip.getX());
+            b.putInt(chip.getY());
+            b.putInt(port);
+            b.flip();
+
+            int channelId = call(b).getInt();
+
+            return new ConnectedChannelImpl(channelId, receiveQueue);
+        }
+
+        @Override
+        public UnconnectedChannel openUnconnectedChannel(
+                BlockingQueue<ByteBuffer> receiveQueue)
+                throws InterruptedException {
+            requireNonNull(receiveQueue);
+
+            var b = OPEN_U.allocate();
+            b.putInt(0); // dummy
+            b.flip();
+
+            var msg = call(b);
+
+            int channelId = msg.getInt();
+            var addr = new byte[INET_SIZE];
+            msg.get(addr);
+            int port = msg.getInt();
+            return new UnconnectedChannelImpl(channelId,
+                    getByAddressQuietly(addr), port, receiveQueue);
+        }
+
+        @Override
+        public void onClose(int code, String reason, boolean remote) {
+            log.info("websocket connection closed: {}", reason);
+        }
+
+        @Override
+        public void onError(Exception ex) {
+            log.error("Failure on websocket", ex);
+            failure = ex;
+        }
+
+        private void rethrowFailure() throws IOException, InterruptedException {
+            try {
+                throw failure;
+            } catch (IOException | InterruptedException | RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IOException("unexpected exception", e);
+            }
+        }
+
+        /** Base class for channels routed via the proxy. */
+        private abstract class ChannelBase implements AutoCloseable {
+            /** Channel ID. Issued by server. */
+            final int id;
+
+            /** Whether this channel is closed. */
+            boolean closed;
+
+            /** Where we enqueue the received messages. */
+            private final BlockingQueue<ByteBuffer> receiveQueue;
+
+            /**
+             * Constructs a base class for channels routed via the proxy.
+             *
+             * @param id
+             *            The ID of the channel.
+             * @param receiveQueue
+             *            Where to enqueue received messages.
+             */
+            ChannelBase(int id, BlockingQueue<ByteBuffer> receiveQueue) {
+                this.id = id;
+                this.receiveQueue = receiveQueue;
+                channels.put(id, this);
+            }
+
+            /**
+             * The receive handler. Strips the header and sends the contents to
+             * the registered receiver handler.
+             *
+             * @param msg
+             *            The message off the websocket.
+             */
+            private void receive(ByteBuffer msg) {
+                msg = msg.slice();
+                msg.order(LITTLE_ENDIAN);
+                receiveQueue.add(msg);
+            }
+
+            /**
+             * Close this channel.
+             *
+             * @throws IOException
+             *             If things fail.
+             */
+            @Override
+            public void close() throws IOException {
+                if (closed) {
+                    return;
+                }
+
+                var b = CLOSE.allocate();
+                b.putInt(0); // dummy
+                b.putInt(id);
+                b.flip();
+
+                try {
+                    int reply = call(b).getInt();
+                    channels.remove(id);
+                    if (reply != id) {
+                        log.warn("did not properly close channel");
+                    }
+                    closed = true;
+                } catch (InterruptedException e) {
+                    throw new IOException("failed to close channel", e);
+                }
+            }
+
+            /**
+             * Forward a (fully prepared) message to the websocket, provided the
+             * channel is open.
+             *
+             * @param fullMessage
+             *            The fully prepared message to send, <em>including the
+             *            proxy protocol header</em>.
+             * @throws EOFException
+             *             If the channel is closed.
+             */
+            final void sendPreparedMessage(ByteBuffer fullMessage)
+                    throws EOFException {
+                if (closed) {
+                    throw new EOFException("connection closed");
+                }
+                send(fullMessage);
+            }
+        }
+
+        /**
+         * A channel that is connected to a particular board.
+         */
+        private class ConnectedChannelImpl extends ChannelBase
+                implements ProxyProtocolClient.ConnectedChannel {
+
+            /**
+             * Constructs a channel that is connected to a particular board.
+             *
+             * @param id
+             *            The ID of the channel.
+             * @param receiveQueue
+             *            Where to enqueue received messages.
+             */
+            ConnectedChannelImpl(int id,
+                                 BlockingQueue<ByteBuffer> receiveQueue) {
+                super(id, receiveQueue);
+            }
+
+            @Override
+            public void send(ByteBuffer msg) throws IOException {
+                var b = MSG.allocate();
+                b.putInt(id);
+                b.put(msg);
+                b.flip();
+
+                sendPreparedMessage(b);
+            }
+
+            @Override
+            public String toString() {
+                return "Connected Channel " + id;
+            }
+        }
+
+        /**
+         * A channel that is not connected to any particular board.
+         */
+        private class UnconnectedChannelImpl extends ChannelBase
+                implements ProxyProtocolClient.UnconnectedChannel {
+            private final Inet4Address addr;
+
+            private final int port;
+
+            /**
+             * Constructs a channel that is
+             *     not connected to any particular board.
+             *
+             * @param id
+             *            The ID of the channel.
+             * @param addr
+             *            The "local" address for this channel (on the server)
+             * @param port
+             *            The "local" port for this channel (on the server)
+             * @param receiveQueue
+             *            Where to enqueue received messages.
+             * @throws RuntimeException
+             *             If the address can't be parsed. Really not expected!
+             */
+            UnconnectedChannelImpl(int id, Inet4Address addr, int port,
+                                   BlockingQueue<ByteBuffer> receiveQueue) {
+                super(id, receiveQueue);
+                this.addr = addr;
+                this.port = port;
+            }
+
+            @Override
+            public Inet4Address getAddress() {
+                return addr;
+            }
+
+            @Override
+            public int getPort() {
+                return port;
+            }
+
+            @Override
+            public void send(ChipLocation chip, int port, ByteBuffer msg)
+                    throws IOException {
+                var b = MSG_TO.allocate();
+                b.putInt(id);
+                b.putInt(chip.getX());
+                b.putInt(chip.getY());
+                b.putInt(port);
+                b.put(msg);
+                b.flip();
+
+                sendPreparedMessage(b);
+            }
+
+            @Override
+            public String toString() {
+                return "Unconnected channel " + id;
+            }
         }
     }
 }

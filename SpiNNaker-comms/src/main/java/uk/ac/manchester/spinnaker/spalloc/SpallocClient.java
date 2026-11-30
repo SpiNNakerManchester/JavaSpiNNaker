@@ -452,20 +452,6 @@ public class SpallocClient extends SpallocConnection implements SpallocAPI {
         return MAPPER.readValue(json, WhereIs.class);
     }
 
-    private static class ResponseDeserializer
-            extends PropertyBasedDeserialiser<Response> {
-        // This class should never be serialised
-        private static final long serialVersionUID = 1L;
-
-        ResponseDeserializer() {
-            super(Response.class);
-            register("jobs_changed", JobsChangedNotification.class);
-            register("machines_changed", MachinesChangedNotification.class);
-            register("return", ReturnResponse.class);
-            register("exception", ExceptionResponse.class);
-        }
-    }
-
     /**
      * Format a request as a line of newline-free JSON, suitable for sending to
      * the spalloc server.
@@ -486,5 +472,19 @@ public class SpallocClient extends SpallocConnection implements SpallocAPI {
             throw new SpallocProtocolException("unexpected response: " + line);
         }
         return r;
+    }
+
+    private static class ResponseDeserializer
+            extends PropertyBasedDeserialiser<Response> {
+        // This class should never be serialised
+        private static final long serialVersionUID = 1L;
+
+        ResponseDeserializer() {
+            super(Response.class);
+            register("jobs_changed", JobsChangedNotification.class);
+            register("machines_changed", MachinesChangedNotification.class);
+            register("return", ReturnResponse.class);
+            register("exception", ExceptionResponse.class);
+        }
     }
 }

@@ -141,12 +141,6 @@ public abstract class UDPTransceiver implements Closeable {
         return addr;
     }
 
-    /** Like a {@link Supplier} but can throw. */
-    @FunctionalInterface
-    private interface ThrowingSupplier<T> {
-        T get() throws IOException;
-    }
-
     /**
      * Wrap any IOException thrown into an UncheckedIOException.
      *
@@ -323,6 +317,12 @@ public abstract class UDPTransceiver implements Closeable {
                 listener = null;
             }
         }
+    }
+
+    /** Like a {@link Supplier} but can throw. */
+    @FunctionalInterface
+    private interface ThrowingSupplier<T> {
+        T get() throws IOException;
     }
 
     private Optional<Pair<EIEIOMessage<? extends EIEIOHeader>>> lookup(
