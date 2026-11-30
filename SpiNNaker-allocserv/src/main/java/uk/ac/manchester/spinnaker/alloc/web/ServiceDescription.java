@@ -22,8 +22,8 @@ import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.MACH
 
 import java.net.URI;
 
-import javax.ws.rs.core.SecurityContext;
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.UriInfo;
 
 import org.springframework.security.web.csrf.CsrfToken;
 
@@ -33,8 +33,6 @@ import uk.ac.manchester.spinnaker.messages.model.Version;
 
 /**
  * The description of the overall service.
- *
- * @author Donal Fellows
  */
 public class ServiceDescription {
 	private Version version;
@@ -69,7 +67,9 @@ public class ServiceDescription {
 		}
 	}
 
-	/** @return The service version */
+	/**
+	 * {@return The service version}
+	 */
 	public Version getVersion() {
 		return version;
 	}
@@ -78,7 +78,9 @@ public class ServiceDescription {
 		this.version = version;
 	}
 
-	/** @return Where to work with jobs */
+	/**
+	 * {@return Where to work with jobs}
+	 */
 	public URI getJobsRef() {
 		return jobsRef;
 	}
@@ -87,7 +89,9 @@ public class ServiceDescription {
 		this.jobsRef = jobsRef;
 	}
 
-	/** @return Where to work with machines */
+	/**
+	 * {@return Where to work with machines}
+	 */
 	public URI getMachinesRef() {
 		return machinesRef;
 	}
@@ -97,14 +101,14 @@ public class ServiceDescription {
 	}
 
 	/**
-	 * @return the name of the HTTP header to pass the CSRF token in
+	 * {@return the name of the HTTP header to pass the CSRF token in}
 	 */
 	public String getCsrfHeader() {
 		return csrfHeader;
 	}
 
 	/**
-	 * @return the CSRF token
+	 * {@return the CSRF token}
 	 */
 	public String getCsrfToken() {
 		return csrfToken;

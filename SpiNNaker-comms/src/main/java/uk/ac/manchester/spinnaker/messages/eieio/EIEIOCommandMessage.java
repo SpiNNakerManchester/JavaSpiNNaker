@@ -23,9 +23,6 @@ import com.google.errorprone.annotations.OverridingMethodsMustInvokeSuper;
 
 /**
  * An EIEIO message containing a command.
- *
- * @author Sergio Davies
- * @author Donal Fellows
  */
 public class EIEIOCommandMessage
 		implements EIEIOMessage<EIEIOCommandMessage.Header> {
@@ -50,6 +47,8 @@ public class EIEIOCommandMessage
 	}
 
 	/**
+	 * Constructs an EIEIO message containing a command.
+	 *
 	 * @param command
 	 *            The command in the message.
 	 */

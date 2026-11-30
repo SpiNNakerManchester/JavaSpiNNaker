@@ -48,8 +48,6 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  * A process for controlling an application running on a SpiNNaker core. The
  * operations on this process <em>do not make sense when applied to a SCAMP
  * core;</em> they only apply to application cores.
- *
- * @author Donal Fellows
  */
 class RuntimeControlProcess extends TxrxProcess {
 	private static final int BUF_HEADER_BYTES = 16;
@@ -66,6 +64,8 @@ class RuntimeControlProcess extends TxrxProcess {
 			new DefaultMap<>(TreeMap::new);
 
 	/**
+	 * Constructs a process for controlling a running application.
+	 *
 	 * @param connectionSelector
 	 *            How to select how to communicate.
 	 * @param retryTracker
@@ -86,10 +86,10 @@ class RuntimeControlProcess extends TxrxProcess {
 	 *            the core where the IOBUF is.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects the message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects the message.
 	 */
 	void clearIOBUF(CoreLocation core)
 			throws IOException, ProcessException, InterruptedException {
@@ -103,10 +103,10 @@ class RuntimeControlProcess extends TxrxProcess {
 	 *            the cores where the IOBUFs are.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects the message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects the message.
 	 */
 	void clearIOBUF(CoreSubsets coreSubsets)
 			throws IOException, ProcessException, InterruptedException {
@@ -131,10 +131,10 @@ class RuntimeControlProcess extends TxrxProcess {
 	 *            the cores to update the information of.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects the message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects the message.
 	 */
 	void updateRuntime(Integer runTimesteps, int currentTime, int syncTimesteps,
 			CoreSubsets coreSubsets)
@@ -184,10 +184,10 @@ class RuntimeControlProcess extends TxrxProcess {
 	 *         whatever order they are produced in.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	MappableIterable<IOBuffer> readIOBuf(int size, CoreSubsets cores)
 			throws ProcessException, IOException, InterruptedException {
@@ -295,13 +295,13 @@ class RuntimeControlProcess extends TxrxProcess {
 	}
 
 	private static class NextRead {
-		final CoreLocation core;
+		private final CoreLocation core;
 
-		final int blockID;
+		private final int blockID;
 
-		final MemoryLocation base;
+		private final MemoryLocation base;
 
-		final int size;
+		private final int size;
 
 		NextRead(CoreLocation core, int blockID, MemoryLocation base,
 				int size) {
@@ -312,7 +312,7 @@ class RuntimeControlProcess extends TxrxProcess {
 		}
 
 		/**
-		 * @return the message implied by this object
+		 * {@return the message implied by this object}
 		 */
 		ReadMemory message() {
 			return new ReadMemory(core.getScampCore(), base, size);
@@ -320,15 +320,15 @@ class RuntimeControlProcess extends TxrxProcess {
 	}
 
 	private static class ExtraRead {
-		final CoreLocation core;
+		private final CoreLocation core;
 
-		final int blockID;
+		private final int blockID;
 
-		final MemoryLocation base;
+		private final MemoryLocation base;
 
-		final int size;
+		private final int size;
 
-		final int offset;
+		private final int offset;
 
 		ExtraRead(NextRead head, MemoryLocation base, int size, int offset) {
 			this.core = head.core;
@@ -339,7 +339,7 @@ class RuntimeControlProcess extends TxrxProcess {
 		}
 
 		/**
-		 * @return the message implied by this object
+		 * {@return the message implied by this object}
 		 */
 		ReadMemory message() {
 			return new ReadMemory(core.getScampCore(), base, size);

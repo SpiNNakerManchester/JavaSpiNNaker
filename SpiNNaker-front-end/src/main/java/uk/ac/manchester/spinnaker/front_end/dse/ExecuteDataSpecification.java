@@ -19,7 +19,7 @@ import static uk.ac.manchester.spinnaker.front_end.Constants.PARALLEL_SIZE;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.util.List;
+import java.util.Collection;
 import java.util.function.Function;
 
 import com.google.errorprone.annotations.MustBeClosed;
@@ -32,12 +32,9 @@ import uk.ac.manchester.spinnaker.storage.StorageException;
 import uk.ac.manchester.spinnaker.storage.DSEDatabaseEngine;
 import uk.ac.manchester.spinnaker.storage.DSEStorage.Ethernet;
 import uk.ac.manchester.spinnaker.transceiver.ProcessException;
-import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 
 /**
  * Common base for executing data specifications.
- *
- * @author Donal Fellows
  */
 public abstract class ExecuteDataSpecification extends BoardLocalSupport
 		implements AutoCloseable {
@@ -48,21 +45,21 @@ public abstract class ExecuteDataSpecification extends BoardLocalSupport
 	private final BasicExecutor executor;
 
 	/**
-	 * @param txrx
-	 *            The transceiver for talking to the SpiNNaker machine.
+	 * Constructs a base for executing data specifications.
+	 *
 	 * @param machine
 	 *            The description of the SpiNNaker machine.
 	 * @param db
 	 *            The DSE database.
 	 * @throws IOException
 	 *             If the transceiver can't talk to its sockets.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
-	 * @throws InterruptedException
-	 *             If communications are interrupted.
 	 * @throws IllegalStateException
 	 *             If something really strange occurs with talking to the BMP;
 	 *             this constructor should not be doing that!
+	 * @throws InterruptedException
+	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 * @throws StorageException
 	 *             If the database cannot be read.
 	 * @throws URISyntaxException
@@ -70,21 +67,12 @@ public abstract class ExecuteDataSpecification extends BoardLocalSupport
 	 */
 	@MustBeClosed
 	@SuppressWarnings("MustBeClosed")
-	protected ExecuteDataSpecification(TransceiverInterface txrx,
-			Machine machine, DSEDatabaseEngine db)
+	protected ExecuteDataSpecification(Machine machine, DSEDatabaseEngine db)
 			throws IOException, ProcessException, InterruptedException,
 			StorageException, URISyntaxException {
-		super((db == null) ? null : txrx, machine);
+		super(db == null ? null : db.getStorageInterface(), machine);
 		this.db = db;
 		this.executor = new BasicExecutor(PARALLEL_SIZE);
-	}
-
-	@Override
-	public final void close() throws IOException, InterruptedException {
-		if (txrx != null) {
-			txrx.close();
-		}
-		executor.close();
 	}
 
 	/**
@@ -95,19 +83,19 @@ public abstract class ExecuteDataSpecification extends BoardLocalSupport
 	 *            The tasks to run.
 	 * @param mapper
 	 *            Gets how to implement a task.
-	 * @throws StorageException
-	 *             If the database can't be talked to.
 	 * @throws IOException
 	 *             If the transceiver can't talk to its sockets.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
-	 * @throws InterruptedException
-	 *             If communications are interrupted.
 	 * @throws IllegalStateException
 	 *             If an unexpected exception occurs in any of the parallel
 	 *             tasks.
+	 * @throws InterruptedException
+	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
+	 * @throws StorageException
+	 *             If the database can't be talked to.
 	 */
-	protected final void processTasksInParallel(List<Ethernet> tasks,
+	protected final void processTasksInParallel(Collection<Ethernet> tasks,
 			Function<Ethernet, SimpleCallable> mapper) throws StorageException,
 			IOException, ProcessException, InterruptedException {
 		try {

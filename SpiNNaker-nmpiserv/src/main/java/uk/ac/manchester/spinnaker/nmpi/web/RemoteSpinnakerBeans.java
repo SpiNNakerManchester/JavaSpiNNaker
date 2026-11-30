@@ -34,7 +34,7 @@ import org.springframework.context.support.ConversionServiceFactoryBean;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.convert.converter.Converter;
 
-import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
+import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 import uk.ac.manchester.spinnaker.nmpi.jobmanager.DockerExecutorFactory;
 import uk.ac.manchester.spinnaker.nmpi.jobmanager.JobExecuterFactory;
@@ -50,7 +50,6 @@ import uk.ac.manchester.spinnaker.nmpi.model.machine.SpinnakerMachine;
 import uk.ac.manchester.spinnaker.nmpi.nmpi.NMPIQueueManager;
 import uk.ac.manchester.spinnaker.nmpi.nmpi.NMPIQueueManagerV3;
 import uk.ac.manchester.spinnaker.nmpi.nmpi.NMPIQueueManagerCompat;
-import uk.ac.manchester.spinnaker.nmpi.rest.OutputManager;
 import uk.ac.manchester.spinnaker.nmpi.rest.utils.NullExceptionMapper;
 import uk.ac.manchester.spinnaker.nmpi.status.Icinga2StatusMonitorManagerImpl;
 import uk.ac.manchester.spinnaker.nmpi.status.NullStatusMonitorManagerImpl;
@@ -120,7 +119,6 @@ public class RemoteSpinnakerBeans {
 	 */
 	@Value("${spalloc.enabled}")
 	private boolean useSpalloc;
-
 
 	/**
 	 * Whether we should use the Java or original Spalloc implementation.
@@ -230,7 +228,7 @@ public class RemoteSpinnakerBeans {
 	 * @return bean
 	 */
 	@Bean
-	public OutputManager outputManager() {
+	public OutputManagerImpl outputManager() {
 		// Pass this, as it is non-trivial constructed value
 		return new OutputManagerImpl(baseServerUrl);
 	}

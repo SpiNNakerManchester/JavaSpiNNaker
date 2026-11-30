@@ -32,6 +32,7 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /** Utilities to support MVC controllers. */
 public abstract class ControllerUtils {
+
 	private ControllerUtils() {
 	}
 
@@ -55,9 +56,14 @@ public abstract class ControllerUtils {
 	 */
 	@UsedInJavadocOnly(MvcUriComponentsBuilder.class)
 	public static URI uri(Object selfCall, Object... objects) {
+
 		var b = fromMethodCall(selfCall);
 		// Force some dumb stuff to be right
-		b.query(null).scheme("https");
+		if (System.getenv().containsKey("spalloc_use_http")) {
+			b.query(null).scheme("http");
+		} else {
+			b.query(null).scheme("https");
+		}
 		return b.buildAndExpand(objects).toUri();
 	}
 
@@ -76,8 +82,8 @@ public abstract class ControllerUtils {
 	/** The logout URI variable for JSP pages. */
 	public static final String LOGIN_URI = "loginUri";
 
-	/** The OIDC URI variable for JSP pages. */
-	public static final String LOGIN_OIDC_URI = "loginOidcUri";
+	/** The OIDC providers variable for JSP pages. */
+	public static final String LOGIN_OIDC_PROVIDERS = "loginOidcProviders";
 
 	/** The Spalloc CSS URI variable for JSP pages. */
 	public static final String SPALLOC_CSS_URI = "spallocCssUri";
@@ -90,7 +96,7 @@ public abstract class ControllerUtils {
 
 	/** The URI path to use to perform OIDC logins. */
 	public static final String LOGIN_OIDC_PATH =
-			"perform_oidc/auth/hbp-ebrains";
+			"perform_oidc/auth/";
 
 	/** The URI path to use to change passwords. */
 	public static final String CHANGE_PASSWORD_PATH = "change_password";
@@ -129,18 +135,18 @@ public abstract class ControllerUtils {
 
 	/**
 	 * Creates a {@link ModelAndView} on demand.
-	 *
-	 * @author Donal Fellows
 	 */
 	@Immutable
 	public static final class ViewFactory {
 		private final String view;
 
 		/**
+		 * Construct a factory to Createsa {@link ModelAndView} on demand.
+		 *
 		 * @param viewName
 		 *            The name of the view that this class will make.
 		 */
-		public ViewFactory(@CompileTimeConstant String viewName) {
+		public ViewFactory(@CompileTimeConstant final String viewName) {
 			view = viewName;
 		}
 

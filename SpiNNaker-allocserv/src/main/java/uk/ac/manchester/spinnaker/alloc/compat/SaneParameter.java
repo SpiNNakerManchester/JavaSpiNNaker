@@ -25,22 +25,20 @@ import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
-import javax.validation.Constraint;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
-import javax.validation.Payload;
+import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.Payload;
 
 /**
  * Validates that an argument is a sane value to pass in a classic spalloc API
  * call. That means "is it a string, a boolean or a number"? Null is not
  * permitted.
- *
- * @author Donal Fellows
  */
 @Documented
 @Retention(RUNTIME)
 @Target({ METHOD, FIELD, PARAMETER, TYPE_USE })
-@Constraint(validatedBy = { IsSaneValidator.class })
+@Constraint(validatedBy = IsSaneValidator.class)
 public @interface SaneParameter {
 	/**
 	 * Message on constraint violated.

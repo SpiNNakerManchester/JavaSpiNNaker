@@ -21,7 +21,7 @@ import static uk.ac.manchester.spinnaker.utils.CollectionUtils.copy;
 import java.io.IOException;
 import java.util.List;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -37,9 +37,6 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 
 /**
  * Data speed up packet gatherer description.
- *
- * @author Christian-B
- * @author Alan Stokes
  */
 @JsonFormat(shape = OBJECT)
 public class Gather implements HasCoreLocation {
@@ -135,12 +132,12 @@ public class Gather implements HasCoreLocation {
 	 *
 	 * @param txrx
 	 *            spinnman instance
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	public void updateTransactionIdFromMachine(TransceiverInterface txrx)
 			throws IOException, ProcessException, InterruptedException {
@@ -148,14 +145,14 @@ public class Gather implements HasCoreLocation {
 	}
 
 	/**
-	 * @return the iptag
+	 * {@return the iptag}
 	 */
 	public IPTag getIptag() {
 		return iptag;
 	}
 
 	/**
-	 * @return the monitors (read-only)
+	 * {@return the monitors (read-only)}
 	 */
 	public List<Monitor> getMonitors() {
 		return monitors;

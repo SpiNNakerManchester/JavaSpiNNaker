@@ -26,8 +26,6 @@ import uk.ac.manchester.spinnaker.messages.model.CPUState;
 
 /**
  * Cores failed to reach a given state within a timeout.
- *
- * @author Donal Fellows
  */
 public class CoresNotInStateException extends SpinnmanException {
 	private static final long serialVersionUID = 1790369744408178478L;
@@ -68,18 +66,22 @@ public class CoresNotInStateException extends SpinnmanException {
 	}
 
 	/**
-	 * @return How long did we wait for the cores to enter the desired state?
+	 * {@return How long did we wait for the cores to enter the desired state}
 	 */
 	public float getTimeout() {
 		return timeout;
 	}
 
-	/** @return What were we attempting to do when the failure happened? */
+	/**
+	 * {@return What were we attempting to do when the failure happened}
+	 */
 	public String getOperation() {
 		return operation;
 	}
 
-	/** @return What cores have failed? */
+	/**
+	 * {@return What cores have failed}
+	 */
 	public CoreSubsets getFailedCores() {
 		return failedCores;
 	}

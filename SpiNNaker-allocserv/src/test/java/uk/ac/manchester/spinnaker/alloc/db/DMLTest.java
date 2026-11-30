@@ -50,8 +50,6 @@ import uk.ac.manchester.spinnaker.messages.model.Blacklist;
 /**
  * Tests of inserts, updates and deletes. Ensures that the SQL and the schema
  * remain synchronized.
- *
- * @author Donal Fellows
  */
 @SpringBootTest
 @TestInstance(PER_CLASS)
@@ -178,7 +176,7 @@ class DMLTest extends SimpleDBTestBase {
 		assumeWritable(c);
 		try (var u = c.update(DELETE_TASK)) {
 			c.transaction(() -> {
-				assertEquals(List.of("request_id"), u.getParameters());
+				assertEquals(List.of("job_id"), u.getParameters());
 				assertEquals(0, u.call(NO_JOB));
 			});
 		}
@@ -226,9 +224,9 @@ class DMLTest extends SimpleDBTestBase {
 		assumeWritable(c);
 		try (var u = c.update(SET_STATE_PENDING)) {
 			c.transaction(() -> {
-				assertEquals(List.of("job_state", "num_pending", "job_id"),
+				assertEquals(List.of("job_state", "job_id"),
 						u.getParameters());
-				assertEquals(0, u.call(JobState.UNKNOWN, 0, NO_JOB));
+				assertEquals(0, u.call(JobState.UNKNOWN, NO_JOB));
 			});
 		}
 	}
@@ -238,9 +236,8 @@ class DMLTest extends SimpleDBTestBase {
 		assumeWritable(c);
 		try (var u = c.update(SET_STATE_DESTROYED)) {
 			c.transaction(() -> {
-				assertEquals(List.of("num_pending", "job_id"),
-						u.getParameters());
-				assertEquals(0, u.call(0, NO_JOB));
+				assertEquals(List.of("job_id"),	u.getParameters());
+				assertEquals(0, u.call(NO_JOB));
 			});
 		}
 	}
@@ -314,6 +311,18 @@ class DMLTest extends SimpleDBTestBase {
 			c.transaction(() -> {
 				assertEquals(List.of("change_id"), u.getParameters());
 				assertEquals(0, u.call(NO_CHANGE));
+			});
+		}
+	}
+
+	@Test
+	void deletePending() {
+		assumeWritable(c);
+		try (var u = c.update(DELETE_PENDING)) {
+			c.transaction(() -> {
+				assertEquals(List.of("job_id", "from_state", "to_state"),
+						u.getParameters());
+				assertEquals(0, u.call(NO_JOB, 0, 0));
 			});
 		}
 	}
@@ -747,7 +756,8 @@ class DMLTest extends SimpleDBTestBase {
 						"keepalive_host", "death_reason", "death_timestamp",
 						"original_request", "allocation_timestamp",
 						"allocation_size", "machine_name", "user_name",
-						"group_id", "group_name"), q.getColumns());
+						"group_id", "group_name", "nmpi_job_id",
+						"nmpi_session_id"), q.getColumns());
 				assertEquals(empty(), q.call1(Row::toString, A_LONG_TIME));
 			});
 		}
@@ -778,11 +788,12 @@ class DMLTest extends SimpleDBTestBase {
 						"keepalive_host", "death_reason", "death_timestamp",
 						"original_request", "allocation_timestamp",
 						"allocation_size", "machine_name", "owner_name",
-						"group_id", "group_name"), q.getParameters());
+						"group_id", "group_name", "nmpi_job_id",
+						"nmpi_session_id"), q.getParameters());
 				assertEquals(1,
 						q.call(0, 0, "", A_LONG_TIME, 0, 0, 0, 0, A_LONG_TIME,
 								"", "", A_LONG_TIME, new byte[] {}, A_LONG_TIME,
-								0, "", "", 0, ""));
+								0, "", "", 0, "", null, null));
 			});
 		}
 	}
@@ -1022,6 +1033,39 @@ class DMLTest extends SimpleDBTestBase {
 						u.getParameters());
 				// No such job
 				assertEquals(0, u.call(0, 0, ""));
+			});
+		}
+	}
+
+	@Test
+	void destroyAllLiveJobs() {
+		assumeWritable(c);
+		try (var u = c.update(DESTROY_ALL_LIVE_JOBS)) {
+			c.transaction(() -> {
+				assertEquals(List.of("death_reason"), u.getParameters());
+				assertEquals(0, u.call(""));
+			});
+		}
+	}
+
+	@Test
+	void killAllJobAllocTask() {
+		assumeWritable(c);
+		try (var u = c.update(KILL_ALL_JOB_ALLOC_TASK)) {
+			c.transaction(() -> {
+				assertEquals(List.of(), u.getParameters());
+				assertEquals(0, u.call());
+			});
+		}
+	}
+
+	@Test
+	void setAllBoardsOff() {
+		assumeWritable(c);
+		try (var u = c.update(SET_ALL_BOARDS_OFF)) {
+			c.transaction(() -> {
+				assertEquals(List.of(), u.getParameters());
+				assertEquals(0, u.call());
 			});
 		}
 	}

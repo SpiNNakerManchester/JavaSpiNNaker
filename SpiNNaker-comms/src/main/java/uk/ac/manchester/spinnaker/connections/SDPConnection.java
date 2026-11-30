@@ -31,7 +31,7 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 /**
  * A UDP socket connection that talks SDP (SpiNNaker Datagram Protocol) to
  * SpiNNaker. An inbound SDP packet can be routed from the initially receiving
- * SC&amp;MP core to any core, and an outbound SDP packet can be routed from any
+ * SCAMP core to any core, and an outbound SDP packet can be routed from any
  * core to the outside world (provided an {@link IPTag} or {@link ReverseIPTag}
  * is configured to handle routing of the message on an Ethernet-equipped chip).
  * <p>
@@ -46,6 +46,8 @@ public class SDPConnection extends UDPConnection<SDPMessage> {
 	private ChipLocation chip;
 
 	/**
+	 * Construct a UDP socket connection that talks SDP.
+	 *
 	 * @param remoteChip
 	 *            Which chip are we talking to? This is not necessarily the chip
 	 *            that is connected to the Ethernet connector on the SpiNNaker
@@ -115,7 +117,7 @@ public class SDPConnection extends UDPConnection<SDPMessage> {
 	}
 
 	/**
-	 * @return The SpiNNaker chip that we are talking to with this connection.
+	 * {@return The SpiNNaker chip that we are talking to with this connection}
 	 */
 	public ChipLocation getChip() {
 		return chip;

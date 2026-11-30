@@ -85,6 +85,8 @@ class GetMachineProcess extends TxrxProcess {
 	private static final int THROTTLED = 3;
 
 	/**
+	 * Constructs a process to get a machine.
+	 *
 	 * @param connectionSelector
 	 *            How to talk to the machine.
 	 * @param ignoreChips
@@ -129,10 +131,10 @@ class GetMachineProcess extends TxrxProcess {
 	 * @return The machine description.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	Machine getMachineDetails(HasChipLocation bootChip, MachineDimensions size)
 			throws IOException, ProcessException, InterruptedException {

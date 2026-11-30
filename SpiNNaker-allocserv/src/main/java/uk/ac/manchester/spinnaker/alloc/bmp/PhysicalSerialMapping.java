@@ -26,7 +26,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,8 +42,6 @@ import org.springframework.stereotype.Component;
  * <p>
  * The original form of blacklists stores them according to their physical board
  * ID because that's what is easily available during commissioning.
- *
- * @author Donal Fellows
  */
 @Component
 class PhysicalSerialMapping {

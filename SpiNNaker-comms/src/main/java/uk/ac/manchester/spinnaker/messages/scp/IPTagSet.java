@@ -30,9 +30,9 @@ import static uk.ac.manchester.spinnaker.messages.scp.SCPCommand.CMD_IPTAG;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import org.slf4j.Logger;
 
@@ -59,6 +59,8 @@ public class IPTagSet extends SCPRequest<EmptyResponse> {
 	private static final byte[] INADDR_ANY = new byte[INADDRSZ];
 
 	/**
+	 * Constructs a request to set a (forward) IP Tag.
+	 *
 	 * @param chip
 	 *            The chip to set the tag on.
 	 * @param host

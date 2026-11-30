@@ -76,8 +76,8 @@ import java.util.Set;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadLocalRandom;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import org.slf4j.Logger;
 
@@ -163,9 +163,12 @@ import uk.ac.manchester.spinnaker.messages.scp.SDRAMDeAlloc;
 import uk.ac.manchester.spinnaker.messages.scp.SendSignal;
 import uk.ac.manchester.spinnaker.messages.scp.SetLED;
 import uk.ac.manchester.spinnaker.messages.sdp.SDPMessage;
+import uk.ac.manchester.spinnaker.protocols.FastDataIn;
+import uk.ac.manchester.spinnaker.protocols.download.Downloader;
 import uk.ac.manchester.spinnaker.storage.BufferManagerStorage;
 import uk.ac.manchester.spinnaker.storage.StorageException;
 import uk.ac.manchester.spinnaker.utils.MappableIterable;
+import uk.ac.manchester.spinnaker.utils.Ping;
 
 /**
  * An encapsulation of various communications with the SpiNNaker board. Acts as
@@ -193,13 +196,13 @@ public class Transceiver extends UDPTransceiver
 
 	private static final String SCAMP_NAME = "SC&MP";
 
-	private static final Version SCAMP_VERSION = new Version(3, 0, 1);
+	private static final Version SCAMP_VERSION = new Version(4, 0, 0);
 
 	private static final String BMP_NAME = "BC&MP";
 
 	private static final Set<Integer> BMP_MAJOR_VERSIONS = Set.of(1, 2);
 
-	/** How many times do we try to find SCAMP? */
+	/** How many times do we try to find SCAMP. */
 	private static final int INITIAL_FIND_SCAMP_RETRIES_COUNT = 3;
 
 	private static final int CONNECTION_CHECK_RETRY_COUNT = 3;
@@ -342,6 +345,12 @@ public class Transceiver extends UDPTransceiver
 
 	private BMPCoords boundBMP = new BMPCoords(0, 0);
 
+	@GuardedBy("itself")
+	private Map<ChipLocation, FastDataIn> cachedDataIn = new HashMap<>();
+
+	@GuardedBy("itself")
+	private Map<ChipLocation, Downloader> cachedDownloaders = new HashMap<>();
+
 	/**
 	 * Create a Transceiver by creating a UDPConnection to the given hostname on
 	 * port 17893 (the default SCAMP port), and a BootConnection on port 54321
@@ -356,6 +365,9 @@ public class Transceiver extends UDPTransceiver
 	 *            The type of SpiNNaker board used within the SpiNNaker machine
 	 *            being used. May be {@code null} if the board in question can
 	 *            be assumed to be always already booted.
+	 * @param bmpConnectionData
+	 *            the details of the BMP connections used to boot multi-board
+	 *            systems
 	 * @param numberOfBoards
 	 *            a number of boards expected to be supported, or {@code null},
 	 *            which defaults to a single board
@@ -372,25 +384,22 @@ public class Transceiver extends UDPTransceiver
 	 *            An optional set of links to ignore in the machine. Requests
 	 *            for a "machine" will have these links excluded, as if they
 	 *            never existed.
-	 * @param bmpConnectionData
-	 *            the details of the BMP connections used to boot multi-board
-	 *            systems
 	 * @param autodetectBMP
 	 *            True if the BMP of version 4 or 5 boards should be
 	 *            automatically determined from the board IP address
-	 * @param bootPortNumber
-	 *            the port number used to boot the machine
 	 * @param scampConnections
 	 *            the list of connections used for SCAMP communications
+	 * @param bootPortNumber
+	 *            the port number used to boot the machine
 	 * @param maxSDRAMSize
 	 *            the max size each chip can say it has for SDRAM (mainly used
 	 *            in debugging purposes)
 	 * @throws IOException
 	 *             if networking fails
-	 * @throws SpinnmanException
-	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 */
 	@MustBeClosed
 	@SuppressWarnings("MustBeClosed")
@@ -484,10 +493,10 @@ public class Transceiver extends UDPTransceiver
 	 *            be assumed to be always already booted.
 	 * @throws IOException
 	 *             if networking fails
-	 * @throws SpinnmanException
-	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 */
 	@MustBeClosed
 	public Transceiver(InetAddress hostname, MachineVersion version)
@@ -508,10 +517,10 @@ public class Transceiver extends UDPTransceiver
 	 *            transceiver may make additional connections.
 	 * @throws IOException
 	 *             if networking fails
-	 * @throws SpinnmanException
-	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 */
 	@MustBeClosed
 	public Transceiver(MachineVersion version,
@@ -532,10 +541,10 @@ public class Transceiver extends UDPTransceiver
 	 * @return The created transceiver.
 	 * @throws IOException
 	 *             if networking fails
-	 * @throws SpinnmanException
-	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 */
 	@MustBeClosed
 	public static Transceiver makeWithDescriptors(MachineVersion version,
@@ -569,10 +578,10 @@ public class Transceiver extends UDPTransceiver
 	 *            If not {@code null}, the maximum SDRAM size to allow.
 	 * @throws IOException
 	 *             if networking fails
-	 * @throws SpinnmanException
-	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If a BMP is uncontactable or SpiNNaker rejects a message.
 	 */
 	@SuppressWarnings("MustBeClosed")
 	public Transceiver(MachineVersion version,
@@ -877,10 +886,10 @@ public class Transceiver extends UDPTransceiver
 	 *
 	 * @throws IOException
 	 *             if the OS has networking troubles
-	 * @throws ProcessException
-	 *             if SpiNNaker rejects a message
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             if SpiNNaker rejects a message
 	 */
 	void updateMachine()
 			throws IOException, ProcessException, InterruptedException {
@@ -923,9 +932,11 @@ public class Transceiver extends UDPTransceiver
 		// TODO: Actually get the existing APP_IDs in use
 		appIDTracker = new AppIdTracker();
 
-		log.info("Detected a machine on IP address {} which has {}",
-				bootConnection.getRemoteIPAddress(),
-				machine.coresAndLinkOutputString());
+		if (bootConnection != null) {
+			log.info("Detected a machine on IP address {} which has {}",
+					bootConnection.getRemoteIPAddress(),
+					machine.coresAndLinkOutputString());
+		}
 	}
 
 	/**
@@ -938,10 +949,10 @@ public class Transceiver extends UDPTransceiver
 	 *         initially given connections in the constructor
 	 * @throws IOException
 	 *             if networking fails
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	@CheckReturnValue
 	@SuppressWarnings("MustBeClosed")
@@ -1044,13 +1055,14 @@ public class Transceiver extends UDPTransceiver
 	}
 
 	/**
-	 * @return the application ID tracker for this transceiver.
+	 * {@return the application ID tracker for this transceiver}
+	 *
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	public AppIdTracker getAppIdTracker()
 			throws IOException, ProcessException, InterruptedException {
@@ -1181,15 +1193,14 @@ public class Transceiver extends UDPTransceiver
 	 *
 	 * @param request
 	 *            The request to make.
-	 * @return The successful response to the request.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a request.
 	 * @throws IOException
 	 *             If anything fails with networking.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a request.
 	 */
-	private void call(SCPRequest<EmptyResponse> request)
+	protected void call(SCPRequest<EmptyResponse> request)
 			throws ProcessException, IOException, InterruptedException {
 		new TxrxProcess(scpSelector, this).call(request);
 	}
@@ -1208,14 +1219,15 @@ public class Transceiver extends UDPTransceiver
 	 * @param request
 	 *            The request to make.
 	 * @return The successful response to the request.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a request.
 	 * @throws IOException
 	 *             If anything fails with networking.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a request.
 	 */
-	private <T, R extends PayloadedResponse<T, ?>> T get(SCPRequest<R> request)
+	protected <T, R extends PayloadedResponse<T, ?>> T get(
+			SCPRequest<R> request)
 			throws ProcessException, IOException, InterruptedException {
 		return new TxrxProcess(scpSelector, this).retrieve(request);
 	}
@@ -1469,7 +1481,6 @@ public class Transceiver extends UDPTransceiver
 	 * state.
 	 *
 	 * @see ExecuteLock
-	 * @author Donal Fellows
 	 */
 	private static final class FloodLock {
 		private int count = 0;
@@ -1510,7 +1521,6 @@ public class Transceiver extends UDPTransceiver
 	 * easier.
 	 *
 	 * @see FloodLock
-	 * @author Donal Fellows
 	 */
 	private final class ExecuteLock implements AutoCloseable {
 		private final Semaphore lock;
@@ -1660,10 +1670,10 @@ public class Transceiver extends UDPTransceiver
 	 * @return The response from the request.
 	 * @throws IOException
 	 *             If networking fails.
-	 * @throws ProcessException
-	 *             If the BMP rejects the message.
 	 * @throws InterruptedException
 	 *             If the thread is interrupted.
+	 * @throws ProcessException
+	 *             If the BMP rejects the message.
 	 */
 	private <T extends BMPRequest.BMPResponse> T call(BMPCoords bmp,
 			BMPRequest<T> request)
@@ -1687,10 +1697,10 @@ public class Transceiver extends UDPTransceiver
 	 * @return The response from the request.
 	 * @throws IOException
 	 *             If networking fails.
-	 * @throws ProcessException
-	 *             If the BMP rejects the message.
 	 * @throws InterruptedException
 	 *             If the thread is interrupted.
+	 * @throws ProcessException
+	 *             If the BMP rejects the message.
 	 */
 	private <T extends BMPRequest.BMPResponse> T call(BMPCoords bmp,
 			int timeout, int retries, BMPRequest<T> request)
@@ -1714,10 +1724,10 @@ public class Transceiver extends UDPTransceiver
 	 * @return The response from the request.
 	 * @throws IOException
 	 *             If networking fails.
-	 * @throws ProcessException
-	 *             If the BMP rejects the message.
 	 * @throws InterruptedException
 	 *             If the thread is interrupted.
+	 * @throws ProcessException
+	 *             If the BMP rejects the message.
 	 */
 	private <T, R extends BMPRequest.PayloadedResponse<T>> T get(BMPCoords bmp,
 			BMPRequest<R> request)
@@ -1744,10 +1754,10 @@ public class Transceiver extends UDPTransceiver
 	 * @return The response from the request.
 	 * @throws IOException
 	 *             If networking fails.
-	 * @throws ProcessException
-	 *             If the BMP rejects the message.
 	 * @throws InterruptedException
 	 *             If the thread is interrupted.
+	 * @throws ProcessException
+	 *             If the BMP rejects the message.
 	 */
 	private <T, R extends BMPRequest.PayloadedResponse<T>> T get(BMPCoords bmp,
 			int timeout, int retries, BMPRequest<R> request)
@@ -2369,8 +2379,8 @@ public class Transceiver extends UDPTransceiver
 	public void loadMulticastRoutes(HasChipLocation chip,
 			Collection<MulticastRoutingEntry> routes, AppID appID)
 			throws IOException, ProcessException, InterruptedException {
-		new MulticastRoutesControlProcess(scpSelector, this).setRoutes(chip,
-				routes, appID);
+		new MulticastRoutesControlProcess(scpSelector, this, this)
+				.setRoutes(chip, routes, appID);
 	}
 
 	@Override
@@ -2399,7 +2409,7 @@ public class Transceiver extends UDPTransceiver
 			throws IOException, ProcessException, InterruptedException {
 		var address = (MemoryLocation) getSystemVariable(chip,
 				router_table_copy_address);
-		return new MulticastRoutesControlProcess(scpSelector, this)
+		return new MulticastRoutesControlProcess(scpSelector, this, this)
 				.getRoutes(chip, address, appID);
 	}
 
@@ -2629,6 +2639,22 @@ public class Transceiver extends UDPTransceiver
 				.loadSystemRouterTable(monitorCores);
 	}
 
+	@Override
+	public void resetRouting(Map<Integer, DiagnosticFilter> customFilters)
+			throws ProcessException, IOException, InterruptedException {
+		var machine = this.getMachineDetails();
+		for (var chip : machine.chipCoordinates()) {
+			this.clearMulticastRoutes(chip);
+			this.clearRouterDiagnosticCounters(chip);
+			if (customFilters != null) {
+				for (var item : customFilters.entrySet()) {
+					this.setRouterDiagnosticFilter(chip, item.getKey(),
+							item.getValue());
+				}
+			}
+		}
+	}
+
 	/**
 	 * Close the transceiver and any threads that are running.
 	 *
@@ -2638,6 +2664,15 @@ public class Transceiver extends UDPTransceiver
 	@Override
 	public void close() throws IOException {
 		try {
+			synchronized (cachedDataIn) {
+				for (var dataIn : cachedDataIn.values()) {
+					dataIn.close();
+				}
+				cachedDataIn.clear();
+			}
+			synchronized (cachedDownloaders) {
+				cachedDownloaders.clear();
+			}
 			close(true, false);
 		} catch (InterruptedException e) {
 			log.warn("unexpected interruption", e);
@@ -2682,13 +2717,15 @@ public class Transceiver extends UDPTransceiver
 		log.info("total retries used: {}", retryCount);
 	}
 
-	/** @return The connection selectors used for BMP connections. */
+	/**
+	 * {@return The connection selectors used for BMP connections}
+	 */
 	public Map<BMPCoords,
 			ConnectionSelector<BMPConnection>> getBMPConnection() {
 		return bmpSelectors;
 	}
 
-	/** A simple description of a connnection to create. */
+	/** A simple description of a connection to create. */
 	public static final class ConnectionDescriptor {
 		/** What host to talk to. */
 		private InetAddress hostname;
@@ -2745,5 +2782,10 @@ public class Transceiver extends UDPTransceiver
 	@Override
 	public BMPCoords getBoundBMP() {
 		return boundBMP;
+	}
+
+	@Override
+	public int pingBoard(String address) {
+		return Ping.ping(address);
 	}
 }

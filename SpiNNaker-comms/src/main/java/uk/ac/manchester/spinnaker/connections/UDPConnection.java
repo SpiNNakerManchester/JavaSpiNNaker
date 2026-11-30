@@ -42,11 +42,13 @@ import java.net.SocketAddress;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
+import java.util.ConcurrentModificationException;
 
 import org.slf4j.Logger;
 
 import com.google.errorprone.annotations.ForOverride;
 import com.google.errorprone.annotations.OverridingMethodsMustInvokeSuper;
+import com.google.errorprone.annotations.concurrent.GuardedBy;
 
 import uk.ac.manchester.spinnaker.connections.model.Connection;
 import uk.ac.manchester.spinnaker.messages.sdp.SDPHeader;
@@ -101,6 +103,9 @@ public abstract class UDPConnection<T> implements Connection {
 	private final DatagramSocket socket;
 
 	private int receivePacketSize = PACKET_MAX_SIZE;
+
+	@GuardedBy("this")
+	private boolean inUse = false;
 
 	/**
 	 * Main constructor, any argument of which could {@code null}.
@@ -285,7 +290,9 @@ public abstract class UDPConnection<T> implements Connection {
 		return requireNonNullElse(getRemoteAddress(), ANY);
 	}
 
-	/** @return The local IP address to which the connection is bound. */
+	/**
+	 * {@return The local IP address to which the connection is bound}
+	 */
 	@Override
 	public final InetAddress getLocalIPAddress() {
 		try {
@@ -295,7 +302,9 @@ public abstract class UDPConnection<T> implements Connection {
 		}
 	}
 
-	/** @return The local port to which the connection is bound. */
+	/**
+	 * {@return The local port to which the connection is bound}
+	 */
 	@Override
 	public final int getLocalPort() {
 		try {
@@ -306,8 +315,8 @@ public abstract class UDPConnection<T> implements Connection {
 	}
 
 	/**
-	 * @return The remote IP address to which the connection is connected, or
-	 *         {@code null} if it is not connected.
+	 * {@return The remote IP address to which the connection is connected, or
+	 *         {@code null} if it is not connected}
 	 */
 	@Override
 	public final InetAddress getRemoteIPAddress() {
@@ -319,8 +328,8 @@ public abstract class UDPConnection<T> implements Connection {
 	}
 
 	/**
-	 * @return The remote port to which the connection is connected, or zero if
-	 *         it is not connected.
+	 * {@return The remote port to which the connection is connected, or zero if
+	 *         it is not connected}
 	 */
 	@Override
 	public final int getRemotePort() {
@@ -353,14 +362,14 @@ public abstract class UDPConnection<T> implements Connection {
 	 * @param timeout
 	 *            The timeout in milliseconds
 	 * @return The data received, in a little-endian buffer
-	 * @throws SocketTimeoutException
-	 *             If a timeout occurs before any data is received
 	 * @throws EOFException
 	 *             If the connection is closed
 	 * @throws IOException
 	 *             If an error occurs receiving the data
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws SocketTimeoutException
+	 *             If a timeout occurs before any data is received
 	 */
 	public final ByteBuffer receive(int timeout)
 			throws SocketTimeoutException, IOException, InterruptedException {
@@ -379,12 +388,12 @@ public abstract class UDPConnection<T> implements Connection {
 	 * @param timeout
 	 *            The timeout in milliseconds
 	 * @return The data received, in a little-endian buffer
-	 * @throws SocketTimeoutException
-	 *             If a timeout occurs before any data is received
 	 * @throws IOException
 	 *             If an error occurs receiving the data
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws SocketTimeoutException
+	 *             If a timeout occurs before any data is received
 	 */
 	@ForOverride
 	protected ByteBuffer doReceive(int timeout)
@@ -421,10 +430,10 @@ public abstract class UDPConnection<T> implements Connection {
 	 * @param timeout
 	 *            The timeout in milliseconds
 	 * @return The datagram packet received
-	 * @throws SocketTimeoutException
-	 *             If a timeout occurs before any data is received
 	 * @throws IOException
 	 *             If an error occurs receiving the data
+	 * @throws SocketTimeoutException
+	 *             If a timeout occurs before any data is received
 	 */
 	@ForOverride
 	protected UDPPacket doReceiveWithAddress(int timeout)
@@ -450,10 +459,10 @@ public abstract class UDPConnection<T> implements Connection {
 	 * @return the received message
 	 * @throws IOException
 	 *             If there is an error receiving the message
-	 * @throws InterruptedException
-	 *             If communications are interrupted.
 	 * @throws IllegalArgumentException
 	 *             If one of the fields of the SpiNNaker message is invalid
+	 * @throws InterruptedException
+	 *             If communications are interrupted.
 	 */
 	public T receiveMessage() throws IOException, InterruptedException {
 		return receiveMessage(0);
@@ -469,12 +478,12 @@ public abstract class UDPConnection<T> implements Connection {
 	 * @return the received message
 	 * @throws IOException
 	 *             If there is an error receiving the message
+	 * @throws IllegalArgumentException
+	 *             If one of the fields of the SpiNNaker message is invalid
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
 	 * @throws SocketTimeoutException
 	 *             If there is a timeout during receiving
-	 * @throws IllegalArgumentException
-	 *             If one of the fields of the SpiNNaker message is invalid
 	 */
 	public abstract T receiveMessage(int timeout)
 			throws IOException, InterruptedException;
@@ -683,7 +692,8 @@ public abstract class UDPConnection<T> implements Connection {
 	 * port in a NAT and/or firewall to allow incoming packets to be received.
 	 *
 	 * @param host
-	 *            The address of the SpiNNaker board to which the message should
+	 *            The address of the SpiNNaker board to which the
+	 *            message should
 	 *            be sent
 	 * @throws IOException
 	 *             If anything goes wrong
@@ -706,5 +716,28 @@ public abstract class UDPConnection<T> implements Connection {
 		return format("%s(%s <-%s-> %s)",
 				getClass().getSimpleName().replaceAll("^.*\\.", ""),
 				localAddr(), isClosed() ? "|" : "", remoteAddr());
+	}
+
+	/**
+	 * Mark this connection as being used.
+	 *
+	 * @throws ConcurrentModificationException
+	 *     If the connection is already being used.
+	 */
+	public synchronized void setInUse() {
+		if (inUse) {
+			throw new ConcurrentModificationException(
+					"Connection " + this + " is already in use!");
+		}
+		this.inUse = true;
+	}
+
+	/**
+	 * Mark this connection as not being used.
+	 *
+	 * Multiple calls are allowed.
+	 */
+	public synchronized void setNotInUse() {
+		this.inUse = false;
 	}
 }

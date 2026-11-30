@@ -22,7 +22,7 @@ import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.MACH
 
 import java.net.URI;
 
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.UriInfo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -33,8 +33,6 @@ import uk.ac.manchester.spinnaker.spalloc.messages.BoardPhysicalCoordinates;
 
 /**
  * Describes the result of a where-is style request.
- *
- * @author Donal Fellows
  */
 @JsonInclude(NON_NULL)
 public class WhereIsResponse {

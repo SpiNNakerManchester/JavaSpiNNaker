@@ -25,8 +25,6 @@ import uk.ac.manchester.spinnaker.messages.scp.SCPResultMessage;
 
 /**
  * Sends an SCP request and receives a response to it.
- *
- * @author Donal Fellows
  */
 public interface SCPSenderReceiver extends Connection {
 	/**
@@ -76,8 +74,8 @@ public interface SCPSenderReceiver extends Connection {
 	}
 
 	/**
-	 * @return The chip at which messages sent down this connection will arrive
-	 *         at first.
+	 * {@return The chip at which messages sent down this connection will arrive
+	 *         at first}
 	 */
 	ChipLocation getChip();
 
@@ -94,10 +92,10 @@ public interface SCPSenderReceiver extends Connection {
 	 *         where the payload starts.
 	 * @throws IOException
 	 *             If there is an error receiving the message
-	 * @throws SocketTimeoutException
-	 *             If there is a timeout before a message is received
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws SocketTimeoutException
+	 *             If there is a timeout before a message is received
 	 */
 	default SCPResultMessage receiveSCPResponse(Integer timeout)
 			throws SocketTimeoutException, IOException, InterruptedException {
@@ -116,10 +114,10 @@ public interface SCPSenderReceiver extends Connection {
 	 *         where the payload starts.
 	 * @throws IOException
 	 *             If there is an error receiving the message
-	 * @throws SocketTimeoutException
-	 *             If there is a timeout before a message is received
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws SocketTimeoutException
+	 *             If there is a timeout before a message is received
 	 */
 	SCPResultMessage receiveSCPResponse(int timeout)
 			throws SocketTimeoutException, IOException, InterruptedException;

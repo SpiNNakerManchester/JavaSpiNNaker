@@ -24,8 +24,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * A job notification message.
- *
- * @author Donal Fellows
  */
 @JsonAutoDetect(setterVisibility = NON_PRIVATE)
 final class JobNotifyMessage {
@@ -36,7 +34,7 @@ final class JobNotifyMessage {
 	}
 
 	/**
-	 * @return the jobs changed
+	 * {@return the jobs changed}
 	 */
 	@JsonProperty("jobs_changed")
 	public List<Integer> getJobsChanged() {

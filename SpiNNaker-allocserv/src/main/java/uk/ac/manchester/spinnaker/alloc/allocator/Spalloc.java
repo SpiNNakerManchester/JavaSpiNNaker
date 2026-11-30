@@ -32,10 +32,13 @@ import static uk.ac.manchester.spinnaker.alloc.db.Row.chip;
 import static uk.ac.manchester.spinnaker.alloc.model.JobState.READY;
 import static uk.ac.manchester.spinnaker.alloc.model.PowerState.OFF;
 import static uk.ac.manchester.spinnaker.alloc.model.PowerState.ON;
+import static uk.ac.manchester.spinnaker.alloc.security.LocalAuthProviderImpl.PRIVATE_COLLAB_PREFIX;
 import static uk.ac.manchester.spinnaker.alloc.security.SecurityConfig.MAY_SEE_JOB_DETAILS;
 import static uk.ac.manchester.spinnaker.utils.CollectionUtils.copy;
 import static uk.ac.manchester.spinnaker.utils.OptionalUtils.apply;
 
+import java.io.IOException;
+import java.net.InetAddress;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -58,6 +61,7 @@ import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.concurrent.GuardedBy;
 
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AllocatorProperties;
+import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AuthProperties;
 import uk.ac.manchester.spinnaker.alloc.admin.ReportMailSender;
 import uk.ac.manchester.spinnaker.alloc.allocator.Epochs.Epoch;
 import uk.ac.manchester.spinnaker.alloc.db.DatabaseAPI.Connection;
@@ -80,19 +84,27 @@ import uk.ac.manchester.spinnaker.alloc.proxy.ProxyCore;
 import uk.ac.manchester.spinnaker.alloc.security.Permit;
 import uk.ac.manchester.spinnaker.alloc.web.IssueReportRequest;
 import uk.ac.manchester.spinnaker.alloc.web.IssueReportRequest.ReportedBoard;
+import uk.ac.manchester.spinnaker.connections.SCPConnection;
 import uk.ac.manchester.spinnaker.machine.ChipLocation;
+import uk.ac.manchester.spinnaker.machine.CoreLocation;
 import uk.ac.manchester.spinnaker.machine.HasChipLocation;
 import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
+import uk.ac.manchester.spinnaker.machine.MachineVersion;
 import uk.ac.manchester.spinnaker.machine.board.BMPCoords;
 import uk.ac.manchester.spinnaker.machine.board.PhysicalCoords;
 import uk.ac.manchester.spinnaker.machine.board.TriadCoords;
+import uk.ac.manchester.spinnaker.machine.tags.IPTag;
+import uk.ac.manchester.spinnaker.protocols.FastDataIn;
+import uk.ac.manchester.spinnaker.protocols.download.Downloader;
 import uk.ac.manchester.spinnaker.spalloc.messages.BoardCoordinates;
 import uk.ac.manchester.spinnaker.spalloc.messages.BoardPhysicalCoordinates;
+import uk.ac.manchester.spinnaker.transceiver.ProcessException;
+import uk.ac.manchester.spinnaker.transceiver.SpinnmanException;
+import uk.ac.manchester.spinnaker.transceiver.Transceiver;
+import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 
 /**
  * The core implementation of the Spalloc service.
- *
- * @author Donal Fellows
  */
 @Service
 public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
@@ -118,7 +130,10 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	private AllocatorProperties props;
 
 	@Autowired
-	private ProxyRememberer rememberer;
+	private AuthProperties authProps;
+
+	@Autowired
+	private JobObjectRememberer rememberer;
 
 	@Autowired
 	private AllocatorTask allocator;
@@ -130,6 +145,8 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	@GuardedBy("this")
 	private transient Map<String, List<DownLink>> downLinksCache =
 			new HashMap<>();
+
+	private boolean emergencyStop = false;
 
 	@Override
 	public Map<String, Machine> getMachines(boolean allowOutOfService) {
@@ -215,21 +232,22 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	}
 
 	private final class DescribeMachineSQL extends AbstractSQL {
-		final Query namedMachine = conn.query(GET_NAMED_MACHINE);
+		private final Query namedMachine = conn.query(GET_NAMED_MACHINE);
 
-		final Query countMachineThings = conn.query(COUNT_MACHINE_THINGS);
+		private final Query countMachineThings = conn.query(
+				COUNT_MACHINE_THINGS);
 
-		final Query getTags = conn.query(GET_TAGS);
+		private final Query getTags = conn.query(GET_TAGS);
 
-		final Query getJobs = conn.query(GET_MACHINE_JOBS);
+		private final Query getJobs = conn.query(GET_MACHINE_JOBS);
 
-		final Query getCoords = conn.query(GET_JOB_BOARD_COORDS);
+		private final Query getCoords = conn.query(GET_JOB_BOARD_COORDS);
 
-		final Query getLive = conn.query(GET_LIVE_BOARDS);
+		private final Query getLive = conn.query(GET_LIVE_BOARDS);
 
-		final Query getDead = conn.query(GET_DEAD_BOARDS);
+		private final Query getDead = conn.query(GET_DEAD_BOARDS);
 
-		final Query getQuota = conn.query(GET_USER_QUOTA);
+		private final Query getQuota = conn.query(GET_USER_QUOTA);
 
 		@Override
 		public void close() {
@@ -416,30 +434,36 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	}
 
 	@Override
-	public Optional<Job> createJobInGroup(String owner, String groupName,
+	public Job createJobInGroup(String owner, String groupName,
 			CreateDescriptor descriptor, String machineName, List<String> tags,
-			Duration keepaliveInterval, byte[] req) {
+			Duration keepaliveInterval, byte[] req)
+					throws IllegalArgumentException {
+		if (emergencyStop) {
+			throw new IllegalStateException(
+					"The Server has been stopped due to an emergency.");
+		}
 		return execute(conn -> {
 			int user = getUser(conn, owner).orElseThrow(
 					() -> new RuntimeException("no such user: " + owner));
 			int group = selectGroup(conn, owner, groupName);
 			if (!quotaManager.mayCreateJob(group)) {
 				// No quota left
-				return Optional.empty();
+				throw new IllegalArgumentException(
+						"quota exceeded in group " + group);
 			}
 
-			var m = selectMachine(conn, machineName, tags);
+			var m = selectMachine(conn, descriptor, machineName, tags);
 			if (!m.isPresent()) {
-				// Cannot find machine!
-				return Optional.empty();
+				throw new IllegalArgumentException(
+						"no machine available which matches allocation "
+						+ "request");
 			}
 			var machine = m.orElseThrow();
 
 			var id = insertJob(conn, machine, user, group, keepaliveInterval,
 					req);
 			if (!id.isPresent()) {
-				// Insert failed
-				return Optional.empty();
+				throw new RuntimeException("failed to create job");
 			}
 			int jobId = id.orElseThrow();
 
@@ -512,66 +536,71 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 					machine.name, owner, numBoards);
 
 			allocator.scheduleAllocateNow();
-			return getJob(jobId, conn).map(ji -> (Job) ji);
+			return getJob(jobId, conn).map(ji -> (Job) ji).orElseThrow(
+					() -> new RuntimeException("Error creating job!"));
 		});
 	}
 
 	@Override
-	public Optional<Job> createJob(String owner, CreateDescriptor descriptor,
+	public Job createJob(String owner, CreateDescriptor descriptor,
 			String machineName, List<String> tags, Duration keepaliveInterval,
 			byte[] originalRequest) {
-		return execute(conn -> createJobInGroup(
+		return execute(conn -> {
+			var isInternal = conn.query(GET_USER_DETAILS_BY_NAME).call1(
+					(row) -> row.getInt("is_internal") == 1, owner)
+					.orElseThrow();
+
+			// OIDC users can use a private group
+			log.debug("User {} is {}internal", owner, isInternal ? "" : "not ");
+			if (!isInternal) {
+				var oidUser = owner.substring(
+						authProps.getOpenid().getUsernamePrefix().length());
+				return createJobInCollabSession(
+						owner, PRIVATE_COLLAB_PREFIX + oidUser, descriptor,
+						machineName, tags, keepaliveInterval, originalRequest);
+			}
+			return createJobInGroup(
 				owner, getOnlyGroup(conn, owner), descriptor, machineName,
-				tags, keepaliveInterval, originalRequest));
+				tags, keepaliveInterval, originalRequest);
+		});
 	}
 
 	@Override
-	public Optional<Job> createJobInCollabSession(String owner,
+	public Job createJobInCollabSession(String owner,
 			String nmpiCollab, CreateDescriptor descriptor,
 			String machineName, List<String> tags, Duration keepaliveInterval,
 			byte[] originalRequest) {
-		var quotaUnits = quotaManager.mayCreateNMPISession(nmpiCollab);
-		if (quotaUnits.isEmpty()) {
-			return Optional.empty();
-		}
+		var session = quotaManager.createSession(nmpiCollab, owner);
+		var quotaUnits = session.getResourceUsage().getUnits();
 
 		// Use the Collab name as the group, as it should exist
 		var job = execute(conn -> createJobInGroup(
 				owner, nmpiCollab, descriptor, machineName,
 				tags, keepaliveInterval, originalRequest));
-		// On failure to get job, just return; shouldn't happen as quota checked
-		// earlier, but just in case!
-		if (job.isEmpty()) {
-			return job;
-		}
 
-		quotaManager.associateNMPISession(
-				job.get().getId(), owner, nmpiCollab, quotaUnits.get());
+		quotaManager.associateNMPISession(job.getId(), session.getId(),
+				quotaUnits);
 
 		// Return the job created
 		return job;
 	}
 
 	@Override
-	public Optional<Job> createJobForNMPIJob(String owner, int nmpiJobId,
+	public Job createJobForNMPIJob(String owner, int nmpiJobId,
 			CreateDescriptor descriptor, String machineName, List<String> tags,
 			Duration keepaliveInterval,	byte[] originalRequest) {
 		var collab = quotaManager.mayUseNMPIJob(owner, nmpiJobId);
 		if (collab.isEmpty()) {
-			return Optional.empty();
+			throw new IllegalArgumentException("User cannot create session in "
+					+ "NMPI job" + nmpiJobId);
 		}
 		var quotaDetails = collab.get();
 
 		var job = execute(conn -> createJobInGroup(
 				owner, quotaDetails.collabId, descriptor, machineName,
 				tags, keepaliveInterval, originalRequest));
-		// On failure to get job, just return; shouldn't happen as quota checked
-		// earlier, but just in case!
-		if (job.isEmpty()) {
-			return job;
-		}
 
-		quotaManager.associateNMPIJob(job.get().getId(), nmpiJobId,
+		quotaManager.associateNMPIJob(job.getId(), nmpiJobId,
 				quotaDetails.quotaUnits);
 
 		// Return the job created
@@ -627,9 +656,9 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	}
 
 	private class BoardLocated {
-		int boardId;
+		private int boardId;
 
-		int z;
+		private int z;
 
 		BoardLocated(Row row) {
 			boardId = row.getInt("board_id");
@@ -691,23 +720,72 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	}
 
 	private Optional<MachineImpl> selectMachine(Connection conn,
-			String machineName, List<String> tags) {
+			CreateDescriptor descriptor, String machineName,
+			List<String> tags) {
 		if (nonNull(machineName)) {
-			return getMachine(machineName, false, conn);
-		} else if (!tags.isEmpty()) {
+			var m = getMachine(machineName, false, conn);
+			if (m.isPresent() && isAllocPossible(conn, descriptor, m.get())) {
+				return m;
+			}
+			return Optional.empty();
+		}
+
+		if (!tags.isEmpty()) {
 			for (var m : getMachines(conn, false).values()) {
 				var mi = (MachineImpl) m;
-				if (mi.tags.containsAll(tags)) {
-					/*
-					 * Originally, spalloc checked if allocation was possible;
-					 * we just assume that it is because there really isn't ever
-					 * going to be that many different machines on one service.
-					 */
+				if (mi.tags.containsAll(tags)
+						&& isAllocPossible(conn, descriptor, mi)) {
 					return Optional.of(mi);
 				}
 			}
 		}
 		return Optional.empty();
+	}
+
+	private boolean isAllocPossible(final Connection conn,
+			final CreateDescriptor descriptor,
+			final MachineImpl m) {
+		return descriptor.visit(new CreateVisitor<Boolean>() {
+			@Override
+			public Boolean numBoards(CreateNumBoards nb) {
+				try (var getNBoards = conn.query(COUNT_FUNCTIONING_BOARDS)) {
+					var numBoards = getNBoards.call1(integer("c"), m.id)
+							.orElseThrow();
+					return numBoards >= nb.numBoards;
+				}
+			}
+
+			@Override
+			public Boolean dimensions(CreateDimensions d) {
+				try (var checkPossible = conn.query(checkRectangle)) {
+					return checkPossible.call1((r) -> true, d.width, d.height,
+							m.id, d.maxDead).isPresent();
+				}
+			}
+
+			@Override
+			public Boolean dimensionsAt(CreateDimensionsAt da) {
+				try (var checkPossible = conn.query(checkRectangleAt)) {
+					int board = locateBoard(conn, m.name, da, true);
+					return checkPossible.call1((r) -> true, board,
+							da.width, da.height, m.id, da.maxDead).isPresent();
+				} catch (IllegalArgumentException e) {
+					// This means the board doesn't exist on the given machine
+					return false;
+				}
+			}
+
+			@Override
+			public Boolean board(CreateBoard b) {
+				try (var check = conn.query(CHECK_LOCATION)) {
+					int board = locateBoard(conn, m.name, b, false);
+					return check.call1((r) -> true, m.id, board).isPresent();
+				} catch (IllegalArgumentException e) {
+					// This means the board doesn't exist on the given machine
+					return false;
+				}
+			}
+		});
 	}
 
 	@Override
@@ -735,9 +813,9 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	}
 
 	private class Problem {
-		int boardId;
+		private int boardId;
 
-		Integer jobId;
+		private Integer jobId;
 
 		Problem(Row row) {
 			boardId = row.getInt("board_id");
@@ -785,17 +863,17 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	}
 
 	private class Reported {
-		int boardId;
+		private int boardId;
 
-		int x;
+		private int x;
 
-		int y;
+		private int y;
 
-		int z;
+		private int z;
 
-		String address;
+		private String address;
 
-		int numReports;
+		private int numReports;
 
 		Reported(Row row) {
 			boardId = row.getInt("board_id");
@@ -845,6 +923,16 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 				row.getInteger("board_2_b"), row.getString("board_2_addr"));
 		return new DownLink(board1, row.getEnum("dir_1", Direction.class),
 				board2, row.getEnum("dir_2", Direction.class));
+	}
+
+	@Override
+	public void emergencyStop(String commandCode) {
+		if (!commandCode.equals(props.getEmergencyStopCommandCode())) {
+			throw new IllegalArgumentException("Invalid emergency stop code");
+		}
+		allocator.emergencyStop();
+		emergencyStop = true;
+		log.warn("Emergency stop requested!");
 	}
 
 	private class MachineImpl implements Machine {
@@ -1181,21 +1269,24 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	}
 
 	private final class BoardReportSQL extends AbstractSQL {
-		final Query findBoardByChip = conn.query(findBoardByJobChip);
+		private final Query findBoardByChip = conn.query(findBoardByJobChip);
 
-		final Query findBoardByTriad = conn.query(findBoardByLogicalCoords);
+		private final Query findBoardByTriad = conn.query(
+				findBoardByLogicalCoords);
 
-		final Query findBoardPhys = conn.query(findBoardByPhysicalCoords);
+		private final Query findBoardPhys = conn.query(
+				findBoardByPhysicalCoords);
 
-		final Query findBoardNet = conn.query(findBoardByIPAddress);
+		private final Query findBoardNet = conn.query(findBoardByIPAddress);
 
-		final Update insertReport = conn.update(INSERT_BOARD_REPORT);
+		private final Update insertReport = conn.update(INSERT_BOARD_REPORT);
 
-		final Query getReported = conn.query(getReportedBoards);
+		private final Query getReported = conn.query(getReportedBoards);
 
-		final Update setFunctioning = conn.update(SET_FUNCTIONING_FIELD);
+		private final Update setFunctioning = conn.update(
+				SET_FUNCTIONING_FIELD);
 
-		final Query getNamedMachine = conn.query(GET_NAMED_MACHINE);
+		private final Query getNamedMachine = conn.query(GET_NAMED_MACHINE);
 
 		@Override
 		public void close() {
@@ -1214,6 +1305,8 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	/** Used to assemble an issue-report email for sending. */
 	private static final class EmailBuilder {
 		/**
+		 * An efficient Formatter.
+		 *
 		 * More efficient than several String.format() calls, and much clearer
 		 * than a mess of direct {@link StringBuilder} calls!
 		 */
@@ -1222,6 +1315,8 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 		private final int id;
 
 		/**
+		 * Constructs a builder of issue-report email for sending.
+		 *
 		 * @param id
 		 *            The job ID
 		 */
@@ -1275,7 +1370,9 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 					report.address, report.numReports);
 		}
 
-		/** @return The assembled message body. */
+		/**
+		 * {@return The assembled message body}
+		 */
 		@Override
 		public String toString() {
 			return b.toString();
@@ -1394,7 +1491,12 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 				throw new PartialJobException();
 			}
 			powerController.destroyJob(id, reason);
-			rememberer.killProxies(id);
+			rememberer.closeJob(id);
+		}
+
+		@Override
+		public void setPower(boolean power) {
+			powerController.setPower(id, power ? ON : OFF, READY);
 		}
 
 		@Override
@@ -1664,6 +1766,61 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 		}
 
 		@Override
+		@SuppressWarnings("MustBeClosed")
+		public TransceiverInterface getTransceiver() throws IOException,
+				InterruptedException, SpinnmanException {
+			var mac = getMachine();
+			if (mac.isEmpty()) {
+				throw new IllegalStateException(
+						"Job is not active!");
+			}
+			var txrx = rememberer.getTransceiverForJob(id);
+			if (nonNull(txrx)) {
+				return txrx;
+			}
+			List<uk.ac.manchester.spinnaker.connections.model.Connection>
+				connections = new ArrayList<>();
+			for (var conn : mac.get().getConnections()) {
+				connections.add(new SCPConnection(conn.getChip(),
+						null, null, InetAddress.getByName(conn.getHostname())));
+			}
+			txrx = new Transceiver(MachineVersion.FIVE, connections);
+			var unused = txrx.getMachineDetails();
+			rememberer.rememberTransceiverForJob(id, txrx);
+			return txrx;
+		}
+
+		@Override
+		@SuppressWarnings("MustBeClosed")
+		public FastDataIn getFastDataIn(CoreLocation gathererCore, IPTag iptag)
+				throws ProcessException, IOException, InterruptedException {
+			var fdi = rememberer.getFastDataIn(id, iptag.getDestination());
+			if (fdi != null) {
+				return fdi;
+			}
+			fdi = new FastDataIn(gathererCore, iptag);
+			rememberer.rememberFastDataIn(id, iptag.getDestination(), fdi);
+			return fdi;
+		}
+
+		@Override
+		@SuppressWarnings("MustBeClosed")
+		public Downloader getDownloader(IPTag iptag)
+				throws ProcessException, IOException, InterruptedException {
+			var downloader = rememberer.getDownloader(id,
+					iptag.getDestination());
+			if (downloader != null) {
+				// Ensure the downloader can be reuse
+				downloader.reuse();
+				return downloader;
+			}
+			downloader = new Downloader(iptag);
+			rememberer.rememberDownloader(id, iptag.getDestination(),
+					downloader);
+			return downloader;
+		}
+
+		@Override
 		public boolean equals(Object other) {
 			// Equality is defined exactly by the database ID
 			return (other instanceof JobImpl) && (id == ((JobImpl) other).id);
@@ -1816,8 +1973,6 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	/**
 	 * Board location implementation. Does not retain database connections after
 	 * creation.
-	 *
-	 * @author Donal Fellows
 	 */
 	private final class BoardLocationImpl implements BoardLocation {
 		private JobImpl job;

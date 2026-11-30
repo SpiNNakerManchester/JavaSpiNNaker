@@ -34,6 +34,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 
+import net.jcip.annotations.NotThreadSafe;
 import uk.ac.manchester.spinnaker.alloc.TestSupport;
 import uk.ac.manchester.spinnaker.alloc.allocator.AllocatorTask.TestAPI;
 import uk.ac.manchester.spinnaker.alloc.bmp.BMPController;
@@ -49,6 +50,7 @@ import uk.ac.manchester.spinnaker.messages.model.FPGA;
 @TestPropertySource(properties = {
 	"spalloc.transceiver.fpga-reload=true" // Enable reloading!
 })
+@NotThreadSafe
 class FirmwareLoaderTest extends TestSupport {
 
 	private static final int TEST_TIMEOUT = 10;
@@ -67,7 +69,8 @@ class FirmwareLoaderTest extends TestSupport {
 		killDB();
 		setupDB1();
 		this.bmpCtrl = bmpCtrl.getTestAPI();
-		this.bmpCtrl.prepare();
+		this.bmpCtrl.prepare(true);
+		this.bmpCtrl.resetTransceivers();
 		this.bmpCtrl.clearBmpException();
 	}
 
@@ -180,6 +183,7 @@ class FirmwareLoaderTest extends TestSupport {
 		 * FPGA_ALL is a bogus value for the result of the particular
 		 * readFPGARegister() call we care about.
 		 */
+		MockTransceiver.fpgaResults.clear();
 		MockTransceiver.fpgaResults.add(FPGA.FPGA_ALL);
 		try (var c = db.getConnection()) {
 			this.conn = c;
@@ -204,6 +208,7 @@ class FirmwareLoaderTest extends TestSupport {
 		 * Two failures trigger a the reloading of the firmware. This is slow
 		 * (even slower in reality).
 		 */
+		MockTransceiver.fpgaResults.clear();
 		MockTransceiver.fpgaResults.add(FPGA.FPGA_ALL);
 		MockTransceiver.fpgaResults.add(FPGA.FPGA_ALL);
 		try (var c = db.getConnection()) {

@@ -20,7 +20,7 @@ import static org.slf4j.LoggerFactory.getLogger;
 
 import java.util.Objects;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.slf4j.Logger;
 
@@ -32,7 +32,6 @@ import com.google.errorprone.annotations.Immutable;
  * @see <a href=
  *      "https://github.com/SpiNNakerManchester/SpiNNMachine/blob/master/spinn_machine/link.py">
  *      Python Version</a>
- * @author Christian-B
  */
 @Immutable
 public final class Link {
@@ -59,10 +58,10 @@ public final class Link {
 	 *
 	 * @param source
 	 *            The coordinates of the source chip of the link.
-	 * @param destination
-	 *            The coordinate of the destination chip of the link.
 	 * @param sourceLinkDirection
 	 *            The Direction of the link in the source chip.
+	 * @param destination
+	 *            The coordinate of the destination chip of the link.
 	 */
 	public Link(ChipLocation source, Direction sourceLinkDirection,
 			ChipLocation destination) {
@@ -79,10 +78,10 @@ public final class Link {
 	 *
 	 * @param source
 	 *            The coordinates of the source chip of the link.
-	 * @param destination
-	 *            The coordinate of the destination chip of the link.
 	 * @param sourceLinkDirection
 	 *            The Direction of the link in the source chip.
+	 * @param destination
+	 *            The coordinate of the destination chip of the link.
 	 */
 	public Link(HasChipLocation source, Direction sourceLinkDirection,
 			HasChipLocation destination) {
@@ -96,12 +95,14 @@ public final class Link {
 	}
 
 	/**
+	 * Main Constructor which sets all parameters.
+	 *
 	 * @param source
 	 *            The coordinates of the source chip of the link.
-	 * @param destination
-	 *            The coordinate of the destination chip of the link.
 	 * @param sourceLinkId
 	 *            The ID of the link in the source chip.
+	 * @param destination
+	 *            The coordinate of the destination chip of the link.
 	 */
 	public Link(HasChipLocation source, int sourceLinkId,
 			HasChipLocation destination) {

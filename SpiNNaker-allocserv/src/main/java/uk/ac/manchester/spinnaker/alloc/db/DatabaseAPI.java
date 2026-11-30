@@ -31,8 +31,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 /**
  * The primary interface to the database. It conceptually represents an SQLite
  * database that can have connections opened on it.
- *
- * @author Donal Fellows
  */
 public interface DatabaseAPI {
 	/**
@@ -244,34 +242,35 @@ public interface DatabaseAPI {
 		// @formatter:off
 		/**
 		 * Create a new query. Usage pattern:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(SQL_SELECT)) {
 		 *     for (var value : q.call(mapper, argument1, argument2)) {
 		 *         // Do something with the mapped row
 		 *     }
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(SQL_SELECT)) {
 		 *     q.call(mapper, argument1, argument2).forEach(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(SQL_SELECT)) {
 		 *     q.call1(mapper, argument1, argument2).ifPresent(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 *
 		 * @param sql
 		 *            The SQL of the query.
 		 * @return The query object.
 		 * @see #query(Resource)
+		 * @see #query(SQL)
 		 * @see #update(String)
 		 * @see SQLQueries
 		 */
@@ -281,29 +280,29 @@ public interface DatabaseAPI {
 		// @formatter:off
 		/**
 		 * Create a new query. Usage pattern:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(SQL_SELECT, false)) {
 		 *     for (var value : q.call(mapper, argument1, argument2)) {
 		 *         // Do something with the mapped row
 		 *     }
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(SQL_SELECT, false)) {
 		 *     q.call(mapper, argument1, argument2).forEach(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(SQL_SELECT, false)) {
 		 *     q.call1(mapper, argument1, argument2).ifPresent(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 *
 		 * @param sql
 		 *            The SQL of the query.
@@ -311,6 +310,7 @@ public interface DatabaseAPI {
 		 *            Whether we expect to have a write lock. This is vital
 		 * @return The query object.
 		 * @see #query(Resource)
+		 * @see #query(SQL)
 		 * @see #update(String)
 		 * @see SQLQueries
 		 */
@@ -320,34 +320,35 @@ public interface DatabaseAPI {
 		// @formatter:off
 		/**
 		 * Create a new query.
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(sqlSelectResource)) {
 		 *     for (var value : q.call(mapper, argument1, argument2)) {
 		 *         // Do something with the mapped row
 		 *     }
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(sqlSelectResource)) {
 		 *     q.call(mapper, argument1, argument2).forEach(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(sqlSelectResource)) {
 		 *     q.call1(mapper, argument1, argument2).ifPresent(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 *
 		 * @param sqlResource
 		 *            Reference to the SQL of the query.
 		 * @return The query object.
 		 * @see #query(String)
+		 * @see #query(SQL)
 		 * @see #update(Resource)
 		 * @see SQLQueries
 		 */
@@ -357,29 +358,29 @@ public interface DatabaseAPI {
 		// @formatter:off
 		/**
 		 * Create a new query.
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(sqlSelectResource, false)) {
 		 *     for (var value : q.call(mapper, argument1, argument2)) {
 		 *         // Do something with the mapped row
 		 *     }
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(sqlSelectResource, false)) {
 		 *     q.call(mapper, argument1, argument2).forEach(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var q = conn.query(sqlSelectResource, false)) {
 		 *     q.call1(mapper, argument1, argument2).ifPresent(value -&gt; {
 		 *         // Do something with the mapped row
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 *
 		 * @param sqlResource
 		 *            Reference to the SQL of the query.
@@ -388,6 +389,7 @@ public interface DatabaseAPI {
 		 *            only when the query is an {@code UPDATE RETURNING}.
 		 * @return The query object.
 		 * @see #query(String)
+		 * @see #query(SQL)
 		 * @see #update(Resource)
 		 * @see SQLQueries
 		 */
@@ -396,28 +398,105 @@ public interface DatabaseAPI {
 
 		// @formatter:off
 		/**
+		 * Create a new query. Usage pattern:
+		 * {@snippet lang="java" :
+		 * try (var q = conn.query(new SQL(SQL_SELECT))) {
+		 *     for (var value : q.call(mapper, argument1, argument2)) {
+		 *         // Do something with the mapped row
+		 *     }
+		 * }
+		 * }
+		 * or:
+		 * {@snippet lang="java" :
+		 * try (var q = conn.query(new SQL(SQL_SELECT))) {
+		 *     q.call(mapper, argument1, argument2).forEach(value -&gt; {
+		 *         // Do something with the mapped row
+		 *     });
+		 * }
+		 * }
+		 * or:
+		 * {@snippet lang="java" :
+		 * try (var q = conn.query(new SQL(SQL_SELECT))) {
+		 *     q.call1(mapper, argument1, argument2).ifPresent(value -&gt; {
+		 *         // Do something with the mapped row
+		 *     });
+		 * }
+		 * }
+		 *
+		 * @param sql
+		 *            The SQL of the query.
+		 * @return The query object.
+		 * @see #query(String)
+		 * @see #query(Resource)
+		 * @see #update(String)
+		 * @see SQLQueries
+		 */
+		// @formatter:on
+		Query query(SQL sql);
+
+		// @formatter:off
+		/**
+		 * Create a new query. Usage pattern:
+		 * {@snippet lang="java" :
+		 * try (var q = conn.query(SQL_SELECT, false)) {
+		 *     for (var value : q.call(mapper, argument1, argument2)) {
+		 *         // Do something with the mapped row
+		 *     }
+		 * }
+		 * }
+		 * or:
+		 * {@snippet lang="java" :
+		 * try (var q = conn.query(SQL_SELECT, false)) {
+		 *     q.call(mapper, argument1, argument2).forEach(value -&gt; {
+		 *         // Do something with the mapped row
+		 *     });
+		 * }
+		 * }
+		 * or:
+		 * {@snippet lang="java" :
+		 * try (var q = conn.query(SQL_SELECT, false)) {
+		 *     q.call1(mapper, argument1, argument2).ifPresent(value -&gt; {
+		 *         // Do something with the mapped row
+		 *     });
+		 * }
+		 * }
+		 *
+		 * @param sql
+		 *            The SQL of the query.
+		 * @param lockType
+		 *            Whether we expect to have a write lock. This is vital
+		 * @return The query object.
+		 * @see #query(String)
+		 * @see #query(Resource)
+		 * @see #update(String)
+		 * @see SQLQueries
+		 */
+		// @formatter:on
+		Query query(SQL sql, boolean lockType);
+
+		// @formatter:off
+		/**
 		 * Create a new update. Usage pattern:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var u = conn.update(SQL_UPDATE)) {
 		 *     int numRows = u.call(argument1, argument2);
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var u = conn.update(SQL_INSERT)) {
 		 *     for (var key : u.keys(argument1, argument2)) {
 		 *         // Do something with the key
 		 *     }
 		 * }
-		 * </pre>
-		 * or even:
-		 * <pre>
+		 * }
+		 * {@snippet lang="java" :
 		 * try (var u = conn.update(SQL_INSERT)) {
 		 *     u.key(argument1, argument2).ifPresent(key -&gt; {
 		 *         // Do something with the key
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 * <p>
 		 * <strong>Note:</strong> If you use a {@code RETURNING} clause then
 		 * you should use a {@link Query} with the {@code lockType} set to
@@ -428,6 +507,7 @@ public interface DatabaseAPI {
 		 *            The SQL of the update.
 		 * @return The update object.
 		 * @see #update(Resource)
+		 * @see #update(SQL)
 		 * @see #query(String)
 		 * @see SQLQueries
 		 */
@@ -437,27 +517,27 @@ public interface DatabaseAPI {
 		// @formatter:off
 		/**
 		 * Create a new update.
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var u = conn.update(sqlUpdateResource)) {
 		 *     int numRows = u.call(argument1, argument2);
 		 * }
-		 * </pre>
+		 * }
 		 * or:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var u = conn.update(sqlInsertResource)) {
 		 *     for (var key : u.keys(argument1, argument2)) {
 		 *         // Do something with the key
 		 *     }
 		 * }
-		 * </pre>
+		 * }
 		 * or even:
-		 * <pre>
+		 * {@snippet lang="java" :
 		 * try (var u = conn.update(sqlInsertResource)) {
 		 *     u.key(argument1, argument2).ifPresent(key -&gt; {
 		 *         // Do something with the key
 		 *     });
 		 * }
-		 * </pre>
+		 * }
 		 * <p>
 		 * <strong>Note:</strong> If you use a {@code RETURNING} clause then
 		 * you should use a {@link Query} with the {@code lockType} set to
@@ -468,11 +548,53 @@ public interface DatabaseAPI {
 		 *            Reference to the SQL of the update.
 		 * @return The update object.
 		 * @see #update(String)
+		 * @see #update(SQL)
 		 * @see #query(Resource)
 		 * @see SQLQueries
 		 */
 		// @formatter:on
 		Update update(Resource sqlResource);
+
+		// @formatter:off
+		/**
+		 * Create a new update. Usage pattern:
+		 * {@snippet lang="java" :
+		 * try (var u = conn.update(new SQL(SQL_UPDATE))) {
+		 *     int numRows = u.call(argument1, argument2);
+		 * }
+		 * }
+		 * or:
+		 * {@snippet lang="java" :
+		 * try (var u = conn.update(new SQL(SQL_INSERT))) {
+		 *     for (var key : u.keys(argument1, argument2)) {
+		 *         // Do something with the key
+		 *     }
+		 * }
+		 * }
+		 * or even:
+		 * {@snippet lang="java" :
+		 * try (var u = conn.update(new SQL(SQL_INSERT))) {
+		 *     u.key(argument1, argument2).ifPresent(key -&gt; {
+		 *         // Do something with the key
+		 *     });
+		 * }
+		 * }
+		 * <p>
+		 * <strong>Note:</strong> If you use a {@code RETURNING} clause then
+		 * you should use a {@link Query} with the {@code lockType} set to
+		 * {@code true}.
+		 * <em>{@code RETURNING} clauses are not supported by MySQL.</em>
+		 *
+		 * @param sql
+		 *            The SQL of the update.
+		 * @return The update object.
+		 * @see #update(String)
+		 * @see #update(Resource)
+		 * @see #query(String)
+		 * @see SQLQueries
+		 */
+		// @formatter:on
+		Update update(SQL sql);
 	}
 
 	/**
@@ -541,8 +663,6 @@ public interface DatabaseAPI {
 	/**
 	 * Common shared API between {@link Query} and {@link Update}. This supports
 	 * prepared statements within the general mechanisms of this API.
-	 *
-	 * @author Donal Fellows
 	 */
 	interface StatementCommon extends AutoCloseable {
 		/**
@@ -566,8 +686,6 @@ public interface DatabaseAPI {
 	 * Wrapping a prepared query to be more suitable for Java 8 onwards. This
 	 * supports prepared statements that yield {@linkplain ResultSet result
 	 * sets}.
-	 *
-	 * @author Donal Fellows
 	 */
 	@UsedInJavadocOnly(ResultSet.class)
 	interface Query extends StatementCommon {
@@ -620,8 +738,6 @@ public interface DatabaseAPI {
 	 * <p>
 	 * Note that, as a security measure, most database connectors do not support
 	 * putting multiple statements in a single prepared statement.
-	 *
-	 * @author Donal Fellows
 	 */
 	@UsedInJavadocOnly(GeneratesID.class)
 	interface Update extends StatementCommon {

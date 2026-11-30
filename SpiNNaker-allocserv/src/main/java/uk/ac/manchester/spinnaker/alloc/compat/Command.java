@@ -22,8 +22,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -46,7 +46,9 @@ public final class Command {
 	@Size(max = MAX_SIZE, message = "crazy number of keyword arguments")
 	private Map<@NotBlank String, @SaneParameter Object> kwargs = Map.of();
 
-	/** @return The name of the command. */
+	/**
+	 * {@return The name of the command}
+	 */
 	public String getCommand() {
 		return command;
 	}
@@ -55,7 +57,9 @@ public final class Command {
 		this.command = command;
 	}
 
-	/** @return The positional arguments to the command. */
+	/**
+	 * {@return The positional arguments to the command}
+	 */
 	public List<Object> getArgs() {
 		return args;
 	}
@@ -64,7 +68,9 @@ public final class Command {
 		this.args = new ArrayList<Object>(args);
 	}
 
-	/** @return The keyword arguments to the command. */
+	/**
+	 * {@return The keyword arguments to the command}
+	 */
 	public Map<String, Object> getKwargs() {
 		return kwargs;
 	}

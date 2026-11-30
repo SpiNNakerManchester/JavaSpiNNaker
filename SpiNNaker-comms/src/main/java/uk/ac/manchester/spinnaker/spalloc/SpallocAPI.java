@@ -19,11 +19,11 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
-import javax.validation.constraints.PositiveOrZero;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import uk.ac.manchester.spinnaker.machine.HasChipLocation;
 import uk.ac.manchester.spinnaker.machine.board.PhysicalCoords;
@@ -46,8 +46,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /**
  * The interface exposed by the low-level Spalloc Client.
- *
- * @author Donal Fellows
  */
 @UsedInJavadocOnly({
 	JobsChangedNotification.class,
@@ -58,12 +56,12 @@ public interface SpallocAPI {
 	 * Request the version of the spalloc server.
 	 *
 	 * @return the server's version.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default Version version()
 			throws IOException, SpallocServerException, InterruptedException {
@@ -77,14 +75,14 @@ public interface SpallocAPI {
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
 	 * @return the server's version.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	Version version(@Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -101,13 +99,13 @@ public interface SpallocAPI {
 	 *            Additional arguments required. Must include the key
 	 *            {@code owner}. Values can be boxed primitive types or strings.
 	 * @return the ID of the created job.
-	 * @deprecated Consider using {@link #createJob(CreateJob)} instead.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
+	 * @deprecated Consider using {@link #createJob(CreateJob)} instead.
 	 */
 	@Deprecated(forRemoval = true)
 	default int createJob(List<@PositiveOrZero Integer> args,
@@ -122,12 +120,12 @@ public interface SpallocAPI {
 	 * @param builder
 	 *            The builder saying what sort of job to create.
 	 * @return the ID of the created job.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default int createJob(@Valid CreateJob builder)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -143,14 +141,14 @@ public interface SpallocAPI {
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
 	 * @return the ID of the created job.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	int createJob(@Valid CreateJob builder, @Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -170,16 +168,16 @@ public interface SpallocAPI {
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
 	 * @return the ID of the created job.
-	 * @deprecated Consider using {@link #createJob(CreateJob, Integer)}
-	 *             instead.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
+	 * @deprecated Consider using {@link #createJob(CreateJob, Integer)}
+	 *             instead.
 	 */
 	@Deprecated(forRemoval = true) // TODO remove this
 	int createJob(List<@PositiveOrZero Integer> args,
@@ -193,12 +191,12 @@ public interface SpallocAPI {
 	 *
 	 * @param jobID
 	 *            The job to ask about.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default void jobKeepAlive(int jobID)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -213,14 +211,14 @@ public interface SpallocAPI {
 	 * @param timeout
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	void jobKeepAlive(int jobID, @Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -232,12 +230,12 @@ public interface SpallocAPI {
 	 * @param jobID
 	 *            The job to get the state of.
 	 * @return a description of the job's state.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default JobState getJobState(int jobID)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -253,14 +251,14 @@ public interface SpallocAPI {
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
 	 * @return a description of the job's state.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	JobState getJobState(int jobID, @Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -272,12 +270,12 @@ public interface SpallocAPI {
 	 * @param jobID
 	 *            The job whose machine you want to ask about.
 	 * @return a description of the machine.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default JobMachineInfo getJobMachineInfo(int jobID)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -293,14 +291,14 @@ public interface SpallocAPI {
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
 	 * @return a description of the machine.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	JobMachineInfo getJobMachineInfo(int jobID, @Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -311,12 +309,12 @@ public interface SpallocAPI {
 	 *
 	 * @param jobID
 	 *            The job to request about.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default void powerOnJobBoards(int jobID)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -331,14 +329,14 @@ public interface SpallocAPI {
 	 * @param timeout
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	void powerOnJobBoards(int jobID, @Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -349,12 +347,12 @@ public interface SpallocAPI {
 	 *
 	 * @param jobID
 	 *            The job to request about.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default void powerOffJobBoards(int jobID)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -369,14 +367,14 @@ public interface SpallocAPI {
 	 * @param timeout
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	void powerOffJobBoards(int jobID, @Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -389,12 +387,12 @@ public interface SpallocAPI {
 	 *            The ID of the job.
 	 * @param reason
 	 *            Why the job is to be destroyed.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default void destroyJob(int jobID, @NotBlank String reason)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -411,14 +409,14 @@ public interface SpallocAPI {
 	 * @param timeout
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	void destroyJob(int jobID, @NotBlank String reason,
 			@Positive Integer timeout)
@@ -433,13 +431,13 @@ public interface SpallocAPI {
 	 *            to be notified/not notified about all jobs.
 	 * @param enable
 	 *            True to enable notifications, false to disable them.
-	 * @see JobsChangedNotification
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
+	 * @see JobsChangedNotification
 	 */
 	default void notifyJob(Integer jobID, boolean enable)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -457,15 +455,15 @@ public interface SpallocAPI {
 	 * @param timeout
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
-	 * @see JobsChangedNotification
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
+	 * @see JobsChangedNotification
 	 */
 	void notifyJob(Integer jobID, boolean enable, @Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -480,13 +478,13 @@ public interface SpallocAPI {
 	 *            (known to spalloc).
 	 * @param enable
 	 *            True to enable notifications, false to disable them.
-	 * @see MachinesChangedNotification
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
+	 * @see MachinesChangedNotification
 	 */
 	default void notifyMachine(String machineName, boolean enable)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -500,20 +498,20 @@ public interface SpallocAPI {
 	 *            The machine to request (or cancel requests) about, or
 	 *            {@code null} to be notified/not notified about all machines
 	 *            (known to spalloc).
+	 * @param enable
+	 *            True to enable notifications, false to disable them.
 	 * @param timeout
 	 *            How long to wait for the request to complete, in milliseconds,
 	 *            or {@code null} to wait forever.
-	 * @param enable
-	 *            True to enable notifications, false to disable them.
-	 * @see MachinesChangedNotification
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
+	 * @see MachinesChangedNotification
 	 */
 	void notifyMachine(String machineName, boolean enable,
 			@Positive Integer timeout)
@@ -525,12 +523,12 @@ public interface SpallocAPI {
 	 *
 	 * @return A list of allocated/queued jobs in order of creation from oldest
 	 *         (first) to newest (last). This is unmodifiable.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default List<JobDescription> listJobs()
 			throws IOException, SpallocServerException, InterruptedException {
@@ -545,14 +543,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return A list of allocated/queued jobs in order of creation from oldest
 	 *         (first) to newest (last). This is unmodifiable.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	List<JobDescription> listJobs(@Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -563,12 +561,12 @@ public interface SpallocAPI {
 	 *
 	 * @return The list of machines known to the system in order of priority
 	 *         from highest (first) to lowest (last). This is unmodifiable.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default List<Machine> listMachines()
 			throws IOException, SpallocServerException, InterruptedException {
@@ -583,14 +581,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return The list of machines known to the system in order of priority
 	 *         from highest (first) to lowest (last). This is unmodifiable.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	List<Machine> listMachines(@Positive Integer timeout)
 			throws IOException, SpallocProtocolTimeoutException,
@@ -605,12 +603,12 @@ public interface SpallocAPI {
 	 *            the logical location of the board.
 	 * @return the physical location, or {@code null} if the logical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default BoardPhysicalCoordinates getBoardPosition(
 			@NotBlank String machineName, @Valid BoardCoordinates coords)
@@ -627,12 +625,12 @@ public interface SpallocAPI {
 	 *            the logical location of the board.
 	 * @return the physical location, or {@code null} if the logical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default BoardPhysicalCoordinates getBoardPosition(
 			@NotBlank String machineName, @Valid TriadCoords coords)
@@ -652,14 +650,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return the physical location, or {@code null} if the logical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default BoardPhysicalCoordinates getBoardPosition(
 			@NotBlank String machineName, @Valid BoardCoordinates coords,
@@ -682,14 +680,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return the physical location, or {@code null} if the logical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	BoardPhysicalCoordinates getBoardPosition(@NotBlank String machineName,
 			@Valid TriadCoords coords, @Positive Integer timeout)
@@ -705,12 +703,12 @@ public interface SpallocAPI {
 	 *            the physical location of the board.
 	 * @return the logical location, or {@code null} if the physical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default BoardCoordinates getBoardPosition(@NotBlank String machineName,
 			@Valid BoardPhysicalCoordinates coords)
@@ -727,12 +725,12 @@ public interface SpallocAPI {
 	 *            the physical location of the board.
 	 * @return the logical location, or {@code null} if the physical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default BoardCoordinates getBoardPosition(@NotBlank String machineName,
 			@Valid PhysicalCoords coords)
@@ -752,14 +750,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return the logical location, or {@code null} if the physical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default BoardCoordinates getBoardPosition(@NotBlank String machineName,
 			@Valid BoardPhysicalCoordinates coords, @Positive Integer timeout)
@@ -781,14 +779,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return the logical location, or {@code null} if the physical location
 	 *         doesn't map to a real board.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	BoardCoordinates getBoardPosition(@NotBlank String machineName,
 			@Valid PhysicalCoords coords, @Positive Integer timeout)
@@ -804,12 +802,12 @@ public interface SpallocAPI {
 	 *            The coordinates of the chip to ask about.
 	 * @return A description of the chip's location, or {@code null} if it can't
 	 *         be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(int jobID, @Valid HasChipLocation chip)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -828,14 +826,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return A description of the chip's location, or {@code null} if it can't
 	 *         be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	WhereIs whereIs(int jobID, @Valid HasChipLocation chip,
 			@Positive Integer timeout)
@@ -851,12 +849,12 @@ public interface SpallocAPI {
 	 *            The coordinates of the chip to ask about.
 	 * @return A description of the chip's location, or {@code null} if it can't
 	 *         be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(@NotBlank String machine,
 			@Valid HasChipLocation chip)
@@ -876,14 +874,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return A description of the chip's location, or {@code null} if it can't
 	 *         be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	WhereIs whereIs(@NotBlank String machine, @Valid HasChipLocation chip,
 			@Positive Integer timeout)
@@ -899,12 +897,12 @@ public interface SpallocAPI {
 	 *            The physical coordinates of the board to ask about.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(@NotBlank String machine,
 			@Valid BoardPhysicalCoordinates coords)
@@ -921,12 +919,12 @@ public interface SpallocAPI {
 	 *            The physical coordinates of the board to ask about.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(@NotBlank String machine,
 			@Valid PhysicalCoords coords)
@@ -946,14 +944,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(@NotBlank String machine,
 			@Valid BoardPhysicalCoordinates coords, @Positive Integer timeout)
@@ -974,14 +972,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	WhereIs whereIs(@NotBlank String machine, @Valid PhysicalCoords coords,
 			@Positive Integer timeout)
@@ -997,12 +995,12 @@ public interface SpallocAPI {
 	 *            The logical coordinates of the board to ask about.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(@NotBlank String machine,
 			@Valid BoardCoordinates coords)
@@ -1019,12 +1017,12 @@ public interface SpallocAPI {
 	 *            The logical coordinates of the board to ask about.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(@NotBlank String machine, @Valid TriadCoords coords)
 			throws IOException, SpallocServerException, InterruptedException {
@@ -1043,14 +1041,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	default WhereIs whereIs(@NotBlank String machine,
 			@Valid BoardCoordinates coords, @Positive Integer timeout)
@@ -1071,14 +1069,14 @@ public interface SpallocAPI {
 	 *            or {@code null} to wait forever.
 	 * @return A description of the board's location, or {@code null} if it
 	 *         can't be found.
-	 * @throws SpallocServerException
-	 *             if the server returns an exception response.
-	 * @throws SpallocProtocolTimeoutException
-	 *             if the request times out.
 	 * @throws IOException
 	 *             if network communications fail.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolTimeoutException
+	 *             if the request times out.
+	 * @throws SpallocServerException
+	 *             if the server returns an exception response.
 	 */
 	WhereIs whereIs(@NotBlank String machine, @Valid TriadCoords coords,
 			@Positive Integer timeout)
@@ -1089,14 +1087,14 @@ public interface SpallocAPI {
 	 * Return the next notification to arrive. Waits indefinitely.
 	 *
 	 * @return The notification sent by the server.
-	 * @see JobsChangedNotification
-	 * @see MachinesChangedNotification
-	 * @throws SpallocProtocolException
-	 *             If the socket is unusable or becomes disconnected.
 	 * @throws InterruptedException
 	 *             If interrupted while waiting.
 	 * @throws RuntimeException
 	 *             If there is a timeout.
+	 * @throws SpallocProtocolException
+	 *             If the socket is unusable or becomes disconnected.
+	 * @see JobsChangedNotification
+	 * @see MachinesChangedNotification
 	 */
 	default Notification waitForNotification()
 			throws SpallocProtocolException, InterruptedException {
@@ -1119,15 +1117,15 @@ public interface SpallocAPI {
 	 *            not raise a {@link SpallocProtocolTimeoutException} but
 	 *            returns {@code null} instead.
 	 * @return The notification sent by the server.
-	 * @see JobsChangedNotification
-	 * @see MachinesChangedNotification
+	 * @throws InterruptedException
+	 *             If interrupted while waiting.
+	 * @throws SpallocProtocolException
+	 *             If the socket is unusable or becomes disconnected.
 	 * @throws SpallocProtocolTimeoutException
 	 *             If a timeout occurs (implying {@code timeout} is not
 	 *             negative).
-	 * @throws SpallocProtocolException
-	 *             If the socket is unusable or becomes disconnected.
-	 * @throws InterruptedException
-	 *             If interrupted while waiting.
+	 * @see JobsChangedNotification
+	 * @see MachinesChangedNotification
 	 */
 	Notification waitForNotification(Integer timeout)
 			throws SpallocProtocolException, SpallocProtocolTimeoutException,

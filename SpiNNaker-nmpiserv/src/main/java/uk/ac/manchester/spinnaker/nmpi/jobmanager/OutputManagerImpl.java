@@ -23,11 +23,11 @@ import static java.util.Objects.nonNull;
 import static java.util.concurrent.Executors.newScheduledThreadPool;
 import static java.util.concurrent.TimeUnit.DAYS;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
-import static javax.ws.rs.core.Response.ok;
-import static javax.ws.rs.core.Response.serverError;
-import static javax.ws.rs.core.Response.status;
-import static javax.ws.rs.core.Response.Status.BAD_REQUEST;
-import static javax.ws.rs.core.Response.Status.NOT_FOUND;
+import static jakarta.ws.rs.core.Response.ok;
+import static jakarta.ws.rs.core.Response.serverError;
+import static jakarta.ws.rs.core.Response.status;
+import static jakarta.ws.rs.core.Response.Status.BAD_REQUEST;
+import static jakarta.ws.rs.core.Response.Status.NOT_FOUND;
 import static org.slf4j.LoggerFactory.getLogger;
 import static uk.ac.manchester.spinnaker.utils.ThreadUtils.waitfor;
 
@@ -45,10 +45,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriBuilder;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
@@ -217,11 +218,28 @@ public class OutputManagerImpl implements OutputManager {
 		if (name.equals(".") || name.equals("..") || name.isEmpty()) {
 			throw new IllegalArgumentException("bad projectId");
 		}
-		return new File(resultsDirectory, name);
+		var file = new File(resultsDirectory, name).getAbsoluteFile();
+		JobManager.checkFileIsInFolder(resultsDirectory, file);
+		return file;
 	}
 
-	@Override
-	public List<DataItem> addOutputs(final String projectId, final int id,
+	/**
+	 * Adds outputs to be hosted for a given id, returning a matching list of
+	 * URLs on which the files are hosted.
+	 *
+	 * @param projectId
+	 *            The id of the project
+	 * @param id
+	 *            The id of the job
+	 * @param baseDirectory
+	 *            The root directory containing all the files
+	 * @param outputs
+	 *            The files to add
+	 * @return A list of DataItem instances for adding to the job
+	 * @throws IOException
+	 *            If anything goes wrong.
+	 */
+	List<DataItem> addOutputs(final String projectId, final int id,
 			final File baseDirectory, final Collection<File> outputs)
 			throws IOException {
 		if (isNull(outputs)) {
@@ -236,11 +254,7 @@ public class OutputManagerImpl implements OutputManager {
 		try (var op = new JobLock(idDirectory)) {
 			final var outputData = new ArrayList<DataItem>();
 			for (final var output : outputs) {
-				if (!output.getAbsolutePath()
-						.startsWith(baseDirectory.getAbsolutePath())) {
-					throw new IOException("Output file " + output
-							+ " is outside base directory " + baseDirectory);
-				}
+				JobManager.checkFileIsInFolder(baseDirectory, output);
 
 				var outputPath = output.getAbsolutePath()
 						.substring(pathStart).replace('\\', '/');
@@ -249,6 +263,9 @@ public class OutputManagerImpl implements OutputManager {
 				}
 
 				final var newOutput = new File(idDirectory, outputPath);
+				JobManager.checkFileIsInFolder(idDirectory, newOutput);
+				JobManager.checkFileIsInFolder(idDirectory,
+						newOutput.getParentFile());
 				newOutput.getParentFile().mkdirs();
 				if (newOutput.exists()) {
 					if (!newOutput.delete()) {
@@ -261,9 +278,13 @@ public class OutputManagerImpl implements OutputManager {
 				if (!newOutput.exists()) {
 					move(output.toPath(), newOutput.toPath());
 				}
-				final var outputUrl = new URL(baseServerUrl,
-						"output/" + pId + "/" + id + "/" + outputPath);
-				outputData.add(new DataItem(outputUrl.toExternalForm()));
+				final var outputUrl =
+						UriBuilder.fromUri(baseServerUrl.toString())
+						.path("output").path(pId).path(String.valueOf(id))
+						.path(outputPath)
+						.build();
+				outputData.add(new DataItem(
+						outputUrl.toURL().toExternalForm()));
 				logger.debug("New output {} mapped to {}",
 						newOutput, outputUrl);
 			}
@@ -288,6 +309,7 @@ public class OutputManagerImpl implements OutputManager {
 			final String filename, final boolean download) {
 		final var resultFile = new File(idDirectory, filename);
 		final var purgeFile = getPurgeFile(idDirectory);
+		JobManager.checkFileIsInFolder(idDirectory, resultFile);
 
 		try (var op = new JobLock(idDirectory)) {
 			if (purgeFile.exists()) {
@@ -329,7 +351,10 @@ public class OutputManagerImpl implements OutputManager {
 	 * @return The purge marker file
 	 */
 	private File getPurgeFile(final File directory) {
-		return new File(resultsDirectory, PURGED_FILE + directory.getName());
+		var file = new File(resultsDirectory,
+				PURGED_FILE + directory.getName());
+		JobManager.checkFileIsInFolder(resultsDirectory, file);
+		return file;
 	}
 
 	@Override
@@ -403,8 +428,9 @@ public class OutputManagerImpl implements OutputManager {
 	public Response uploadResultsToHPCServer(final String projectId,
 			final int id, final String serverUrl, final String storageId,
 			final String filePath, final String userId, final String token) {
-		final var idDirectory =
-				new File(getProjectDirectory(projectId), String.valueOf(id));
+		final var projectDir = getProjectDirectory(projectId);
+		final var idDirectory =	new File(projectDir, String.valueOf(id));
+		JobManager.checkFileIsInFolder(projectDir, idDirectory);
 		if (!idDirectory.canRead()) {
 			logger.debug("{} was not found", idDirectory);
 			return status(NOT_FOUND).build();

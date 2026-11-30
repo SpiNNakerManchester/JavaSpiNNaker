@@ -39,7 +39,10 @@ import uk.ac.manchester.spinnaker.utils.ValueHolder;
  * Write to memory on a BMP.
  */
 class BMPWriteSerialFlashProcess extends BMPCommandProcess {
+
 	/**
+	 * Construct a process to write to memory on a BMP.
+	 *
 	 * @param connectionSelector
 	 *            How to select how to communicate.
 	 * @param retryTracker
@@ -68,10 +71,10 @@ class BMPWriteSerialFlashProcess extends BMPCommandProcess {
 	 *            does so. The contents of the buffer will not be modified.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	void write(BMPBoard board, MemoryLocation baseAddress, ByteBuffer data)
 			throws IOException, ProcessException, InterruptedException {
@@ -100,10 +103,10 @@ class BMPWriteSerialFlashProcess extends BMPCommandProcess {
 	 *            How many bytes should be copied from the stream?
 	 * @throws IOException
 	 *             If anything goes wrong with networking or the input stream.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	void write(BMPBoard board, MemoryLocation baseAddress, InputStream data,
 			int bytesToWrite)
@@ -133,8 +136,6 @@ class BMPWriteSerialFlashProcess extends BMPCommandProcess {
  * permitted to fail!
  * <p>
  * This can only produce an iterator <em>once</em>.
- *
- * @author Donal Fellows
  */
 abstract class BMPWriteSFIterable implements Iterable<WriteSerialFlash> {
 	private final BMPBoard board;
@@ -146,6 +147,8 @@ abstract class BMPWriteSFIterable implements Iterable<WriteSerialFlash> {
 	private ByteBuffer sendBuffer;
 
 	/**
+	 * Constructs an iterator for writing a stream of chunks.
+	 *
 	 * @param board
 	 *            Where the write messages are going.
 	 * @param address

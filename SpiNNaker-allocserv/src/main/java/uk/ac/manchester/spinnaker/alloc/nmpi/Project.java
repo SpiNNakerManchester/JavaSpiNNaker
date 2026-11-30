@@ -24,22 +24,44 @@ import com.fasterxml.jackson.annotation.JsonAnySetter;
  * A NMPI project.
  */
 public class Project {
+	/** The collab of the project. */
+	private String collab;
+
 	/** The quotas of the project. */
 	private List<Quota> quotas;
 
 	/**
-	 * @return the quotas of the project.
+	 * {@return the quotas of the project}
 	 */
 	public List<Quota> getQuotas() {
 		return quotas;
 	}
 
 	/**
+	 * Sets the quotas to set.
+	 *
 	 * @param quotas
 	 *            the quotas to set.
 	 */
 	public void setQuotas(List<Quota> quotas) {
 		this.quotas = quotas;
+	}
+
+	/**
+	 * {@return The collab of the project}
+	 */
+	public String getCollab() {
+		return collab;
+	}
+
+	/**
+	 * Sets the collab of the project to set.
+	 *
+	 * @param collab
+	 *             the collab of the project to set.
+	 */
+	public void setCollab(String collab) {
+		this.collab = collab;
 	}
 
 	/**

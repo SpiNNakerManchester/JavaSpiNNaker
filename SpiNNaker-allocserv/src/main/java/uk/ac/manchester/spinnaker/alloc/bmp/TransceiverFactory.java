@@ -27,8 +27,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,8 +60,6 @@ import uk.ac.manchester.spinnaker.utils.ValueHolder;
  * Can support running with a dummy transceiver (but not in production, of
  * course). Set the {@code spalloc.transceiver.dummy} configuration value to
  * {@code true} to enable that.
- *
- * @author Donal Fellows
  */
 @Service("transceiverFactory")
 public class TransceiverFactory
@@ -69,9 +67,9 @@ public class TransceiverFactory
 	private static final Logger log = getLogger(TransceiverFactory.class);
 
 	private static final class Key {
-		final String machine;
+		private final String machine;
 
-		final BMPCoords bmp;
+		private final BMPCoords bmp;
 
 		Key(String machine, BMPCoords bmp) {
 			this.machine = machine;
@@ -125,8 +123,8 @@ public class TransceiverFactory
 			synchronized (txrxMap) {
 				return txrxMap
 						.computeIfAbsent(
-						new Key(machineDescription.getName(), bmp),
-						__ -> makeTransceiver(machineDescription, bmp));
+							new Key(machineDescription.getName(), bmp),
+							__ -> makeTransceiver(machineDescription, bmp));
 			}
 		} catch (TransceiverFactoryException e) {
 			var t = e.getCause();
@@ -157,10 +155,14 @@ public class TransceiverFactory
 			BMPCoords bmp) {
 		var connData = makeConnectionData(machineDescription, bmp);
 		try {
-			if (control.isUseDummyBMP()) {
+			if (testFactory != null) {
+				log.debug("using test transceiver factory {}", testFactory);
 				return testFactory.create(machineDescription.getName(),
 						connData, setBlacklist);
 			} else {
+				log.debug("using real transceiver factory for {} at {}",
+						machineDescription.getName(),
+						connData.ipAddress);
 				return makeTransceiver(connData);
 			}
 		} catch (IOException | SpinnmanException | InterruptedException e) {
@@ -193,10 +195,10 @@ public class TransceiverFactory
 	 *            The information about the BMP and the boards to manage.
 	 * @throws IOException
 	 *             If network access fails
-	 * @throws SpinnmanException
-	 *             If transceiver building fails
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If transceiver building fails
 	 */
 	private Transceiver makeTransceiver(BMPConnectionData data)
 			throws IOException, SpinnmanException, InterruptedException {
@@ -238,10 +240,14 @@ public class TransceiverFactory
 	 */
 	@ForTestingOnly
 	public interface TestAPI {
-		/** @return The current blacklist. */
+		/**
+		 * {@return The current blacklist}
+		 */
 		Blacklist getCurrentBlacklist();
 
 		/**
+		 * Test method to set a mock.
+		 *
 		 * @param factory
 		 *            The mock transceiver factory to use.
 		 */
@@ -272,16 +278,14 @@ public class TransceiverFactory
 	}
 
 	/**
-	 * Not a public API! Do not call outside of test code!
+	 * Not a public API! Do not call outside of test code.
 	 *
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	public final TestAPI getTestAPI() {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {
@@ -295,6 +299,9 @@ public class TransceiverFactory
 			@Override
 			public void setFactory(TestTransceiverFactory factory) {
 				testFactory = factory;
+				synchronized (txrxMap) {
+					txrxMap.clear();
+				}
 			}
 		};
 	}

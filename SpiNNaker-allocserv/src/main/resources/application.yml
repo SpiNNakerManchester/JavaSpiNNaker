@@ -26,7 +26,7 @@ logging:
 
     # Next, two loggers that are unacceptably noisy by default
     "[org.apache.jasper.servlet.TldScanner]": WARN
-    "[javax.persistence.spi]": ERROR
+    "[jakarta.persistence.spi]": ERROR
 
 spring:
   main:
@@ -61,16 +61,13 @@ server:
     session:
       # NOTE: Make sure this is longer than spalloc.keepalive.max
       timeout: 30m
+  error:
+    include-message: always
 
 cxf:
   path: /spalloc/srv
   servlet.init:
     service-list-path: info
-  jaxrs:
-    component-scan: true
-    classes-scan-packages:
-      uk.ac.manchester.spinnaker.alloc,org.apache.cxf.jaxrs.swagger,org.apache.cxf.metrics
-
 spalloc:
   # Where we hold files that we write to
   working-directory: "."
@@ -130,6 +127,8 @@ spalloc:
       specific-board: 65.0
     # Number of reports of board problems at which the board is taken out of service.
     report-action-threshold: 2
+    # Emergency stop command code - REPLACE this!
+    emergency-stop-command-code: REPLACE-ME!
   # Sending of emails relating to board problems: where to, etc.
   report-email:
     # In addition to configuring the email sender, you need to turn on
@@ -161,19 +160,17 @@ spalloc:
     openid:
       # Support OIDC
       enable: true
-      domain: https://iam.ebrains.eu/auth/realms/hbp
-      introspection: https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/token/introspect
-      userinfo: https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/userinfo
-      scopes: [ openid, profile, roles, email, team, group ]
-      # The credentials for HBP/EBRAINS go here
-      id: spalloc
-      secret: XYZZY_OVERRIDE_THIS
       # Prefix all OpenID-sourced names with this
       username-prefix: "openid."
       # These are generated during build by maven; don't change
       truststore-type: PKCS12
       truststore-path: classpath:/truststore.p12
       truststore-password: hunter2
+      introspection-uris:
+        hbp-ebrains: 
+          type: spring
+          uri: https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/token/introspect
+          username_property: preferred_username
   quota:
     # Default user quota in board-seconds
     default-quota: 130
@@ -197,6 +194,8 @@ spalloc:
     build-attempts: 5
     # Whether to use dummy BMPs; GREAT for testing!
     dummy: false
+    # Time between powering off and powering on boards
+    off-wait-time: 30s
   sqlite:
     # How long to wait to get a DB lock
     timeout: 1s
@@ -268,13 +267,17 @@ spring:
       client:
         registration:
           hbp-ebrains:
-            client-id: ${spalloc.auth.openid.id}
-            client-secret: ${spalloc.auth.openid.secret}
-            # Repeated from spalloc.auth.openid.scopes, but can't share!
+            client-name: HBP / EBRAINS
+            # The credentials for HBP/EBRAINS go here
+            client-id: spalloc
+            client-secret: XYZZY_OVERRIDE_THIS
             scope: [ openid, profile, roles, email, team, group ]
             authorization-grant-type: authorization_code
             redirect-uri: https://{baseHost}{basePort}{basePath}/system/perform_oidc/{action}/code/{registrationId}
         provider:
           hbp-ebrains:
-            issuer-uri: ${spalloc.auth.openid.domain}
+            authorization-uri: https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/auth
+            token-uri: https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/token
+            user-info-uri: https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/userinfo
+            jwk-set-uri: https://iam.ebrains.eu/auth/realms/hbp/protocol/openid-connect/certs
             user-name-attribute: preferred_username

@@ -22,17 +22,23 @@ import static org.apache.commons.io.IOUtils.readLines;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.stream.Stream;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import com.google.errorprone.annotations.MustBeClosed;
 
+import uk.ac.manchester.spinnaker.machine.ChipLocation;
+import uk.ac.manchester.spinnaker.machine.CoreLocation;
 import uk.ac.manchester.spinnaker.machine.HasChipLocation;
+import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
+import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 import uk.ac.manchester.spinnaker.machine.board.PhysicalCoords;
 import uk.ac.manchester.spinnaker.machine.board.TriadCoords;
+import uk.ac.manchester.spinnaker.machine.tags.IPTag;
 import uk.ac.manchester.spinnaker.messages.model.Version;
 import uk.ac.manchester.spinnaker.transceiver.SpinnmanException;
 import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
@@ -42,7 +48,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
  * An API for talking to the Spalloc service.
  *
  * @see SpallocClientFactory
- * @author Donal Fellows
  */
 public interface SpallocClient {
 	/**
@@ -167,7 +172,7 @@ public interface SpallocClient {
 		int getLiveBoardCount();
 
 		/**
-		 * What boards in the machine are dead?
+		 * What boards in the machine are dead.
 		 *
 		 * @return The dead boards of the machine.
 		 */
@@ -262,7 +267,7 @@ public interface SpallocClient {
 		 *            If {@code true}, will wait until the jobs may have
 		 *            changed. (Best-effort only; waiting time is bounded at 30
 		 *            seconds.)
-		 * @return The job description &amp; state. Check the state to see
+		 * @return The job description and state. Check the state to see
 		 *         whether the job has had resources allocated yet.
 		 * @throws IOException
 		 *             If communication fails.
@@ -272,7 +277,7 @@ public interface SpallocClient {
 		/**
 		 * Get a description of a job. Includes the state of the job.
 		 *
-		 * @return The job description &amp; state. Check the state to see
+		 * @return The job description and state. Check the state to see
 		 *         whether the job has had resources allocated yet.
 		 * @throws IOException
 		 *             If communication fails.
@@ -381,6 +386,62 @@ public interface SpallocClient {
 				state = describe(true).getState();
 			}
 		}
+
+		/**
+		 * Write memory directly using the Spalloc API.
+		 *
+		 * @param chip The chip to write to
+		 * @param baseAddress The base address to write to
+		 * @param data The data to write
+		 * @throws IOException
+		 *             If communications fail.
+		 */
+		void writeMemory(HasChipLocation chip, MemoryLocation baseAddress,
+				ByteBuffer data) throws IOException;
+
+		/**
+		 * Read memory directly using the Spalloc API.
+		 *
+		 * @param chip The chip to read from
+		 * @param baseAddress The base address to read from
+		 * @param length The number of bytes to read
+		 * @return The data read
+		 * @throws IOException
+		 *             If communications fail.
+		 */
+		ByteBuffer readMemory(HasChipLocation chip, MemoryLocation baseAddress,
+				int length) throws IOException;
+
+		/**
+		 * Fast write data directly with a job.  Assumes it has been set up.
+		 *
+		 * @param gathererCore The core to use on the Ethernet chip.
+		 * @param iptag The tag ID to use for reading responses.
+		 * @param chip The chip to write to.
+		 * @param baseAddress The base address to write to.
+		 * @param data The data to write.
+		 *
+		 * @throws IOException
+		 *             If communications fail.
+		 */
+		void fastWriteData(CoreLocation gathererCore,
+				IPTag iptag, HasChipLocation chip, MemoryLocation baseAddress,
+				ByteBuffer data) throws IOException;
+
+		/**
+		 * Fast read data directly with a job.  Assumes it has been set up.
+		 *
+		 * @param gathererChip The chip where the gatherer core is.
+		 * @param iptag The Tag ID to use for reading responses.
+		 * @param monitorCore The monitor core to read from.
+		 * @param baseAddress The SDRAM address to read from.
+		 * @param length The number of bytes to read.
+		 * @return The data read.
+		 * @throws IOException If communications fail.
+		 */
+		ByteBuffer fastReadData(ChipLocation gathererChip,
+				IPTag iptag, HasCoreLocation monitorCore,
+				MemoryLocation baseAddress, int length) throws IOException;
 	}
 
 	/**
@@ -420,7 +481,7 @@ public interface SpallocClient {
 		}
 
 		/**
-		 * @return The HTTP response code that triggered the exception.
+		 * {@return The HTTP response code that triggered the exception}
 		 */
 		public int getResponseCode() {
 			return responseCode;

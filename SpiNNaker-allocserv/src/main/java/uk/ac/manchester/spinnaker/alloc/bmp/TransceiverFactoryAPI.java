@@ -29,7 +29,6 @@ import uk.ac.manchester.spinnaker.transceiver.SpinnmanException;
  *
  * @param <T>
  *            The actual type of transceiver produced.
- * @author Donal Fellows
  */
 public interface TransceiverFactoryAPI<T extends BMPTransceiverInterface> {
 	/**
@@ -43,10 +42,10 @@ public interface TransceiverFactoryAPI<T extends BMPTransceiverInterface> {
 	 *         be supported.
 	 * @throws IOException
 	 *             If low-level things go wrong.
-	 * @throws SpinnmanException
-	 *             If the transceiver can't be built.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If the transceiver can't be built.
 	 */
 	T getTransciever(Machine machineDescription, BMPCoords bmp)
 			throws IOException, SpinnmanException, InterruptedException;

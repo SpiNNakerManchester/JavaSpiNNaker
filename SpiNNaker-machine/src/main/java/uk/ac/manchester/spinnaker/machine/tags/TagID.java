@@ -26,16 +26,14 @@ import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
-import javax.validation.Constraint;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
-import javax.validation.Payload;
+import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.Payload;
 
 /**
  * Validates that a number looks like a tag identifier. Always accepts
  * {@code null}.
- *
- * @author Donal Fellows
  */
 @Documented
 @Retention(RUNTIME)
@@ -43,7 +41,7 @@ import javax.validation.Payload;
 @Constraint(validatedBy = TagIDValidator.class)
 public @interface TagID {
 	/**
-	 * Whether to allow the SC&amp;MP-dedicated tag.
+	 * Whether to allow the SCAMP-dedicated tag.
 	 *
 	 * @return Whether 0 is allowed.
 	 */

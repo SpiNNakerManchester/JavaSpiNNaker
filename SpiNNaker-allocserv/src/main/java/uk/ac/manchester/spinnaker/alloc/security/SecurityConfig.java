@@ -15,18 +15,17 @@
  */
 package uk.ac.manchester.spinnaker.alloc.security;
 
-import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static org.slf4j.LoggerFactory.getLogger;
 import static org.springframework.beans.factory.config.BeanDefinition.ROLE_APPLICATION;
 import static org.springframework.beans.factory.config.BeanDefinition.ROLE_SUPPORT;
-import static org.springframework.http.HttpMethod.POST;
+import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames.ACCESS_TOKEN;
-import static org.springframework.util.StreamUtils.copyToByteArray;
+import static org.springframework.security.config.http.SessionCreationPolicy.ALWAYS;
 import static uk.ac.manchester.spinnaker.alloc.security.AppAuthTransformationFilter.clearToken;
 import static uk.ac.manchester.spinnaker.alloc.security.Utils.installInjectableTrustStoreAsDefault;
 import static uk.ac.manchester.spinnaker.alloc.security.Utils.loadTrustStore;
 import static uk.ac.manchester.spinnaker.alloc.security.Utils.trustManager;
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 import java.io.IOException;
 import java.net.URI;
@@ -39,34 +38,34 @@ import java.util.Map;
 
 import javax.net.ssl.X509TrustManager;
 
-import org.apache.commons.logging.LogFactory;
-import org.hobsoft.spring.resttemplatelogger.LogFormatter;
-import org.hobsoft.spring.resttemplatelogger.LoggingCustomizer;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Role;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpRequest;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.RequestEntity;
-import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
 import org.springframework.security.core.authority.mapping.SimpleAuthorityMapper;
 import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
 import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
 import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
+import org.springframework.security.oauth2.server.resource.introspection.BadOpaqueTokenException;
 import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
 import org.springframework.security.oauth2.server.resource.introspection.SpringOpaqueTokenIntrospector;
 import org.springframework.security.web.SecurityFilterChain;
@@ -74,9 +73,13 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.web.client.RestTemplate;
 
+import jakarta.servlet.DispatcherType;
 import uk.ac.manchester.spinnaker.alloc.ServiceConfig.URLPathMaker;
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AuthProperties;
+import uk.ac.manchester.spinnaker.alloc.SpallocProperties.IntrospectionProperties;
+import uk.ac.manchester.spinnaker.alloc.SpallocProperties.IntrospectionType;
 import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /**
@@ -87,12 +90,10 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
  * <em>interfaces</em> of classes (or methods of those interfaces) that are
  * Spring Beans in order for the security interception to be applied correctly.
  * This is the <em>only</em> combination that is known to work reliably.
- *
- * @author Donal Fellows
  */
 @EnableWebSecurity
 @Role(ROLE_APPLICATION)
-@EnableGlobalMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity(prePostEnabled = true)
 @UsedInJavadocOnly(PreAuthorize.class)
 public class SecurityConfig {
 	private static final Logger log = getLogger(SecurityConfig.class);
@@ -114,7 +115,7 @@ public class SecurityConfig {
 	private static final ParameterizedTypeReference<
 			Map<String, Object>> PARAMETERIZED_RESPONSE_TYPE =
 					new ParameterizedTypeReference<>() {
-					};
+			};
 
 	/**
 	 * How to assert that a user must be able to make jobs and read job details
@@ -127,6 +128,9 @@ public class SecurityConfig {
 	// ------------------------------------------------------------------------
 	// What follows is UGLY stuff to make Java open HTTPS right
 	private static X509TrustManager customTm;
+
+	@Autowired(required = false)
+	private InMemoryClientRegistrationRepository oauth2Providers;
 
 	// Static because it has to be done very early.
 	static {
@@ -147,10 +151,10 @@ public class SecurityConfig {
 	 * @param props
 	 *            Configuration properties
 	 * @return the custom trust manager, <em>already injected</em>
-	 * @throws IOException
-	 *             If the trust store can't be loaded because of I/O
 	 * @throws GeneralSecurityException
 	 *             If there is a security problem with the trust store
+	 * @throws IOException
+	 *             If the trust store can't be loaded because of I/O
 	 * @see <a href="https://stackoverflow.com/a/24561444/301832">Stack
 	 *      Overflow</a>
 	 */
@@ -215,19 +219,22 @@ public class SecurityConfig {
 	 *             If anything goes wrong with setting up.
 	 */
 	private void defineAccessPolicy(HttpSecurity http) throws Exception {
-		http.authorizeRequests()
-				// General metadata pages require ADMIN access
-				.antMatchers(urlMaker.serviceUrl("info*"),
-						urlMaker.serviceUrl("info/**"))
-				.hasRole("ADMIN")
+		http.authorizeHttpRequests((authorize) -> authorize
+				// Allow forwarded requests
+				.dispatcherTypeMatchers(DispatcherType.FORWARD).permitAll()
 				// Login process and static resources are available to all
-				.antMatchers(urlMaker.systemUrl("login*"),
-						urlMaker.systemUrl("perform_*"), oidcPath("**"),
-						urlMaker.systemUrl("error"),
-						urlMaker.systemUrl("resources/*"))
+				.requestMatchers(pathPattern(urlMaker.systemUrl("login*")),
+						pathPattern(urlMaker.systemUrl("perform_*")),
+						pathPattern(oidcPath("**")),
+						pathPattern(urlMaker.systemUrl("error")),
+						pathPattern(urlMaker.baseUrl("error")),
+						pathPattern(urlMaker.systemUrl("resources/*")),
+						pathPattern(urlMaker.serviceUrl("openapi.json")),
+						pathPattern(urlMaker.serviceUrl("swagger*")),
+						pathPattern(urlMaker.serviceUrl("index.css")))
 				.permitAll()
 				// Everything else requires post-login
-				.anyRequest().authenticated();
+				.anyRequest().authenticated());
 	}
 
 	/**
@@ -240,13 +247,14 @@ public class SecurityConfig {
 	 */
 	private void defineAPILoginRules(HttpSecurity http) throws Exception {
 		if (properties.isBasic()) {
-			http.httpBasic().authenticationEntryPoint(authenticationEntryPoint);
+			http.httpBasic((authorize) -> authorize
+					.authenticationEntryPoint(authenticationEntryPoint));
 		}
 		if (properties.getOpenid().isEnable()) {
-			http.oauth2ResourceServer()
+			http.oauth2ResourceServer((authorize) -> authorize
 					.authenticationEntryPoint(authenticationEntryPoint)
-					.opaqueToken()
-					.introspector(new UserInfoOpaqueTokenIntrospector());
+					.opaqueToken(oauth2 -> oauth2
+						.introspector(new UserInfoOpaqueTokenIntrospector())));
 		}
 	}
 
@@ -268,20 +276,24 @@ public class SecurityConfig {
 			 * tools (especially within the collabratory and the Jupyter
 			 * notebook).
 			 */
-			http.oauth2Login().loginPage(loginUrl)
+			http.oauth2Login(oauth2 -> oauth2.loginPage(loginUrl)
 					.loginProcessingUrl(oidcPath("login/code/*"))
-					.authorizationEndpoint().baseUri(oidcPath("auth")).and()
+					.authorizationEndpoint(
+							auth -> auth.baseUri(oidcPath("auth")))
 					.defaultSuccessUrl(rootPage, true)
-					.failureUrl(loginUrl + "?error=true").userInfoEndpoint()
-					.userAuthoritiesMapper(userAuthoritiesMapper());
-			http.oauth2Client();
+					.failureUrl(loginUrl + "?error=true")
+					.userInfoEndpoint(auth -> auth
+						.userAuthoritiesMapper(userAuthoritiesMapper()))
+					.permitAll());
+			http.oauth2Client(Customizer.withDefaults());
 		}
 		if (properties.isLocalForm()) {
-			http.formLogin().loginPage(loginUrl)
+			http.formLogin(auth -> auth.loginPage(loginUrl)
 					.loginProcessingUrl(urlMaker.systemUrl("perform_login"))
 					.defaultSuccessUrl(rootPage, true)
 					.failureUrl(loginUrl + "?error=true")
-					.failureHandler(authenticationFailureHandler);
+					.failureHandler(authenticationFailureHandler)
+					.permitAll());
 		}
 	}
 
@@ -297,10 +309,10 @@ public class SecurityConfig {
 	 */
 	private void defineLogoutRules(HttpSecurity http) throws Exception {
 		var loginUrl = urlMaker.systemUrl("login.html");
-		http.logout().logoutUrl(urlMaker.systemUrl("perform_logout"))
+		http.logout(cust -> cust.logoutUrl(urlMaker.systemUrl("perform_logout"))
 				.addLogoutHandler((req, resp, auth) -> clearToken(req))
 				.deleteCookies(SESSION_COOKIE).invalidateHttpSession(true)
-				.logoutSuccessUrl(loginUrl);
+				.logoutSuccessUrl(loginUrl));
 	}
 
 	/**
@@ -316,6 +328,11 @@ public class SecurityConfig {
 	@Role(ROLE_SUPPORT)
 	public SecurityFilterChain securityFilter(HttpSecurity http)
 			throws Exception {
+		http.sessionManagement((session) -> session
+				.sessionCreationPolicy(ALWAYS));
+		http.securityContext((securityContext) ->
+				securityContext.securityContextRepository(
+						authApplicationFilter.securityContextRepository));
 		defineAccessPolicy(http);
 		defineAPILoginRules(http);
 		defineWebUILoginRules(http);
@@ -327,44 +344,82 @@ public class SecurityConfig {
 
 	private final class UserInfoOpaqueTokenIntrospector
 			implements OpaqueTokenIntrospector {
-		private final OpaqueTokenIntrospector delegate;
-
-		private final String userInfoUri;
-
-		private UserInfoOpaqueTokenIntrospector() {
-			var p = properties.getOpenid();
-
-			delegate = new SpringOpaqueTokenIntrospector(p.getIntrospection(),
-					p.getId(), p.getSecret());
-			userInfoUri = p.getUserinfo();
-		}
 
 		@Override
 		public OAuth2AuthenticatedPrincipal introspect(String token) {
-			var authorized = delegate.introspect(token);
-			Instant issuedAt = authorized.getAttribute("issued-at");
-			Instant expiresAt = authorized.getAttribute("expires-at");
+			for (var p : oauth2Providers) {
+				try {
+					return introspect(token, p);
+				} catch (Exception e) {
+					log.warn("Failed to introspect token with provider {}: {}",
+							p.getRegistrationId(), e.getMessage());
+				}
+			}
+			throw new BadOpaqueTokenException(
+					"Token not valid for any provider");
+		}
 
-			var userAttributes = userinfo(token);
+		private OAuth2AuthenticatedPrincipal introspect(
+				String token, ClientRegistration p) {
+			var props = properties.getOpenid().getIntrospectionUris().get(
+					p.getRegistrationId());
+			log.debug("Introspecting token with provider {}: {}",
+					p.getRegistrationId(), props.getUri());
+			if (props.getType() == IntrospectionType.SPRING) {
+				var delegate = SpringOpaqueTokenIntrospector
+						.withIntrospectionUri(props.getUri())
+						.clientId(p.getClientId())
+						.clientSecret(p.getClientSecret()).build();
+				var authorized = delegate.introspect(token);
+				Instant issuedAt = authorized.getAttribute("issued-at");
+				Instant expiresAt = authorized.getAttribute("expires-at");
+				return userinfoPrincipal(token, p, issuedAt, expiresAt, props);
+			}
+
+			if (props.getType() == IntrospectionType.TOKEN) {
+				var restTemplate = new RestTemplate();
+				String request = props.getUri() + "?"
+						+ props.getTokenParameter() + "=" + token;
+				ResponseEntity<Map<String, Object>> response = restTemplate
+						.exchange(request,
+								HttpMethod.GET, null,
+								PARAMETERIZED_RESPONSE_TYPE);
+				var attrbutes = response.getBody();
+				Instant expiresAt = Instant.ofEpochSecond(
+						Long.valueOf(((String) attrbutes.get("exp"))));
+				return userinfoPrincipal(token, p, null, expiresAt, props);
+			}
+
+			throw new IllegalArgumentException(
+					"Unknown introspection type: " + props.getType());
+		}
+
+		private OAuth2AuthenticatedPrincipal userinfoPrincipal(
+				String token, ClientRegistration p, Instant issuedAt,
+				Instant expiresAt, IntrospectionProperties props) {
+			var userAttributes = userinfo(token, p);
 			var authorities = new LinkedHashSet<GrantedAuthority>();
 			var auth = new OidcUserAuthority(
-					new OidcIdToken(token, issuedAt, expiresAt, userAttributes),
+					new OidcIdToken(token, issuedAt, expiresAt,
+							userAttributes),
 					new OidcUserInfo(userAttributes));
 			localAuthProvider.mapAuthorities(auth, authorities);
 			return new DefaultOAuth2User(authorities, userAttributes,
-					"preferred_username");
+					props.getUsernameProperty());
 		}
 
-		private Map<String, Object> userinfo(String token) {
+		private Map<String, Object> userinfo(
+				String token, ClientRegistration p) {
+			log.debug("Fetching user info from {}",
+					p.getProviderDetails().getUserInfoEndpoint().getUri());
 			var headers = new HttpHeaders();
 			headers.setAccept(List.of(APPLICATION_JSON));
-			headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-			var request = new RequestEntity<>(ACCESS_TOKEN + "=" + token,
-					headers, POST, URI.create(userInfoUri));
+			headers.setBearerAuth(token);
+			var request = new RequestEntity<>(headers, GET,
+					URI.create(
+						p.getProviderDetails().getUserInfoEndpoint().getUri()));
 
-			var restLog = LogFactory.getLog(LoggingCustomizer.class);
-			var restTemplate = new RestTemplateBuilder().customizers(
-					new LoggingCustomizer(restLog, new Formatter())).build();
+			var restTemplate = new RestTemplateBuilder().build();
 			restTemplate.setErrorHandler(new OAuth2ErrorResponseErrorHandler());
 			var response =
 					restTemplate.exchange(request, PARAMETERIZED_RESPONSE_TYPE);
@@ -373,28 +428,14 @@ public class SecurityConfig {
 		}
 	}
 
-	private static final class Formatter implements LogFormatter {
-		@Override
-		public String formatResponse(ClientHttpResponse response)
-				throws IOException {
-			return String.format("Response:\n    Headers: %s\n    Body: %s",
-					response.getHeaders(),
-					new String(copyToByteArray(response.getBody())));
-		}
-
-		@Override
-		public String formatRequest(HttpRequest request, byte[] body) {
-			return String.format(
-					"%s Request to %s:\n    Headers: %s\n    Body: %s",
-					request.getMethod(), request.getURI(), request.getHeaders(),
-					new String(body, ISO_8859_1)); // A "safe" encoding
-		}
-	}
-
 	/**
-	 * @return A converter that handles the initial extraction of collabratories
-	 *         and organisations from the info we have available when a user
-	 *         logs in explicitly in the web UI.
+	 * A converter that handles the initial extraction of collabratories
+	 *     and organisations.
+	 *
+	 * 	Acts on the info we have available when a user logs in
+	 * 	explicitly in the web UI}
+	 *
+	 * @return A converter
 	 * @see LocalAuthProviderImpl#mapAuthorities(OidcUserAuthority, Collection)
 	 */
 	@Bean("hbp.collab-and-org.user-converter.shim")

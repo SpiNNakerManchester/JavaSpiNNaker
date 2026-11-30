@@ -43,10 +43,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import org.slf4j.Logger;
 
@@ -79,8 +79,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
 
 /**
  * The core of tasks that handle connections by clients.
- *
- * @author Donal Fellows
  */
 public abstract class V1CompatTask extends V1CompatService.Aware {
 	private static final Logger log = getLogger(V1CompatTask.class);
@@ -187,7 +185,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
 	protected abstract void closeNotifiers();
 
 	/**
-	 * What host is connected to this service instance?
+	 * What host is connected to this service instance.
 	 *
 	 * @return The remote host that this task is serving.
 	 */
@@ -444,17 +442,16 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
 			byte[] serialCmd = getJsonMapper().writeValueAsBytes(cmd);
 			switch (args.size()) {
 			case 0:
-				return createJobNumBoards(1, kwargs, serialCmd).orElse(null);
+				return createJobNumBoards(1, kwargs, serialCmd);
 			case 1:
-				return createJobNumBoards(parseDec(args, 0), kwargs, serialCmd)
-						.orElse(null);
+				return createJobNumBoards(parseDec(args, 0), kwargs, serialCmd);
 			case 2:
 				return createJobRectangle(parseDec(args, 0), parseDec(args, 1),
-						kwargs, serialCmd).orElse(null);
+						kwargs, serialCmd);
 			case TRIAD_COORD_COUNT:
 				return createJobSpecificBoard(new TriadCoords(parseDec(args, 0),
 						parseDec(args, 1), parseDec(args, 2)), kwargs,
-						serialCmd).orElse(null);
+						serialCmd);
 			default:
 				throw new Oops(
 						"unsupported number of arguments: " + args.size());
@@ -563,7 +560,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
 	 * @throws TaskException
 	 *             If anything goes wrong.
 	 */
-	protected abstract Optional<Integer> createJobNumBoards(
+	protected abstract int createJobNumBoards(
 			@Positive int numBoards,
 			Map<@NotBlank String, @NotNull Object> kwargs, byte[] cmd)
 			throws TaskException;
@@ -583,7 +580,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
 	 * @throws TaskException
 	 *             If anything goes wrong.
 	 */
-	protected abstract Optional<Integer> createJobRectangle(
+	protected abstract int createJobRectangle(
 			@ValidTriadWidth int width, @ValidTriadHeight int height,
 			Map<@NotBlank String, @NotNull Object> kwargs, byte[] cmd)
 			throws TaskException;
@@ -601,7 +598,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
 	 * @throws TaskException
 	 *             If anything goes wrong.
 	 */
-	protected abstract Optional<Integer> createJobSpecificBoard(
+	protected abstract int createJobSpecificBoard(
 			@Valid TriadCoords coords,
 			Map<@NotBlank String, @NotNull Object> kwargs, byte[] cmd)
 			throws TaskException;

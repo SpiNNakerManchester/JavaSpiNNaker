@@ -41,8 +41,6 @@ import java.util.Map;
 
 /**
  * A single-threaded database result set wrapper.
- *
- * @author Donal Fellows
  */
 final class OTResults extends OTWrapper implements ResultSet {
 	private final ResultSet r;
@@ -129,7 +127,6 @@ final class OTResults extends OTWrapper implements ResultSet {
 
 	/** {@inheritDoc} */
 	@Override
-	@Deprecated
 	public BigDecimal getBigDecimal(int columnIndex, int scale)
 			throws SQLException {
 		validateThread();
@@ -168,7 +165,6 @@ final class OTResults extends OTWrapper implements ResultSet {
 
 	/** {@inheritDoc} */
 	@Override
-	@Deprecated
 	public InputStream getUnicodeStream(int columnIndex) throws SQLException {
 		validateThread();
 		return r.getUnicodeStream(columnIndex);
@@ -230,7 +226,6 @@ final class OTResults extends OTWrapper implements ResultSet {
 
 	/** {@inheritDoc} */
 	@Override
-	@Deprecated
 	public BigDecimal getBigDecimal(String columnLabel, int scale)
 			throws SQLException {
 		validateThread();
@@ -269,7 +264,6 @@ final class OTResults extends OTWrapper implements ResultSet {
 
 	/** {@inheritDoc} */
 	@Override
-	@Deprecated
 	public InputStream getUnicodeStream(String columnLabel)
 			throws SQLException {
 		validateThread();

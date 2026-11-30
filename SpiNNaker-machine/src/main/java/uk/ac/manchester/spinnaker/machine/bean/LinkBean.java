@@ -15,8 +15,8 @@
  */
 package uk.ac.manchester.spinnaker.machine.bean;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -30,8 +30,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 /**
  * A {@linkplain Link link} between two {@linkplain Chip chips}. At this point
  * of the JSON model, the chip coordinates of the source are implicit.
- *
- * @author Christian-B
  */
 @UsedInJavadocOnly({Chip.class, Link.class})
 public class LinkBean {

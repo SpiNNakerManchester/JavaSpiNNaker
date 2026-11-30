@@ -24,8 +24,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * A machine notification message.
- *
- * @author Donal Fellows
  */
 @JsonAutoDetect(setterVisibility = NON_PRIVATE)
 final class MachineNotifyMessage {
@@ -36,7 +34,7 @@ final class MachineNotifyMessage {
 	}
 
 	/**
-	 * @return the machines changed
+	 * {@return the machines changed}
 	 */
 	@JsonProperty("machines_changed")
 	public List<String> getMachinesChanged() {

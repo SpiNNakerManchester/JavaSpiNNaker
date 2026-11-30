@@ -30,7 +30,10 @@ import uk.ac.manchester.spinnaker.messages.scp.IPTagGetInfo;
 
 /** Gets IP tags and reverse IP tags. */
 class GetTagsProcess extends TxrxProcess {
+
 	/**
+	 * Construct a process to get IP tags and reverse IP tag.
+	 *
 	 * @param connectionSelector
 	 *            How to select how to communicate.
 	 * @param retryTracker
@@ -52,10 +55,10 @@ class GetTagsProcess extends TxrxProcess {
 	 * @return The allocated tags in ID order. Unallocated tags are absent.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	Collection<Tag> getTags(SCPConnection connection)
 			throws IOException, ProcessException, InterruptedException {
@@ -86,10 +89,10 @@ class GetTagsProcess extends TxrxProcess {
 	 *         that tag.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	Map<Tag, Integer> getTagUsage(SCPConnection connection)
 			throws IOException, ProcessException, InterruptedException {

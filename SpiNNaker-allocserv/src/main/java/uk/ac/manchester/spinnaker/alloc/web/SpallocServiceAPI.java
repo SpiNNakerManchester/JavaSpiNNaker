@@ -15,17 +15,28 @@
  */
 package uk.ac.manchester.spinnaker.alloc.web;
 
-import static io.swagger.v3.oas.annotations.enums.ParameterIn.PATH;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
-import static javax.ws.rs.core.MediaType.TEXT_PLAIN;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_OCTET_STREAM;
+import static jakarta.ws.rs.core.MediaType.TEXT_PLAIN;
 import static uk.ac.manchester.spinnaker.alloc.security.SecurityConfig.IS_READER;
 import static uk.ac.manchester.spinnaker.alloc.security.SecurityConfig.IS_USER;
 import static uk.ac.manchester.spinnaker.alloc.web.DocConstants.T_JOB;
 import static uk.ac.manchester.spinnaker.alloc.web.DocConstants.T_MCH;
 import static uk.ac.manchester.spinnaker.alloc.web.DocConstants.T_TOP;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.ADDRESS;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.CHIP_X;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.CHIP_Y;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.CHIP_P;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.ETH_ADDRESS;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.ETH_X;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.ETH_Y;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.FAST_DATA_WRITE;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.GATHER_P;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.GATHER_X;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.GATHER_Y;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.FAST_DATA_READ;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.ID;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.IPTAG;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.JOB;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.JOB_BOARD_BY_CHIP;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.JOB_KEEPALIVE;
@@ -36,33 +47,35 @@ import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.MACH
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.MACH_BOARD_BY_CHIP;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.MACH_BOARD_BY_LOGICAL;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.MACH_BOARD_BY_PHYSICAL;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.MEMORY;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.NAME;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.REPORT_ISSUE;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.SERV;
+import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.SIZE;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.WAIT;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
-import javax.validation.constraints.PositiveOrZero;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.container.AsyncResponse;
-import javax.ws.rs.container.Suspended;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
-import javax.ws.rs.core.UriInfo;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.container.AsyncResponse;
+import jakarta.ws.rs.container.Suspended;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.UriInfo;
 
 import org.apache.cxf.jaxrs.model.wadl.Description;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -73,8 +86,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.servers.Server;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import uk.ac.manchester.spinnaker.machine.ValidP;
 import uk.ac.manchester.spinnaker.machine.ValidX;
 import uk.ac.manchester.spinnaker.machine.ValidY;
 import uk.ac.manchester.spinnaker.machine.board.ValidBoardNumber;
@@ -92,7 +105,8 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
 	@Tag(name = T_TOP, description = "Operations at the service level"),
 	@Tag(name = T_MCH, description = "Operations on SpiNNaker machines"),
 	@Tag(name = T_JOB, description = "Operations on Spalloc jobs")
-}, servers = @Server(url = SERV))
+})
+@Path(SERV)
 public interface SpallocServiceAPI {
 	/*
 	 * When adding to this interface, an operation should be implemented in an
@@ -120,6 +134,7 @@ public interface SpallocServiceAPI {
 	@Operation(tags = T_TOP, summary = "Describe the overall service",
 			description = "Get a description of the overall service.")
 	@Produces(APPLICATION_JSON)
+	@Path("")
 	ServiceDescription describeService(@Context UriInfo ui,
 			@Context SecurityContext security,
 			@Context HttpServletRequest request);
@@ -159,6 +174,7 @@ public interface SpallocServiceAPI {
 	@PreAuthorize(IS_READER)
 	MachineAPI getMachine(
 			@Description("The name of the machine.") @PathParam(NAME)
+			@Parameter(description = "The name of the machine.")
 			@NotBlank(message = "machine name must not be blank") String name,
 			@Context UriInfo ui, @Context SecurityContext security);
 
@@ -167,12 +183,12 @@ public interface SpallocServiceAPI {
 	 *
 	 * @param wait
 	 *            Whether we are waiting for a change with a long query
+	 * @param destroyed
+	 *            Whether to include destroyed jobs
 	 * @param limit
 	 *            Paging support: how many values to bring back
 	 * @param start
 	 *            Paging support: where in the sequence to start
-	 * @param destroyed
-	 *            Whether to include destroyed jobs
 	 * @param ui
 	 *            How to build URIs
 	 * @param response
@@ -180,11 +196,11 @@ public interface SpallocServiceAPI {
 	 */
 	@GET
 	@Description("List the jobs.")
-	@Operation(tags = T_JOB, summary = "List jobs",
+	@Operation(tags = T_JOB, summary = "List the jobs.",
 			description = "List jobs known to the service. Supports paging. "
-					+ "Supports long queries",
-			responses = @ApiResponse(content = @Content(
-					schema = @Schema(implementation = ListJobsResponse.class))))
+					+ "Supports long queries")
+	@ApiResponse(content = @Content(schema = @Schema(
+			implementation = ListJobsResponse.class)))
 	@Path(JOB)
 	@Produces(APPLICATION_JSON)
 	@PreAuthorize(IS_READER)
@@ -195,11 +211,14 @@ public interface SpallocServiceAPI {
 					+ "to 30 seconds) before returning")
 			@QueryParam(WAIT) @DefaultValue("false") boolean wait,
 			@Description("Whether to also return destroyed jobs.")
+			@Parameter(description = "Whether to also return destroyed jobs.")
 			@QueryParam("deleted") @DefaultValue("false") boolean destroyed,
 			@Description("Paging support: max records to return.")
+			@Parameter(description = "Paging support: max records to return.")
 			@QueryParam("limit") @DefaultValue("100")
 			@Positive(message = "limit must be at least 1") int limit,
 			@Description("Paging support: offset to start at.")
+			@Parameter(description = "Paging support: offset to start at.")
 			@QueryParam("start") @DefaultValue("0")
 			@PositiveOrZero(message = "start must be at least 0") int start,
 			@Context UriInfo ui, @Suspended AsyncResponse response);
@@ -219,15 +238,16 @@ public interface SpallocServiceAPI {
 	@POST
 	@Description("Create a new job.")
 	@Operation(tags = T_JOB, summary = "Create job",
-			description = "Create a Spalloc job.",
-			responses = @ApiResponse(content = @Content(schema = @Schema(
-					implementation = CreateJobResponse.class))))
+			description = "Create a Spalloc job.")
+	@ApiResponse(content = @Content(schema = @Schema(
+			implementation = CreateJobResponse.class)))
 	@Path(JOB)
 	@Consumes(APPLICATION_JSON)
 	@Produces(APPLICATION_JSON)
 	@PreAuthorize(IS_USER)
 	void createJob(
 			@Description("What sort of job should be created?") @NotNull
+			@Parameter(description = "What sort of job should be created?")
 			@Valid CreateJobRequest req, @Context UriInfo ui,
 			@Context SecurityContext security,
 			@Suspended AsyncResponse response);
@@ -246,22 +266,51 @@ public interface SpallocServiceAPI {
 	 * @return The sub-resource
 	 */
 	@Description("Operations on a specific job.")
-	@Operation(tags = T_JOB)
 	@Path(JOB + "/{id}")
 	@Produces(APPLICATION_JSON)
 	@PreAuthorize(IS_USER)
 	JobAPI getJob(
 			@Description("ID of the job.") @PathParam(ID)
+			@Parameter(description = "ID of the job.")
 			@Positive(message = "job ID must be positive") int id,
 			@Context UriInfo ui, @Context HttpServletRequest request,
 			@Context SecurityContext security);
 
 	/**
-	 * Interface to a particular machine.
+	 * Immediately stop all jobs and power down all boards.
 	 *
-	 * @author Donal Fellows
+	 * @param commandCode
+	 *     Code to validate the request.
+	 * @param response
+	 *     Injected AsyncResponse to handle requests asynchronously
 	 */
-	@Path(MACH + "/{name}")
+	@GET
+	@Description("Immediately stop all jobs and power down all boards,"
+			+ " and stop accepting new jobs.")
+	@Operation(tags = T_TOP, summary = "Emergency stop",
+				description = "Immediately stop all jobs and power down"
+					+ " all boards, and stop accepting new jobs.")
+	@Path("/emergencyStop")
+	void emergencyStop(@Description("Code to validate the request.")
+			@Parameter(description = "Code to validate the request.")
+			@QueryParam("commandCode") String commandCode,
+			@Suspended AsyncResponse response);
+
+	/**
+	 * The OpenID access token or an error message.
+	 * <p>
+	 * If not authentication pr a non OpenID one is used
+	 * this will return an error message.
+	 *
+	 * @return Token or a message.
+	 */
+	@GET
+	@Path("/jwtToken")
+	String getJwtToken();
+
+	/**
+	 * Interface to a particular machine.
+	 */
 	interface MachineAPI {
 		/**
 		 * Describe the basic info about a machine.
@@ -274,21 +323,16 @@ public interface SpallocServiceAPI {
 		@GET
 		@Description("Describe basic details of a machine.")
 		@Operation(tags = T_MCH, summary = "Describe a machine",
-				description = "Describes the basic info about a machine.",
-				parameters = @Parameter(in = PATH, name = NAME,
-						description = "Machine name",
-						schema = @Schema(implementation = String.class)),
-				responses = {
-					@ApiResponse(content = @Content(schema = @Schema(
-							implementation = MachineResponse.class))),
-					@ApiResponse(responseCode = "404",
-							content = @Content(mediaType = "*/*"))
-				})
+				description = "Describes the basic info about a machine.")
+		@ApiResponse(content = @Content(schema = @Schema(
+				implementation = MachineResponse.class)))
 		@Path("/")
 		@Produces(APPLICATION_JSON)
 		void describeMachine(
 				@Description("Whether to wait for a change (for up "
 						+ "to 30 seconds) before returning.")
+				@Parameter(description = "Whether to wait for a change (for up "
+						+ "to 30 seconds) before returning")
 				@QueryParam(WAIT) @DefaultValue("false") boolean wait,
 				@Suspended AsyncResponse response);
 
@@ -308,18 +352,19 @@ public interface SpallocServiceAPI {
 				+ "a description of a board.")
 		@Operation(tags = T_MCH, summary = "Find board by logical coordinates",
 				description = "Get the location description of a board given "
-						+ "its logical coordinates.",
-				parameters = @Parameter(in = PATH, name = NAME,
-						description = "Machine name",
-						schema = @Schema(implementation = String.class)))
+						+ "its logical coordinates.")
 		@Path(MACH_BOARD_BY_LOGICAL)
 		@Produces(APPLICATION_JSON)
 		WhereIsResponse whereIsLogicalPosition(
 				@Description("Triad X coordinate") @QueryParam("x")
+				@Parameter(description = "Triad X coordinate")
 				@ValidTriadX int x,
 				@Description("Triad Y coordinate") @QueryParam("y")
+				@Parameter(description = "Triad Y coordinate")
 				@ValidTriadY int y,
 				@Description("Triad Z (internal member select) coordinate")
+				@Parameter(description =
+						"Triad Z (internal member select) coordinate")
 				@QueryParam("z") @DefaultValue("0")
 				@ValidTriadZ int z);
 
@@ -337,18 +382,18 @@ public interface SpallocServiceAPI {
 		@GET
 		@Description("Map from physical coordinates to "
 				+ "a description of a board.")
-		@Operation(tags = T_MCH, summary = "Find board by physical coordinates",
-				parameters = @Parameter(in = PATH, name = NAME,
-						description = "Machine name",
-						schema = @Schema(implementation = String.class)))
+		@Operation(tags = T_MCH, summary = "Find board by physical coordinates")
 		@Path(MACH_BOARD_BY_PHYSICAL)
 		@Produces(APPLICATION_JSON)
 		WhereIsResponse whereIsPhysicalPosition(
 				@Description("Cabinet number") @QueryParam("cabinet")
+				@Parameter(description = "Cabinet number")
 				@DefaultValue("0") @ValidCabinetNumber int cabinet,
 				@Description("Frame number") @QueryParam("frame")
+				@Parameter(description = "Frame number")
 				@DefaultValue("0") @ValidFrameNumber int frame,
 				@Description("Board number") @QueryParam("board")
+				@Parameter(description = "Board number")
 				@ValidBoardNumber int board);
 
 		/**
@@ -364,16 +409,15 @@ public interface SpallocServiceAPI {
 		@GET
 		@Description("Map from global chip coordinates to "
 				+ "a description of a board.")
-		@Operation(tags = T_MCH, summary = "Find board holding a chip",
-				parameters = @Parameter(in = PATH, name = NAME,
-						description = "Machine name",
-						schema = @Schema(implementation = String.class)))
+		@Operation(tags = T_MCH, summary = "Find board holding a chip")
 		@Path(MACH_BOARD_BY_CHIP)
 		@Produces(APPLICATION_JSON)
 		WhereIsResponse whereIsMachineChipLocation(
 				@Description("Global chip X coordinate") @QueryParam(CHIP_X)
+				@Parameter(description = "Global chip X coordinate")
 				@ValidX int x,
 				@Description("Global chip Y coordinate") @QueryParam(CHIP_Y)
+				@Parameter(description = "Global chip Y coordinate")
 				@ValidY int y);
 
 		/**
@@ -388,23 +432,18 @@ public interface SpallocServiceAPI {
 		@Description("Map from IP address to a description of a board.")
 		@Operation(tags = T_MCH, summary = "Find board by IP address",
 				description = "Get the location description of a board given "
-						+ "its ethernet chip's IP address.",
-				parameters = @Parameter(in = PATH, name = NAME,
-						description = "Machine name",
-						schema = @Schema(implementation = String.class)))
+						+ "its ethernet chip's IP address.")
 		@Path(MACH_BOARD_BY_ADDRESS)
 		@Produces(APPLICATION_JSON)
 		WhereIsResponse
 				whereIsIPAddress(@Description("Ethernet chip IP address")
+				@Parameter(description = "Ethernet chip IP address")
 				@QueryParam("address") @IPAddress String address);
 	}
 
 	/**
 	 * Interface to a particular job.
-	 *
-	 * @author Donal Fellows
 	 */
-	@Path(JOB + "/{id}")
 	interface JobAPI {
 		/**
 		 * Describe the basic info about a job.
@@ -417,17 +456,16 @@ public interface SpallocServiceAPI {
 		@GET
 		@Description("Describe basic details of a machine.")
 		@Operation(tags = T_JOB, operationId = "describeJob",
-				summary = "Describe a job",
-				parameters = @Parameter(in = PATH, name = ID,
-						description = "Job identifier",
-						schema = @Schema(implementation = Integer.class)),
-				responses = @ApiResponse(content = @Content(schema = @Schema(
-						implementation = JobStateResponse.class))))
+				summary = "Describe a job")
+		@ApiResponse(content = @Content(schema = @Schema(
+				implementation = JobStateResponse.class)))
 		@Path("/")
 		@Produces(APPLICATION_JSON)
 		void getState(
 				@Description("Whether to wait for a change (for up "
 						+ "to 30 seconds) before returning.")
+				@Parameter(description = "Whether to wait for a change (for up "
+						+ "to 30 seconds) before returning")
 				@QueryParam(WAIT) @DefaultValue("false") boolean wait,
 				@Suspended AsyncResponse response);
 
@@ -440,14 +478,13 @@ public interface SpallocServiceAPI {
 		 */
 		@PUT
 		@Description("Keep the job alive. Must be called regularly.")
-		@Operation(tags = T_JOB, summary = "Keep a job alive",
-				parameters = @Parameter(in = PATH, name = ID,
-						description = "Job identifier",
-						schema = @Schema(implementation = Integer.class)))
+		@Operation(tags = T_JOB, summary = "Keep a job alive")
 		@Path(JOB_KEEPALIVE)
 		@Consumes(TEXT_PLAIN)
 		@Produces(TEXT_PLAIN)
-		String keepAlive(@Description("Arbitrary string; ignored") String req);
+		String keepAlive(@Description("Arbitrary string; ignored")
+				@Parameter(description = "Arbitrary string; ignored")
+				String req);
 
 		/**
 		 * Delete the job, or at least mark it as destroyed.
@@ -458,14 +495,13 @@ public interface SpallocServiceAPI {
 		 */
 		@DELETE
 		@Description("Delete a job.")
-		@Operation(tags = T_JOB, summary = "Delete a job",
-				parameters = @Parameter(in = PATH, name = ID,
-						description = "Job identifier",
-						schema = @Schema(implementation = Integer.class)))
+		@Operation(tags = T_JOB, summary = "Delete a job")
 		@Path("/")
 		@Produces(APPLICATION_JSON)
 		Response deleteJob(
 				@Description("Some indication of why the delete is being done.")
+				@Parameter(description =
+						"Some indication of why the delete is being done.")
 				@QueryParam("reason") @DefaultValue("") String reason);
 
 		/**
@@ -475,10 +511,7 @@ public interface SpallocServiceAPI {
 		 */
 		@GET
 		@Description("Describe a job's machine allocation.")
-		@Operation(tags = T_JOB, summary = "Describe the job's resources",
-				parameters = @Parameter(in = PATH, name = ID,
-						description = "Job identifier",
-						schema = @Schema(implementation = Integer.class)))
+		@Operation(tags = T_JOB, summary = "Describe the job's resources")
 		@Path(JOB_MACHINE)
 		@Produces(APPLICATION_JSON)
 		SubMachineResponse getMachine();
@@ -490,10 +523,7 @@ public interface SpallocServiceAPI {
 		 */
 		@GET
 		@Description("Get the power status of a job.")
-		@Operation(tags = T_JOB, summary = "Get the job's power status",
-				parameters = @Parameter(in = PATH, name = ID,
-						description = "Job identifier",
-						schema = @Schema(implementation = Integer.class)))
+		@Operation(tags = T_JOB, summary = "Get the job's power status")
 		@Path(JOB_MACHINE + "/" + JOB_MACHINE_POWER)
 		@Produces(APPLICATION_JSON)
 		MachinePower getMachinePower();
@@ -509,17 +539,15 @@ public interface SpallocServiceAPI {
 		 */
 		@POST
 		@Description("Set the power status of a job.")
-		@Operation(tags = T_JOB, summary = "Set the job's power status",
-				parameters = @Parameter(in = PATH, name = ID,
-						description = "Job identifier",
-						schema = @Schema(implementation = Integer.class)),
-				responses = @ApiResponse(content = @Content(
-						schema = @Schema(implementation = MachinePower.class))))
+		@Operation(tags = T_JOB, summary = "Set the job's power status")
+		@ApiResponse(content = @Content(schema = @Schema(
+				implementation = MachinePower.class)))
 		@Path(JOB_MACHINE + "/" + JOB_MACHINE_POWER)
 		@Consumes(APPLICATION_JSON)
 		@Produces(APPLICATION_JSON)
 		void setMachinePower(//
 				@Description("What to set the power status to.") @NotNull
+				@Parameter(description = "What to set the power status to.")
 				@Valid MachinePower req, @Suspended AsyncResponse response);
 
 		/**
@@ -536,16 +564,17 @@ public interface SpallocServiceAPI {
 		@Description("Describe a board in an allocation by "
 				+ "a chip on that board.")
 		@Operation(tags = T_JOB,
-				summary = "Get location info within job's allocation",
-				parameters = @Parameter(in = PATH, name = ID,
-						description = "Job identifier",
-						schema = @Schema(implementation = Integer.class)))
+				summary = "Get location info within job's allocation")
 		@Path(JOB_BOARD_BY_CHIP)
 		@Produces(APPLICATION_JSON)
 		WhereIsResponse getJobChipLocation(
 				@Description("X coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"X coordinate of chip within job's allocation.")
 				@QueryParam(CHIP_X) @DefaultValue("0") @ValidX int x,
 				@Description("Y coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"Y coordinate of chip within job's allocation.")
 				@QueryParam(CHIP_Y) @DefaultValue("0") @ValidY int y);
 
 		/**
@@ -558,21 +587,230 @@ public interface SpallocServiceAPI {
 		 */
 		@POST
 		@Description("Report an issue with some boards.")
-		@Operation(tags = T_JOB, summary = "Report an issue with some boards.",
-				responses = @ApiResponse(content = @Content(schema = @Schema(
-						implementation = IssueReportResponse.class))))
+		@Operation(tags = T_JOB, summary = "Report an issue with some boards.")
+		@ApiResponse(content = @Content(schema = @Schema(
+				implementation = IssueReportResponse.class)))
 		@Path(REPORT_ISSUE)
 		@Consumes(APPLICATION_JSON)
 		@Produces(APPLICATION_JSON)
 		void reportBoardIssue(IssueReportRequest report,
+				@Suspended AsyncResponse response);
+
+		/**
+		 * Write data to job boards.
+		 *
+		 * @param x Chip X coordinate
+		 * @param y Chip Y coordinate
+		 * @param address Address to write to
+		 * @param bytes Data to write
+		 * @param response Eventual response once request is complete
+		 */
+		@POST
+		@Description("Write data to job boards.")
+		@Operation(tags = T_JOB, summary = "Write data to job boards.")
+		@Path(MEMORY)
+		@Consumes(APPLICATION_OCTET_STREAM)
+		void writeDataToJob(
+				@Description("X coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"X coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_X) @DefaultValue("0") @ValidX int x,
+				@Description("Y coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"Y coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_Y) @DefaultValue("0") @ValidY int y,
+				@Description("The address to write the data to")
+				@Parameter(description = "The address to write the data to")
+				@QueryParam(ADDRESS) long address,
+				byte[] bytes,
+				@Suspended AsyncResponse response);
+
+		/**
+		 * Read data from job boards.
+		 *
+		 * @param x Chip X coordinate
+		 * @param y Chip Y coordinate
+		 * @param address Address to read from
+		 * @param size Number of bytes to read
+		 * @param response Filled out with bytes read.
+		 */
+		@GET
+		@Description("Read data from job boards.")
+		@Operation(tags = T_JOB, summary = "Read data from job boards.")
+		@ApiResponse(content = @Content(schema = @Schema(
+				implementation = byte[].class)))
+		@Path(MEMORY)
+		@Produces(APPLICATION_OCTET_STREAM)
+		void readDataFromJob(
+				@Description("X coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"X coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_X) @DefaultValue("0") @ValidX int x,
+				@Description("Y coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"Y coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_Y) @DefaultValue("0") @ValidY int y,
+				@Description("The address to write the data to")
+				@Parameter(description =
+						"The address to write the data to")
+				@QueryParam(ADDRESS) long address,
+				@Description("Number of bytes to read")
+				@Parameter(description = "Number of bytes to read")
+				@QueryParam(SIZE) int size,
+				@Suspended AsyncResponse response);
+
+		/**
+		 * Write data to job boards using the fast data protocol.
+		 * Note: it is assumed that the board has been set up before this is
+		 * called.
+		 *
+		 * @param gatherX X coordinate of the gather core
+		 * @param gatherY Y coordinate of the gather core
+		 * @param gatherP Processor ID of the gather core
+		 * @param ethX X coordinate of the Ethernet chip of x, y
+		 * @param ethY Y coordinate of the Ethernet chip of x, y
+		 * @param ethAddress The Ethernet address of the Ethernet chip
+		 * @param iptag The IPTag to use for the write
+		 * @param x The X coordinate of the chip within the job's allocation.
+		 * @param y The Y coordinate of the chip within the job's allocation.
+		 * @param address The address to write the data to.
+		 * @param bytes The data to write.
+		 * @param response Eventual response once request is complete
+		 */
+		@POST
+		@Description("Write data to job boards using the fast data protocol.")
+		@Operation(tags = T_JOB, summary = "Write data to job boards.")
+		@Path(FAST_DATA_WRITE)
+		@Consumes(APPLICATION_OCTET_STREAM)
+		@SuppressWarnings("checkstyle:ParameterNumber")
+		void fastDataWrite(
+				@Description("X coordinate of the gather core")
+				@Parameter(description = "X coordinate of the gather core")
+				@QueryParam(GATHER_X) @ValidX int gatherX,
+				@Description("Y coordinate of the gather core")
+				@Parameter(description = "Y coordinate of the gather core")
+				@QueryParam(GATHER_Y) @ValidY int gatherY,
+				@Description("Processor ID of the gather core")
+				@Parameter(description = "Processor ID of the gather core")
+				@QueryParam(GATHER_P) @Positive int gatherP,
+				@Description("X coordinate of the Ethernet chip of x, y")
+				@Parameter(description =
+						"X coordinate of the Ethernet chip of x, y")
+				@QueryParam(ETH_X) @DefaultValue("0") @ValidX int ethX,
+				@Description("Y coordinate of the Ethernet chip of x, y")
+				@Parameter(description =
+						"Y coordinate of the Ethernet chip of x, y")
+				@QueryParam(ETH_Y) @DefaultValue("0") @ValidY int ethY,
+				@Description("The Ethernet address of the Ethernet chip")
+				@Parameter(description =
+						"The Ethernet address of the Ethernet chip")
+				@QueryParam(ETH_ADDRESS) @IPAddress String ethAddress,
+				@Description("The IPTag to use for the write")
+				@Parameter(description = "The IPTag to use for the write")
+				@QueryParam(IPTAG) int iptag,
+				@Description("X coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"X coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_X) @DefaultValue("0") @ValidX int x,
+				@Description("Y coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"Y coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_Y) @DefaultValue("0") @ValidY int y,
+				@Description("The address to write the data to")
+				@Parameter(description = "The address to write the data to")
+				@QueryParam(ADDRESS) long address, byte[] bytes,
+				@Suspended AsyncResponse response);
+
+		/**
+		 * Read data from job boards using the fast data download protocol.
+		 * Note: it is assumed that the board has been set up before this is
+		 * called.
+		 *
+		 * @param gatherX X coordinate of the gather core
+		 * @param gatherY Y coordinate of the gather core
+		 * @param ethX X coordinate of the Ethernet chip of x, y
+		 * @param ethY Y coordinate of the Ethernet chip of x, y
+		 * @param ethAddress The Ethernet address of the Ethernet chip
+		 * @param iptag The IPTag to use for the write
+		 * @param x Chip X coordinate
+		 * @param y Chip Y coordinate
+		 * @param p Core processor
+		 * @param address Address to read from
+		 * @param size Number of bytes to read
+		 * @param response Filled out with bytes read.
+		 */
+		@GET
+		@Description("Read data from job boards using the fast data protocol.")
+		@Operation(tags = T_JOB, summary = "Read data from job boards.")
+		@ApiResponse(content = @Content(schema = @Schema(
+				implementation = byte[].class)))
+		@Path(FAST_DATA_READ)
+		@Produces(APPLICATION_OCTET_STREAM)
+		@SuppressWarnings("checkstyle:ParameterNumber")
+		void fastDataRead(
+				@Description("X coordinate of the gather core")
+				@Parameter(description = "X coordinate of the gather core")
+				@QueryParam(GATHER_X) @ValidX int gatherX,
+				@Description("Y coordinate of the gather core")
+				@Parameter(description = "Y coordinate of the gather core")
+				@QueryParam(GATHER_Y) @ValidY int gatherY,
+				@Description("X coordinate of the Ethernet chip of x, y")
+				@Parameter(description =
+						"X coordinate of the Ethernet chip of x, y")
+				@QueryParam(ETH_X) @DefaultValue("0") @ValidX int ethX,
+				@Description("Y coordinate of the Ethernet chip of x, y")
+				@Parameter(description =
+						"Y coordinate of the Ethernet chip of x, y")
+				@QueryParam(ETH_Y) @DefaultValue("0") @ValidY int ethY,
+				@Description("The Ethernet address of the Ethernet chip")
+				@Parameter(description =
+						"The Ethernet address of the Ethernet chip")
+				@QueryParam(ETH_ADDRESS) @IPAddress String ethAddress,
+				@Description("The IPTag to use for the write")
+				@Parameter(description = "The IPTag to use for the write")
+				@QueryParam(IPTAG) int iptag,
+				@Description("X coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"X coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_X) @DefaultValue("0") @ValidX int x,
+				@Description("Y coordinate of chip within job's allocation.")
+				@Parameter(description =
+						"Y coordinate of chip within job's allocation.")
+				@QueryParam(CHIP_Y) @DefaultValue("0") @ValidY int y,
+				@Description("Processor id of monitor core on chip.")
+				@Parameter(description =
+						"Processor id of monitor core on chip.")
+				@QueryParam(CHIP_P) @DefaultValue("0") @ValidP int p,
+				@Description("The address to write the data to")
+				@Parameter(description = "The address to write the data to")
+				@QueryParam(ADDRESS) long address,
+				@Description("Number of bytes to read")
+				@Parameter(description = "Number of bytes to read")
+				@QueryParam(SIZE) int size, @Suspended AsyncResponse response);
+
+		/**
+		 * Clear routes, reset counters and install counting filters needed.
+		 *
+		 * @param uriInfo
+		 *         The info containing the query parameters of the request,
+		 *         to include filters to be set as n=value where n is the
+		 *         index of the filter to be set and value is the integer word
+		 *         made of the combined flags of the filter.
+		 * @param response The response to answer with
+		 */
+		@DELETE
+		@Description("Clear routes, reset counters and install counters needed")
+		@Operation(tags = T_JOB, summary = "Prepare routing tables",
+				description = "Clear routes, reset counters and install "
+						+ "counters needed.")
+		@Path("/router")
+		void prepareRoutingTables(@Context UriInfo uriInfo,
 				@Suspended AsyncResponse response);
 	}
 }
 
 /**
  * Names of things used on Swagger documentation.
- *
- * @author Donal Fellows
  */
 abstract class DocConstants {
 	private DocConstants() {

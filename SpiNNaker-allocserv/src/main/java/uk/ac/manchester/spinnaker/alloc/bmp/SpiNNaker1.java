@@ -21,10 +21,11 @@ import static uk.ac.manchester.spinnaker.messages.model.FPGAMainRegisters.FLAG;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.ObjectProvider;
@@ -43,7 +44,6 @@ import uk.ac.manchester.spinnaker.messages.model.FPGA;
 import uk.ac.manchester.spinnaker.transceiver.BMPTransceiverInterface;
 import uk.ac.manchester.spinnaker.transceiver.ProcessException;
 import uk.ac.manchester.spinnaker.transceiver.SpinnmanException;
-import uk.ac.manchester.spinnaker.utils.Ping;
 import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /**
@@ -101,14 +101,14 @@ class SpiNNaker1 implements SpiNNakerControl {
 	 *
 	 * @param boards
 	 *            Which boards are we planning to load the firmware on?
+	 * @throws FirmwareLoaderException
+	 *             If something goes wrong.
+	 * @throws IOException
+	 *             If the network fails or the packaged bitfiles are unreadable
 	 * @throws InterruptedException
 	 *             If interrupted while sleeping
 	 * @throws ProcessException
 	 *             If a BMP rejects a message
-	 * @throws IOException
-	 *             If the network fails or the packaged bitfiles are unreadable
-	 * @throws FirmwareLoaderException
-	 *             If something goes wrong.
 	 */
 	@UsedInJavadocOnly(FirmwareLoaderException.class)
 	private void loadFirmware(List<BMPBoard> boards)
@@ -134,6 +134,9 @@ class SpiNNaker1 implements SpiNNakerControl {
 	static final Factory FACTORY = SpiNNaker1::new;
 
 	/**
+	 * Constructs an Implementation of controller for one BMP
+	 *    of one SpiNNaker 1 based system.
+	 *
 	 * @param machine
 	 *            The machine hosting the boards and FPGAs.
 	 * @param bmp
@@ -157,7 +160,7 @@ class SpiNNaker1 implements SpiNNakerControl {
 	private static class FPGAReloadRequired extends Exception {
 		private static final long serialVersionUID = 1L;
 
-		final BMPBoard board;
+		private final BMPBoard board;
 
 		FPGAReloadRequired(BMPBoard board) {
 			this.board = board;
@@ -201,17 +204,17 @@ class SpiNNaker1 implements SpiNNakerControl {
 	}
 
 	/**
-	 * Is a board new enough to be able to manage FPGAs?
+	 * Is a board new enough to be able to manage FPGAs.
 	 *
 	 * @param board
 	 *            The board number.
 	 * @return True if the board can manage FPGAs.
-	 * @throws ProcessException
-	 *             If a BMP rejects a message.
 	 * @throws IOException
 	 *             If network I/O fails.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If a BMP rejects a message.
 	 */
 	private boolean canBoardManageFPGAs(BMPBoard board)
 			throws ProcessException, IOException, InterruptedException {
@@ -321,7 +324,7 @@ class SpiNNaker1 implements SpiNNakerControl {
 	}
 
 	@Override
-	public void powerOff(List<BMPBoard> boards)
+	public void powerOff(Collection<BMPBoard> boards)
 			throws ProcessException, InterruptedException, IOException {
 		txrx.powerOff(boards);
 	}
@@ -354,11 +357,21 @@ class SpiNNaker1 implements SpiNNakerControl {
 	public void ping(List<BMPBoard> boards) {
 		boards.parallelStream().forEach(id -> {
 			var address = boardAddresses.get(id);
-			if (Ping.ping(address) != 0) {
+			if (txrx.pingBoard(address) != 0) {
 				log.warn(
 						"ARP fault? Board with address {} might not have "
 								+ "come up correctly", address);
 			}
 		});
+	}
+
+	@Override
+	public void close() {
+		try {
+			txrx.close();
+		} catch (IOException e) {
+			log.warn("Exception closing BMP transceiver for {}: {}",
+					machine.getName(), e.getMessage(), e);
+		}
 	}
 }

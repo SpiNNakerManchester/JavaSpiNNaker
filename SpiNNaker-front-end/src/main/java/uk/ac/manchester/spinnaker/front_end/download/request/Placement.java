@@ -30,8 +30,6 @@ import uk.ac.manchester.spinnaker.machine.ValidY;
 
 /**
  * Vertex placement information.
- *
- * @author Christian-B
  */
 @JsonFormat(shape = OBJECT)
 public class Placement implements HasCoreLocation {
@@ -97,7 +95,9 @@ public class Placement implements HasCoreLocation {
 		return p;
 	}
 
-	/** @return The information about the vertex. */
+	/**
+	 * {@return The information about the vertex}
+	 */
 	public Vertex getVertex() {
 		return vertex;
 	}
