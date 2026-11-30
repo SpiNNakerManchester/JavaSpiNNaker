@@ -90,6 +90,90 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
             throws StorageException;
 
     /**
+     * Stores some bytes in the database. The bytes represent the contents of a
+     * DSE region of a particular SpiNNaker core.
+     *
+     * @param region
+     *            The DSE region that this is the contents of.
+     * @param contents
+     *            The contents to store.
+     * @return The storage ID. (Not currently used elsewhere.)
+     * @throws StorageException
+     *             If anything goes wrong.
+     * @throws UnsupportedOperationException
+     *             This method is unsupported.
+     * @deprecated Currently unsupported; underlying database structure absent
+     */
+    @Deprecated
+    default int storeDSEContents(Region region, byte[] contents)
+            throws StorageException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Stores some bytes in the database. The bytes represent the contents of a
+     * DSE region of a particular SpiNNaker core.
+     *
+     * @param region
+     *            The DSE region that this is the contents of.
+     * @param contents
+     *            The contents to store.
+     * @return The storage ID. (Not currently used elsewhere.)
+     * @throws StorageException
+     *             If anything goes wrong.
+     * @deprecated Currently unsupported; underlying database structure absent
+     */
+    @Deprecated
+    default int storeRegionContents(Region region, ByteBuffer contents)
+            throws StorageException {
+        var ary = new byte[contents.remaining()];
+        contents.slice().get(ary);
+        return storeDSEContents(region, ary);
+    }
+
+    /**
+     * Extract some bytes to the database. The bytes represent the contents
+     * of a recording region of a particular SpiNNaker core.
+     *
+     * @param region
+     *            The recording region doing the recording.
+     * @param contents
+     *            The bytes to append.
+     * @throws StorageException
+     *             If anything goes wrong.
+     */
+    void addRecordingContents(Region region, byte[] contents)
+            throws StorageException;
+
+    /**
+     * Testing method.
+     *
+     * Other usage not supported!
+     *
+     * @throws StorageException
+     *     If there is an error writing to the database.
+     */
+    void insertMockExtraction() throws StorageException;
+
+    /**
+     * Extract some bytes to the database. The bytes represent the contents
+     * of a recording region of a particular SpiNNaker core.
+     *
+     * @param region
+     *            The recording region that is being recorded.
+     * @param contents
+     *            The contents to extract.
+     * @throws StorageException
+     *             If anything goes wrong.
+     */
+    default void addRecordingContents(Region region, ByteBuffer contents)
+            throws StorageException {
+        var ary = new byte[contents.remaining()];
+        contents.slice().get(ary);
+        addRecordingContents(region, ary);
+    }
+
+    /**
      * A region descriptor. Not expected to support useful notions of equality.
      */
     class Region {
@@ -174,7 +258,7 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
          *
          */
         public Region(HasCoreLocation core, int regionIndex,
-                MemoryLocation startLocation, int size, boolean isRecording) {
+                      MemoryLocation startLocation, int size, boolean isRecording) {
             this.core = core.asCoreLocation();
             this.regionIndex = regionIndex;
             realSize = size;
@@ -210,89 +294,5 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
         public String toString() {
             return "Region " + regionIndex + " on " + core.toString();
         }
-    }
-
-    /**
-     * Stores some bytes in the database. The bytes represent the contents of a
-     * DSE region of a particular SpiNNaker core.
-     *
-     * @param region
-     *            The DSE region that this is the contents of.
-     * @param contents
-     *            The contents to store.
-     * @return The storage ID. (Not currently used elsewhere.)
-     * @throws StorageException
-     *             If anything goes wrong.
-     * @throws UnsupportedOperationException
-     *             This method is unsupported.
-     * @deprecated Currently unsupported; underlying database structure absent
-     */
-    @Deprecated
-    default int storeDSEContents(Region region, byte[] contents)
-            throws StorageException {
-        throw new UnsupportedOperationException();
-    }
-
-    /**
-     * Stores some bytes in the database. The bytes represent the contents of a
-     * DSE region of a particular SpiNNaker core.
-     *
-     * @param region
-     *            The DSE region that this is the contents of.
-     * @param contents
-     *            The contents to store.
-     * @return The storage ID. (Not currently used elsewhere.)
-     * @throws StorageException
-     *             If anything goes wrong.
-     * @deprecated Currently unsupported; underlying database structure absent
-     */
-    @Deprecated
-    default int storeRegionContents(Region region, ByteBuffer contents)
-            throws StorageException {
-        var ary = new byte[contents.remaining()];
-        contents.slice().get(ary);
-        return storeDSEContents(region, ary);
-    }
-
-    /**
-     * Extract some bytes to the database. The bytes represent the contents
-     * of a recording region of a particular SpiNNaker core.
-     *
-     * @param region
-     *            The recording region doing the recording.
-     * @param contents
-     *            The bytes to append.
-     * @throws StorageException
-     *             If anything goes wrong.
-     */
-    void addRecordingContents(Region region, byte[] contents)
-            throws StorageException;
-
-    /**
-     * Testing method.
-     *
-     * Other usage not supported!
-     *
-     * @throws StorageException
-     *     If there is an error writing to the database.
-     */
-    void insertMockExtraction() throws StorageException;
-
-    /**
-     * Extract some bytes to the database. The bytes represent the contents
-     * of a recording region of a particular SpiNNaker core.
-     *
-     * @param region
-     *            The recording region that is being recorded.
-     * @param contents
-     *            The contents to extract.
-     * @throws StorageException
-     *             If anything goes wrong.
-     */
-    default void addRecordingContents(Region region, ByteBuffer contents)
-            throws StorageException {
-        var ary = new byte[contents.remaining()];
-        contents.slice().get(ary);
-        addRecordingContents(region, ary);
     }
 }
