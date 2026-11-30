@@ -34,7 +34,7 @@ public enum ProxyOp {
      * A message going to or from a board. Channel must be open already.
      * When going to a board, the channel must have been opened with
      * {@link #OPEN}, and thus be already bound.
-    */
+     */
     MESSAGE,
     /**
      * Ask for a bidirectional channel from all boards to be opened. Also the
@@ -43,7 +43,7 @@ public enum ProxyOp {
      * (This is closed with a {@link #CLOSE} message.) Sending is only possible
      * on this channel with {@link #MESSAGE_TO} (because no target address is
      * set by default).
-    */
+     */
     OPEN_UNCONNECTED,
     /**
      * A message going to a board on a channel which does not have a SpiNNaker
