@@ -35,7 +35,7 @@ limitations under the License.
 
 	<!-- Miscellaneous Checks -->
 	<module name="LineEnding"/>
-	<!-- module name="OrderedProperties"/ TODO -->
+	<module name="OrderedProperties"/>
 	<module name="NewlineAtEndOfFile"/>
 	<module name="Translation"/>
 	<module name="UniqueProperties"/>
@@ -288,7 +288,7 @@ limitations under the License.
 		<module name="NoCodeInFile"/>
 		<!-- module name="NumericalPrefixesInfixesSuffixesCharacterCase"/ TODO -->
 		<!-- module name="OpenjdkMethodThrowsAlignment"/ TODO -->
-		<module name="OrderedProperties"/>
+		<!-- module name="OrderedProperties"/ Directly under checker -->
 		<module name="OuterTypeFilename"/>
 		<!-- module name="TodoComment"/ TODO -->
 		<!-- module name="TrailingComment"/ -->
