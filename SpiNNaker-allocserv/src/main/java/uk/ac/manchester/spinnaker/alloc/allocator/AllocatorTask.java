@@ -284,572 +284,572 @@ public class AllocatorTask extends DatabaseAwareBean
             // If destroyed, we don't need to set the state as it will be gone
             if (targetState == DESTROYED) {
                 int rows = setJobDestroyed.call(jobId);
-				if (rows != 1) {
-					log.warn("unexpected number of rows affected by "
-							+ "destroy in state update: {}", rows);
-				}
-				return rows > 0;
-
-			// If ready, we can now delete the job request too
-			} else if (targetState == READY) {
-				int rows = deleteTask.call(jobId);
-				if (rows != 1) {
-					log.warn("unexpected number of rows affected by ready in "
-							+ "state update: {}", rows);
-				}
-			}
-
-			return setJobState.call(targetState, jobId) > 0;
-		}
-	}
-
-	/**
-	 * Triggers a stop.
-	 */
-	public void emergencyStop() {
-		synchronized (futures) {
-			emergencyStop = true;
-			for (var future : futures) {
-				future.cancel(true);
-			}
-			if (allocateFuture != null) {
-				allocateFuture.cancel(true);
-			}
-		}
-		bmpController.emergencyStop();
-		destroyAllJobs();
-	}
-
-	/**
-	 * Helper class representing a rectangle of triads.
-	 */
-	private static final class Rectangle {
-		private final int width;
-
-		private final int height;
-
-		/** Depth of rectangle. 1 or 3 */
-		private final int depth;
-
-		private Rectangle(int width, int height, int depth) {
-			this.width = width;
-			this.height = height;
-			this.depth = depth;
-		}
-
-		private Rectangle(Row row) {
-			this(row.getInt("max_width"), row.getInt("max_height"),
-					TRIAD_DEPTH);
-		}
-
-		@Override
-		public String toString() {
-			return format("%dx%dx%d", width, height, depth);
-		}
-
-		public int getArea() {
-			return width * height * depth;
-		}
-	}
-
-	/**
-	 * Ask for allocation to happen now.
-	 */
-	public void scheduleAllocateNow() {
-		synchronized (futures) {
-			if (emergencyStop) {
-				log.warn("emergency stop; not scheduling allocation");
-				return;
-			}
-			allocateFuture = scheduler.schedule(this::allocate, Instant.now());
-		}
-	}
-
-	/**
-	 * Allocate all current requests for resources.
-	 */
-	public synchronized void allocate() {
-		if (serviceControl.isPaused()) {
-			return;
-		}
-
-		try {
-			var allocated = execute(this::allocate);
-			allocated.updateEpochs();
-			allocated.updateBMPs();
-		} catch (DataAccessException e) {
-			if (isBusy(e)) {
-				log.info("database is busy; "
-						+ "will try allocation processing later");
-				return;
-			}
-			throw e;
-		}
-	}
-
-	private class Perimeter {
-		private int boardId;
-
-		private Direction direction;
-
-		Perimeter(Row row) {
-			boardId = row.getInt("board_id");
-			direction = row.getEnum("direction", Direction.class);
-		}
-	}
-
-	private class ChangeStatus {
-		private final int nChanges;
-
-		private final int nErrors;
-
-		ChangeStatus(Row row) {
-			nChanges = row.getInt("n_changes");
-			nErrors = row.getInt("n_errors");
-		}
-	}
-
-	/** Encapsulates the queries and updates used in power control. */
-	private class PowerSQL extends AbstractSQL {
-		/** Get basic information about a specific job. */
-		private final Query getJobState;
-
-		/** Get what boards are allocated to a job (that is queued or ready). */
-		private final Query getJobBoards;
-
-		/**
-		 * Get the links on the perimeter of the allocation to a job. The
-		 * perimeter is defined as being the links between a board that is part
-		 * of the allocation and a board that is not; it's <em>not</em> a
-		 * geometric definition, but rather a relational algebraic one.
-		 */
-		private final Query getPerimeter;
-
-		/** Create a request to change the power status of a board. */
-		private final Update issuePowerChange;
-
-		/** Set the state and number of pending changes for a job. */
-		private final Update setStatePending;
-
-		/** Set the state to destroyed. */
-		private final Update setStateDestroyed;
-
-		PowerSQL(Connection conn) {
-			super(conn);
-			getJobState = conn.query(GET_JOB);
-			getJobBoards = conn.query(GET_JOB_BOARDS);
-			getPerimeter = conn.query(getPerimeterLinks);
-			issuePowerChange = conn.update(issueChangeForJob);
-			setStatePending = conn.update(SET_STATE_PENDING);
-			setStateDestroyed = conn.update(SET_STATE_DESTROYED);
-		}
-
-		@Override
-		public void close() {
-			getJobState.close();
-			getJobBoards.close();
-			getPerimeter.close();
-			issuePowerChange.close();
-			setStatePending.close();
-			setStateDestroyed.close();
-		}
-	}
-
-	/** Encapsulates the queries and updates used in allocation. */
-	@UsedInJavadocOnly(SQLQueries.class)
-	private final class AllocSQL extends PowerSQL {
-		/** Increases the importance of a job. */
-		private final Update bumpImportance;
-
-		/** Get the list of allocation tasks for jobs in a given state. */
-		private final Query getTasks;
-
-		/** Find a single free board. */
-		private final Query findFreeBoard;
-
-		/**
-		 * Find a rectangle of triads of boards that may be allocated.
-		 *
-		 * @see SQLQueries#FIND_FREE_BOARD
-		 */
-		private final Query getRectangles;
-
-		/**
-		 * Find a rectangle of triads of boards that may be allocated rooted at
-		 * a particular board.
-		 *
-		 * @see SQLQueries#FIND_FREE_BOARD_AT
-		 */
-		private final Query getRectangleAt;
-
-		/**
-		 * Count the number of <em>connected</em> boards (i.e., have at least
-		 * one path over enabled links to the root board of the allocation)
-		 * within a rectangle of triads. The triads are taken as being full
-		 * depth.
-		 */
-		private final Query countConnectedBoards;
-
-		/**
-		 * Find an allocatable board with a specific board ID. (This will have
-		 * been previously converted from some other form of board coordinates.)
-		 */
-		private final Query findSpecificBoard;
-
-		/**
-		 * Get the set of boards at some coordinates within a triad rectangle
-		 * that are connected (i.e., have at least one path over enableable
-		 * links) to the root board.
-		 */
-		private final Query getConnectedBoardIDs;
-
-		/** Tell a board that it is allocated. */
-		private final Update allocBoard;
-
-		/** Tell a job that it is allocated. Doesn't set the state. */
-		private final Update allocJob;
-
-		AllocSQL(Connection conn) {
-			super(conn);
-			bumpImportance = conn.update(BUMP_IMPORTANCE);
-			getTasks = conn.query(getAllocationTasks);
-			findFreeBoard = conn.query(FIND_FREE_BOARD);
-			getRectangles = conn.query(findRectangle);
-			getRectangleAt = conn.query(findRectangleAt);
-			countConnectedBoards = conn.query(countConnected);
-			findSpecificBoard = conn.query(FIND_LOCATION);
-			getConnectedBoardIDs = conn.query(getConnectedBoards);
-			allocBoard = conn.update(ALLOCATE_BOARDS_BOARD);
-			allocJob = conn.update(ALLOCATE_BOARDS_JOB);
-		}
-
-		@Override
-		public void close() {
-			super.close();
-			bumpImportance.close();
-			getTasks.close();
-			findFreeBoard.close();
-			getRectangles.close();
-			getRectangleAt.close();
-			countConnectedBoards.close();
-			findSpecificBoard.close();
-			getConnectedBoardIDs.close();
-			allocBoard.close();
-			allocJob.close();
-		}
-	}
-
-	/** Encapsulates the queries and updates used in deletion. */
-	private final class DestroySQL extends PowerSQL {
-
-		/** Get basic information about a specific job. */
-		private final Query getJob = conn.query(GET_JOB);
-
-		/** Mark a job as dead. */
-		private final Update markAsDestroyed = conn.update(DESTROY_JOB);
-
-		/** Note the reason why a job is dead. */
-		private Update recordDestroyReason = conn.update(NOTE_DESTROY_REASON);
-
-		/** Delete a request to allocate resources for a job. */
-		private final Update killAlloc = conn.update(KILL_JOB_ALLOC_TASK);
-
-		DestroySQL(Connection conn) {
-			super(conn);
-		}
-
-		@Override
-		public void close() {
-			super.close();
-			getJob.close();
-			markAsDestroyed.close();
-			recordDestroyReason.close();
-			killAlloc.close();
-		}
-	}
-
-	private class AllocTask {
-		private final int id;
-
-		private final int importance;
-
-		private final int jobId;
-
-		private final int machineId;
-
-		private final Rectangle max;
-
-		private final int maxDeadBoards;
-
-		private final Integer numBoards;
-
-		private final Integer width;
-
-		private final Integer height;
-
-		private final Integer root;
-
-		AllocTask(Row row) {
-			id = row.getInt("req_id");
-			importance = row.getInt("importance");
-			jobId = row.getInt("job_id");
-			machineId = row.getInt("machine_id");
-			max = new Rectangle(row);
-			maxDeadBoards = row.getInt("max_dead_boards");
-			numBoards = row.getInteger("num_boards");
-			width = row.getInteger("width");
-			height = row.getInteger("height");
-			root = row.getInteger("board_id");
-		}
-
-		Collection<BMPAndMachine> allocate(AllocSQL sql) {
-			if (nonNull(numBoards) && numBoards > 0) {
-				// Single-board case gets its own allocator that's better at
-				// that
-				if (numBoards == 1) {
-					log.debug("Allocate one board");
-					return allocateOneBoard(sql, jobId, machineId);
-				}
-				var estimate = new DimensionEstimate(numBoards, max);
-				return allocateDimensions(sql, jobId, machineId, estimate,
-						maxDeadBoards);
-			}
-
-			if (nonNull(width) && nonNull(height) && nonNull(root)) {
-				return allocateTriadsAt(sql, jobId, machineId, root, width,
-						height,	maxDeadBoards);
-			}
-
-			if (nonNull(width) && nonNull(height) && width > 0 && height > 0) {
-				// Special case; user is really just asking for one board
-				if (height == 1 && width == 1 && nonNull(maxDeadBoards)
-						&& maxDeadBoards == 2) {
-					return allocateOneBoard(sql, jobId, machineId);
-				}
-				var estimate = new DimensionEstimate(width, height, max);
-				log.debug(
-						"resolved request for {}x{} boards to {}x{} triads "
-								+ "with tolerance {}",
-						width, height, estimate.width, estimate.height,
-						estimate.tolerance);
-				return allocateDimensions(sql, jobId, machineId, estimate,
-						maxDeadBoards);
-			}
-
-			if (nonNull(root)) {
-				// Ignores maxDeadBoards; is a single-board allocate
-				return allocateBoard(sql, jobId, machineId, root);
-			}
-
-			log.warn("job {} could not be allocated; "
-					+ "bad request will be cleared from queue", jobId);
-			return List.of();
-		}
-	}
-
-	/**
-	 * A set of information about the allocations that have been made.
-	 */
-	class Allocations {
-
-		/** The BMPs that have been affected by the allocations. */
-		final Set<Integer> bmps = new HashSet<>();
-
-		/** The Machines that have been affected by the allocations. */
-		final Set<Integer> machines = new HashSet<>();
-
-		/** The jobs that have been affected by the allocations. */
-		final List<Integer> jobIds = new ArrayList<>();
-
-		Allocations() {
-			// Does nothing
-		}
-
-		Allocations(int jobId, Collection<BMPAndMachine> bmps) {
-			addAll(jobId, bmps);
-		}
-
-		void addAll(int jobId, Collection<BMPAndMachine> bmps) {
-			if (bmps.size() > 0) {
-				jobIds.add(jobId);
-				for (var bm : bmps) {
-					this.bmps.add(bm.bmpId);
-					this.machines.add(bm.machineId);
-				}
-			}
-		}
-
-		void updateEpochs() {
-			log.debug("Updating jobs {}", jobIds);
-			for (var job : jobIds) {
-				epochs.jobChanged(job);
-			}
-			log.debug("Updating machines {}", machines);
-			for (var m : machines) {
-				epochs.machineChanged(m);
-			}
-		}
-
-		void updateBMPs() {
-			if (!bmps.isEmpty() && bmpController != null) {
-				// Poke the BMP controller to start looking!
-				log.debug("Triggering BMPs {}", bmps);
-				bmpController.triggerSearch(bmps);
-			}
-		}
-
-		boolean notEmpty() {
-			return !jobIds.isEmpty();
-		}
-	}
-
-	/**
-	 * Allocate all current requests for resources.
-	 *
-	 * @param conn
-	 *            The DB connection
-	 * @return Whether any changes have been done
-	 */
-	private Allocations allocate(Connection conn) {
-		try (var sql = new AllocSQL(conn)) {
-			int maxImportance = -1;
-			log.trace("Allocate running");
-			var allocations = new Allocations();
-			var tasks = sql.getTasks.call(AllocTask::new, QUEUED);
-			log.debug("allocate for {} tasks", tasks.size());
-			for (AllocTask task : tasks) {
-				if (task.importance > maxImportance) {
-					maxImportance = task.importance;
-				} else if (task.importance < maxImportance
-						- allocProps.getImportanceSpan()) {
-					// Too much of a span
-					continue;
-				}
-				var handled = task.allocate(sql);
-				allocations.addAll(task.jobId, handled);
-				log.debug("allocate for {} (job {}): {}", task.id,
-						task.jobId, handled);
-			}
-			/*
-			 * Those tasks which weren't allocated get their importance bumped
-			 * so they get considered with higher priority when the allocator
-			 * runs next time.
-			 */
-			sql.bumpImportance.call();
-			return allocations;
-		}
-	}
-
-	/**
-	 * Destroy jobs that have missed their keepalive.
-	 */
-	public void expireJobs() {
-		if (serviceControl.isPaused()) {
-			return;
-		}
-
-		try {
-			var allocated = execute(this::expireJobs);
-			allocated.updateEpochs();
-			allocated.updateBMPs();
-		} catch (DataAccessException e) {
-			if (isBusy(e)) {
-				log.info("database is busy; "
-						+ "will try job expiry processing later");
-				return;
-			}
-			throw e;
-		}
-	}
-
-	/**
-	 * Destroy jobs that have missed their keepalive.
-	 *
-	 * @param conn
-	 *            How to talk to the DB
-	 * @return Whether any jobs have been expired.
-	 */
-	private Allocations expireJobs(Connection conn) {
-		var allocations = new Allocations();
-		try (var find = conn.query(FIND_EXPIRED_JOBS)) {
-			var toKill = find.call(integer("job_id"));
-			for (var id : toKill) {
-				allocations.addAll(id,
-						destroyJob(conn, id, "keepalive expired"));
-			}
-		}
-		try (var find = conn.query(GET_LIVE_JOB_IDS)) {
-			var toKill = find.call(integer("job_id"),
-					NUMBER_OF_JOBS_TO_QUOTA_CHECK, 0);
-			for (var id : toKill) {
-				if (quotaManager.shouldKillJob(id)) {
-					allocations.addAll(id,
-							destroyJob(conn, id, "quota exceeded"));
-				}
-			}
-		}
-		return allocations;
-	}
-
-	/**
-	 * Migrates long dead jobs to the historical data DB.
-	 */
-	public void tombstone() {
-		if (serviceControl.isPaused()) {
-			return;
-		}
-
-		try (var conn = getConnection();
-				var histConn = getHistoricalConnection()) {
-			var c = tombstone(conn, histConn);
-			log.info("tombstoning completed: "
-					+ "moved {} job records and {} allocation records",
-					c.numJobs(), c.numAllocs());
-		} catch (DataAccessException e) {
-			if (isBusy(e)) {
-				log.info("database is busy; "
-						+ "will try job tombstone processing at future date");
-				return;
-			}
-			throw e;
-		}
-	}
-
-	/**
-	 * Describes what the first stage of the tombstoner has copied.
-	 */
-	static final class Copied {
-		private final List<HistoricalJob> jobs;
-
-		private final List<HistoricalAlloc> allocs;
-
-		private Copied(List<HistoricalJob> jobs, List<HistoricalAlloc> allocs) {
-			this.jobs = jobs;
-			this.allocs = allocs;
-		}
-
-		private Stream<HistoricalAlloc> allocs() {
-			return allocs.stream().filter(Objects::nonNull);
-		}
-
-		private Stream<HistoricalJob> jobs() {
-			return jobs.stream().filter(Objects::nonNull);
-		}
-
-		private Stream<Integer> nmpiJobs() {
-			return jobs().map(j -> j.nmpiJobId).filter(Objects::nonNull);
-		}
-
-		private Stream<Integer> nmpiSessions() {
-			return jobs().map(j -> j.nmpiSessionId).filter(Objects::nonNull);
-		}
-
-		/**
-		 * {@return The number of job records to copy over to the historical
-		 *         database}
-		 */
-		int numJobs() {
-			return jobs.size();
+                if (rows != 1) {
+                    log.warn("unexpected number of rows affected by "
+                            + "destroy in state update: {}", rows);
+                }
+                return rows > 0;
+
+            // If ready, we can now delete the job request too
+            } else if (targetState == READY) {
+                int rows = deleteTask.call(jobId);
+                if (rows != 1) {
+                    log.warn("unexpected number of rows affected by ready in "
+                            + "state update: {}", rows);
+                }
+            }
+
+            return setJobState.call(targetState, jobId) > 0;
+        }
+    }
+
+    /**
+     * Triggers a stop.
+     */
+    public void emergencyStop() {
+        synchronized (futures) {
+            emergencyStop = true;
+            for (var future : futures) {
+                future.cancel(true);
+            }
+            if (allocateFuture != null) {
+                allocateFuture.cancel(true);
+            }
+        }
+        bmpController.emergencyStop();
+        destroyAllJobs();
+    }
+
+    /**
+     * Helper class representing a rectangle of triads.
+     */
+    private static final class Rectangle {
+        private final int width;
+
+        private final int height;
+
+        /** Depth of rectangle. 1 or 3 */
+        private final int depth;
+
+        private Rectangle(int width, int height, int depth) {
+            this.width = width;
+            this.height = height;
+            this.depth = depth;
+        }
+
+        private Rectangle(Row row) {
+            this(row.getInt("max_width"), row.getInt("max_height"),
+                    TRIAD_DEPTH);
+        }
+
+        @Override
+        public String toString() {
+            return format("%dx%dx%d", width, height, depth);
+        }
+
+        public int getArea() {
+            return width * height * depth;
+        }
+    }
+
+    /**
+     * Ask for allocation to happen now.
+     */
+    public void scheduleAllocateNow() {
+        synchronized (futures) {
+            if (emergencyStop) {
+                log.warn("emergency stop; not scheduling allocation");
+                return;
+            }
+            allocateFuture = scheduler.schedule(this::allocate, Instant.now());
+        }
+    }
+
+    /**
+     * Allocate all current requests for resources.
+     */
+    public synchronized void allocate() {
+        if (serviceControl.isPaused()) {
+            return;
+        }
+
+        try {
+            var allocated = execute(this::allocate);
+            allocated.updateEpochs();
+            allocated.updateBMPs();
+        } catch (DataAccessException e) {
+            if (isBusy(e)) {
+                log.info("database is busy; "
+                        + "will try allocation processing later");
+                return;
+            }
+            throw e;
+        }
+    }
+
+    private class Perimeter {
+        private int boardId;
+
+        private Direction direction;
+
+        Perimeter(Row row) {
+            boardId = row.getInt("board_id");
+            direction = row.getEnum("direction", Direction.class);
+        }
+    }
+
+    private class ChangeStatus {
+        private final int nChanges;
+
+        private final int nErrors;
+
+        ChangeStatus(Row row) {
+            nChanges = row.getInt("n_changes");
+            nErrors = row.getInt("n_errors");
+        }
+    }
+
+    /** Encapsulates the queries and updates used in power control. */
+    private class PowerSQL extends AbstractSQL {
+        /** Get basic information about a specific job. */
+        private final Query getJobState;
+
+        /** Get what boards are allocated to a job (that is queued or ready). */
+        private final Query getJobBoards;
+
+        /**
+         * Get the links on the perimeter of the allocation to a job. The
+         * perimeter is defined as being the links between a board that is part
+         * of the allocation and a board that is not; it's <em>not</em> a
+         * geometric definition, but rather a relational algebraic one.
+         */
+        private final Query getPerimeter;
+
+        /** Create a request to change the power status of a board. */
+        private final Update issuePowerChange;
+
+        /** Set the state and number of pending changes for a job. */
+        private final Update setStatePending;
+
+        /** Set the state to destroyed. */
+        private final Update setStateDestroyed;
+
+        PowerSQL(Connection conn) {
+            super(conn);
+            getJobState = conn.query(GET_JOB);
+            getJobBoards = conn.query(GET_JOB_BOARDS);
+            getPerimeter = conn.query(getPerimeterLinks);
+            issuePowerChange = conn.update(issueChangeForJob);
+            setStatePending = conn.update(SET_STATE_PENDING);
+            setStateDestroyed = conn.update(SET_STATE_DESTROYED);
+        }
+
+        @Override
+        public void close() {
+            getJobState.close();
+            getJobBoards.close();
+            getPerimeter.close();
+            issuePowerChange.close();
+            setStatePending.close();
+            setStateDestroyed.close();
+        }
+    }
+
+    /** Encapsulates the queries and updates used in allocation. */
+    @UsedInJavadocOnly(SQLQueries.class)
+    private final class AllocSQL extends PowerSQL {
+        /** Increases the importance of a job. */
+        private final Update bumpImportance;
+
+        /** Get the list of allocation tasks for jobs in a given state. */
+        private final Query getTasks;
+
+        /** Find a single free board. */
+        private final Query findFreeBoard;
+
+        /**
+         * Find a rectangle of triads of boards that may be allocated.
+         *
+         * @see SQLQueries#FIND_FREE_BOARD
+         */
+        private final Query getRectangles;
+
+        /**
+         * Find a rectangle of triads of boards that may be allocated rooted at
+         * a particular board.
+         *
+         * @see SQLQueries#FIND_FREE_BOARD_AT
+         */
+        private final Query getRectangleAt;
+
+        /**
+         * Count the number of <em>connected</em> boards (i.e., have at least
+         * one path over enabled links to the root board of the allocation)
+         * within a rectangle of triads. The triads are taken as being full
+         * depth.
+         */
+        private final Query countConnectedBoards;
+
+        /**
+         * Find an allocatable board with a specific board ID. (This will have
+         * been previously converted from some other form of board coordinates.)
+         */
+        private final Query findSpecificBoard;
+
+        /**
+         * Get the set of boards at some coordinates within a triad rectangle
+         * that are connected (i.e., have at least one path over enableable
+         * links) to the root board.
+         */
+        private final Query getConnectedBoardIDs;
+
+        /** Tell a board that it is allocated. */
+        private final Update allocBoard;
+
+        /** Tell a job that it is allocated. Doesn't set the state. */
+        private final Update allocJob;
+
+        AllocSQL(Connection conn) {
+            super(conn);
+            bumpImportance = conn.update(BUMP_IMPORTANCE);
+            getTasks = conn.query(getAllocationTasks);
+            findFreeBoard = conn.query(FIND_FREE_BOARD);
+            getRectangles = conn.query(findRectangle);
+            getRectangleAt = conn.query(findRectangleAt);
+            countConnectedBoards = conn.query(countConnected);
+            findSpecificBoard = conn.query(FIND_LOCATION);
+            getConnectedBoardIDs = conn.query(getConnectedBoards);
+            allocBoard = conn.update(ALLOCATE_BOARDS_BOARD);
+            allocJob = conn.update(ALLOCATE_BOARDS_JOB);
+        }
+
+        @Override
+        public void close() {
+            super.close();
+            bumpImportance.close();
+            getTasks.close();
+            findFreeBoard.close();
+            getRectangles.close();
+            getRectangleAt.close();
+            countConnectedBoards.close();
+            findSpecificBoard.close();
+            getConnectedBoardIDs.close();
+            allocBoard.close();
+            allocJob.close();
+        }
+    }
+
+    /** Encapsulates the queries and updates used in deletion. */
+    private final class DestroySQL extends PowerSQL {
+
+        /** Get basic information about a specific job. */
+        private final Query getJob = conn.query(GET_JOB);
+
+        /** Mark a job as dead. */
+        private final Update markAsDestroyed = conn.update(DESTROY_JOB);
+
+        /** Note the reason why a job is dead. */
+        private Update recordDestroyReason = conn.update(NOTE_DESTROY_REASON);
+
+        /** Delete a request to allocate resources for a job. */
+        private final Update killAlloc = conn.update(KILL_JOB_ALLOC_TASK);
+
+        DestroySQL(Connection conn) {
+            super(conn);
+        }
+
+        @Override
+        public void close() {
+            super.close();
+            getJob.close();
+            markAsDestroyed.close();
+            recordDestroyReason.close();
+            killAlloc.close();
+        }
+    }
+
+    private class AllocTask {
+        private final int id;
+
+        private final int importance;
+
+        private final int jobId;
+
+        private final int machineId;
+
+        private final Rectangle max;
+
+        private final int maxDeadBoards;
+
+        private final Integer numBoards;
+
+        private final Integer width;
+
+        private final Integer height;
+
+        private final Integer root;
+
+        AllocTask(Row row) {
+            id = row.getInt("req_id");
+            importance = row.getInt("importance");
+            jobId = row.getInt("job_id");
+            machineId = row.getInt("machine_id");
+            max = new Rectangle(row);
+            maxDeadBoards = row.getInt("max_dead_boards");
+            numBoards = row.getInteger("num_boards");
+            width = row.getInteger("width");
+            height = row.getInteger("height");
+            root = row.getInteger("board_id");
+        }
+
+        Collection<BMPAndMachine> allocate(AllocSQL sql) {
+            if (nonNull(numBoards) && numBoards > 0) {
+                // Single-board case gets its own allocator that's better at
+                // that
+                if (numBoards == 1) {
+                    log.debug("Allocate one board");
+                    return allocateOneBoard(sql, jobId, machineId);
+                }
+                var estimate = new DimensionEstimate(numBoards, max);
+                return allocateDimensions(sql, jobId, machineId, estimate,
+                        maxDeadBoards);
+            }
+
+            if (nonNull(width) && nonNull(height) && nonNull(root)) {
+                return allocateTriadsAt(sql, jobId, machineId, root, width,
+                        height,    maxDeadBoards);
+            }
+
+            if (nonNull(width) && nonNull(height) && width > 0 && height > 0) {
+                // Special case; user is really just asking for one board
+                if (height == 1 && width == 1 && nonNull(maxDeadBoards)
+                        && maxDeadBoards == 2) {
+                    return allocateOneBoard(sql, jobId, machineId);
+                }
+                var estimate = new DimensionEstimate(width, height, max);
+                log.debug(
+                        "resolved request for {}x{} boards to {}x{} triads "
+                                + "with tolerance {}",
+                        width, height, estimate.width, estimate.height,
+                        estimate.tolerance);
+                return allocateDimensions(sql, jobId, machineId, estimate,
+                        maxDeadBoards);
+            }
+
+            if (nonNull(root)) {
+                // Ignores maxDeadBoards; is a single-board allocate
+                return allocateBoard(sql, jobId, machineId, root);
+            }
+
+            log.warn("job {} could not be allocated; "
+                    + "bad request will be cleared from queue", jobId);
+            return List.of();
+        }
+    }
+
+    /**
+     * A set of information about the allocations that have been made.
+     */
+    class Allocations {
+
+        /** The BMPs that have been affected by the allocations. */
+        final Set<Integer> bmps = new HashSet<>();
+
+        /** The Machines that have been affected by the allocations. */
+        final Set<Integer> machines = new HashSet<>();
+
+        /** The jobs that have been affected by the allocations. */
+        final List<Integer> jobIds = new ArrayList<>();
+
+        Allocations() {
+            // Does nothing
+        }
+
+        Allocations(int jobId, Collection<BMPAndMachine> bmps) {
+            addAll(jobId, bmps);
+        }
+
+        void addAll(int jobId, Collection<BMPAndMachine> bmps) {
+            if (bmps.size() > 0) {
+                jobIds.add(jobId);
+                for (var bm : bmps) {
+                    this.bmps.add(bm.bmpId);
+                    this.machines.add(bm.machineId);
+                }
+            }
+        }
+
+        void updateEpochs() {
+            log.debug("Updating jobs {}", jobIds);
+            for (var job : jobIds) {
+                epochs.jobChanged(job);
+            }
+            log.debug("Updating machines {}", machines);
+            for (var m : machines) {
+                epochs.machineChanged(m);
+            }
+        }
+
+        void updateBMPs() {
+            if (!bmps.isEmpty() && bmpController != null) {
+                // Poke the BMP controller to start looking!
+                log.debug("Triggering BMPs {}", bmps);
+                bmpController.triggerSearch(bmps);
+            }
+        }
+
+        boolean notEmpty() {
+            return !jobIds.isEmpty();
+        }
+    }
+
+    /**
+     * Allocate all current requests for resources.
+     *
+     * @param conn
+     *            The DB connection
+     * @return Whether any changes have been done
+     */
+    private Allocations allocate(Connection conn) {
+        try (var sql = new AllocSQL(conn)) {
+            int maxImportance = -1;
+            log.trace("Allocate running");
+            var allocations = new Allocations();
+            var tasks = sql.getTasks.call(AllocTask::new, QUEUED);
+            log.debug("allocate for {} tasks", tasks.size());
+            for (AllocTask task : tasks) {
+                if (task.importance > maxImportance) {
+                    maxImportance = task.importance;
+                } else if (task.importance < maxImportance
+                        - allocProps.getImportanceSpan()) {
+                    // Too much of a span
+                    continue;
+                }
+                var handled = task.allocate(sql);
+                allocations.addAll(task.jobId, handled);
+                log.debug("allocate for {} (job {}): {}", task.id,
+                        task.jobId, handled);
+            }
+            /*
+             * Those tasks which weren't allocated get their importance bumped
+             * so they get considered with higher priority when the allocator
+             * runs next time.
+             */
+            sql.bumpImportance.call();
+            return allocations;
+        }
+    }
+
+    /**
+     * Destroy jobs that have missed their keepalive.
+     */
+    public void expireJobs() {
+        if (serviceControl.isPaused()) {
+            return;
+        }
+
+        try {
+            var allocated = execute(this::expireJobs);
+            allocated.updateEpochs();
+            allocated.updateBMPs();
+        } catch (DataAccessException e) {
+            if (isBusy(e)) {
+                log.info("database is busy; "
+                        + "will try job expiry processing later");
+                return;
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * Destroy jobs that have missed their keepalive.
+     *
+     * @param conn
+     *            How to talk to the DB
+     * @return Whether any jobs have been expired.
+     */
+    private Allocations expireJobs(Connection conn) {
+        var allocations = new Allocations();
+        try (var find = conn.query(FIND_EXPIRED_JOBS)) {
+            var toKill = find.call(integer("job_id"));
+            for (var id : toKill) {
+                allocations.addAll(id,
+                        destroyJob(conn, id, "keepalive expired"));
+            }
+        }
+        try (var find = conn.query(GET_LIVE_JOB_IDS)) {
+            var toKill = find.call(integer("job_id"),
+                    NUMBER_OF_JOBS_TO_QUOTA_CHECK, 0);
+            for (var id : toKill) {
+                if (quotaManager.shouldKillJob(id)) {
+                    allocations.addAll(id,
+                            destroyJob(conn, id, "quota exceeded"));
+                }
+            }
+        }
+        return allocations;
+    }
+
+    /**
+     * Migrates long dead jobs to the historical data DB.
+     */
+    public void tombstone() {
+        if (serviceControl.isPaused()) {
+            return;
+        }
+
+        try (var conn = getConnection();
+                var histConn = getHistoricalConnection()) {
+            var c = tombstone(conn, histConn);
+            log.info("tombstoning completed: "
+                    + "moved {} job records and {} allocation records",
+                    c.numJobs(), c.numAllocs());
+        } catch (DataAccessException e) {
+            if (isBusy(e)) {
+                log.info("database is busy; "
+                        + "will try job tombstone processing at future date");
+                return;
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * Describes what the first stage of the tombstoner has copied.
+     */
+    static final class Copied {
+        private final List<HistoricalJob> jobs;
+
+        private final List<HistoricalAlloc> allocs;
+
+        private Copied(List<HistoricalJob> jobs, List<HistoricalAlloc> allocs) {
+            this.jobs = jobs;
+            this.allocs = allocs;
+        }
+
+        private Stream<HistoricalAlloc> allocs() {
+            return allocs.stream().filter(Objects::nonNull);
+        }
+
+        private Stream<HistoricalJob> jobs() {
+            return jobs.stream().filter(Objects::nonNull);
+        }
+
+        private Stream<Integer> nmpiJobs() {
+            return jobs().map(j -> j.nmpiJobId).filter(Objects::nonNull);
+        }
+
+        private Stream<Integer> nmpiSessions() {
+            return jobs().map(j -> j.nmpiSessionId).filter(Objects::nonNull);
+        }
+
+        /**
+         * {@return The number of job records to copy over to the historical
+         *         database}
+         */
+        int numJobs() {
+    		return jobs.size();
 		}
 
 		/**
