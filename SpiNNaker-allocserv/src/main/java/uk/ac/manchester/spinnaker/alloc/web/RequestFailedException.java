@@ -39,8 +39,6 @@ import org.springframework.stereotype.Component;
 /**
  * Thrown to indicate various sorts of problems with the service. Very much like
  * a {@link WebApplicationException} except with a different handling strategy.
- *
- * @author Donal Fellows
  */
 public class RequestFailedException extends RuntimeException {
 	private static final long serialVersionUID = -7522760691720854101L;
@@ -136,6 +134,8 @@ public class RequestFailedException extends RuntimeException {
 		private static final long serialVersionUID = 3774531853141947270L;
 
 		/**
+		 * Construct a resource believed to no longer to exist.
+		 *
 		 * @param message
 		 *            What message to use to say "its gone away".
 		 */
@@ -149,6 +149,8 @@ public class RequestFailedException extends RuntimeException {
 		private static final long serialVersionUID = 5991697173204757030L;
 
 		/**
+		 * Constructs a resource which cannot be located.
+		 *
 		 * @param message
 		 *            What message to use to say "not found".
 		 */
@@ -157,6 +159,9 @@ public class RequestFailedException extends RuntimeException {
 		}
 
 		/**
+		 * Constructs a resource which cannot be located,
+		 *     including the error thrown while looking for it.
+		 *
 		 * @param message
 		 *            What message to use to say "not found".
 		 * @param cause
@@ -172,6 +177,8 @@ public class RequestFailedException extends RuntimeException {
 		private static final long serialVersionUID = 7916573155067333350L;
 
 		/**
+		 * Constructs info that the client provided bad arguments in a request.
+		 *
 		 * @param message
 		 *            What message to use to say "bad arguments".
 		 */
@@ -198,7 +205,6 @@ public class RequestFailedException extends RuntimeException {
 	/**
 	 * Handler for {@link RequestFailedException}.
 	 *
-	 * @author Donal Fellows
 	 * @hidden
 	 */
 	@Component

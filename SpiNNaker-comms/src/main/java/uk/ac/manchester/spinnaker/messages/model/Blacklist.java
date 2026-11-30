@@ -77,8 +77,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
  * board-relative and all processor IDs are physical; the boot process applies
  * blacklists before inter-board links are brought up and before the
  * virtual-to-physical core mapping is established.
- *
- * @author Donal Fellows
  */
 public final class Blacklist implements Serializable {
 	private static final long serialVersionUID = -7759940789892168209L;
@@ -323,10 +321,10 @@ public final class Blacklist implements Serializable {
 	 *
 	 * @param line
 	 *            The line's contents.
-	 * @throws IllegalArgumentException
-	 *             On most parse errors.
 	 * @throws ArrayIndexOutOfBoundsException
 	 *             On a bad direction.
+	 * @throws IllegalArgumentException
+	 *             On most parse errors.
 	 */
 	private void parseLine(String line) {
 		var m = CHIP_PATTERN.matcher(line);
@@ -450,24 +448,30 @@ public final class Blacklist implements Serializable {
 	}
 
 	/**
-	 * @return The chips on the board that are blacklisted. A chip being
-	 *         blacklisted means that its links will also be blacklisted.
+	 * The chips on the board that are blacklisted.
+	 *
+	 * A chip being blacklisted means that its links will also be blacklisted.
+	 *
+	 * @return Blacklisted Chips.
 	 */
 	public Set<ChipLocation> getChips() {
 		return unmodifiableSet(chips);
 	}
 
 	/**
-	 * @return The cores on the board that are blacklisted where the whole chip
-	 *         is not blacklisted. Note that these are <em>physical</em>
-	 *         processor IDs, not logical ones.
+	 * The cores on the board that are blacklisted where the whole chip
+	 *         is not blacklisted.
+	 *
+	 * Note that these are <em>physical</em> processor IDs, not logical ones.
+	 *
+	 * @return blacklisted cores on good Chips.
 	 */
 	public Map<ChipLocation, Set<Integer>> getCores() {
 		return unmodifiableMap(cores);
 	}
 
 	/**
-	 * @return The links on the board that are blacklisted.
+	 * {@return The links on the board that are blacklisted}
 	 */
 	public Map<ChipLocation, Set<Direction>> getLinks() {
 		return unmodifiableMap(links);
@@ -487,7 +491,9 @@ public final class Blacklist implements Serializable {
 				|| links.containsKey(chip);
 	}
 
-	/** @return The raw blacklist data in little-endian form. Read only. */
+	/**
+	 * {@return The raw blacklist data in little-endian form. Read only}
+	 */
 	public ByteBuffer getRawData() {
 		return rawData.asReadOnlyBuffer().order(LITTLE_ENDIAN);
 	}
@@ -542,10 +548,10 @@ public final class Blacklist implements Serializable {
 	 *
 	 * @param in
 	 *            Where to read from.
-	 * @throws IOException
-	 *             If input fails.
 	 * @throws ClassNotFoundException
 	 *             if the class of a serialized object could not be found.
+	 * @throws IOException
+	 *             If input fails.
 	 * @see ObjectInputStream#defaultReadObject()
 	 */
 	private void readObject(ObjectInputStream in)

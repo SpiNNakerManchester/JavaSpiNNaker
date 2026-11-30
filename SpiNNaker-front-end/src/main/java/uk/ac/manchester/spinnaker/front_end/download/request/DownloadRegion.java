@@ -33,6 +33,9 @@ public class DownloadRegion {
 
 	private final int size;
 
+	/**
+	 * Constructs a new download region using the location 0.
+	 */
 	public DownloadRegion() {
 		this.index = 0;
 		this.address = new MemoryLocation(0);
@@ -59,21 +62,21 @@ public class DownloadRegion {
 	}
 
 	/**
-	 * @return The index of the region.
+	 * {@return The index of the region}
 	 */
 	public int getIndex() {
 		return index;
 	}
 
 	/**
-	 * @return The address of the region.
+	 * {@return The address of the region}
 	 */
 	public MemoryLocation getAddress() {
 		return address;
 	}
 
 	/**
-	 * @return The size of the region.
+	 * {@return The size of the region}
 	 */
 	public int getSize() {
 		return size;

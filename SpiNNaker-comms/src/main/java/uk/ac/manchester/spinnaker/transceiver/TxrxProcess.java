@@ -154,8 +154,6 @@ public class TxrxProcess {
 
 	/**
 	 * The API of a single request.
-	 *
-	 * @author Donal Fellows
 	 */
 	private interface Req {
 		/**
@@ -174,7 +172,7 @@ public class TxrxProcess {
 		CommandCode getCommand();
 
 		/**
-		 * Which core is the destination of the request?
+		 * Which core is the destination of the request.
 		 *
 		 * @return The core location.
 		 */
@@ -247,6 +245,8 @@ public class TxrxProcess {
 	private Failure failure;
 
 	/**
+	 * Construct a process for talking to SpiNNaker with default setting.
+	 *
 	 * @param <Conn>
 	 *            The type of connection.
 	 * @param connectionSelector
@@ -264,6 +264,8 @@ public class TxrxProcess {
 	}
 
 	/**
+	 * Construct a process for talking to SpiNNaker with specified setting.
+	 *
 	 * @param <Conn>
 	 *            The type of connection.
 	 * @param connectionSelector
@@ -326,10 +328,10 @@ public class TxrxProcess {
 	 *
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             an exception that wraps the original exception that occurred.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             an exception that wraps the original exception that occurred.
 	 */
 	protected final void finishBatch()
 			throws ProcessException, IOException, InterruptedException {
@@ -411,10 +413,10 @@ public class TxrxProcess {
 	 *            The request to send
 	 * @throws IOException
 	 *             If the communications fail
-	 * @throws ProcessException
-	 *             If the other side responds with a failure code
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If the other side responds with a failure code
 	 */
 	public final void call(SCPRequest<EmptyResponse> request)
 					throws IOException, ProcessException, InterruptedException {
@@ -439,10 +441,10 @@ public class TxrxProcess {
 	 * @return The successful response to the request
 	 * @throws IOException
 	 *             If the communications fail
-	 * @throws ProcessException
-	 *             If the other side responds with a failure code
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If the other side responds with a failure code
 	 */
 	public final <T,
 			R extends PayloadedResponse<T, ?>> T retrieve(SCPRequest<R> request)
@@ -495,10 +497,6 @@ public class TxrxProcess {
 	 * {@link TxrxProcess#numWaits} fields of the enclosing class respectively.
 	 * This seems to help with the timeout issue; when a timeout is received,
 	 * all requests for which a reply has not been received can also timeout.
-	 *
-	 * @author Andrew Mundy
-	 * @author Andrew Rowley
-	 * @author Donal Fellows
 	 */
 	class RequestPipeline {
 		/** The connection over which the communication is to take place. */
@@ -950,6 +948,9 @@ public class TxrxProcess {
 		private static final long serialVersionUID = -7911020002602751941L;
 
 		/**
+		 * Constructs a timeout exception recording the request
+		 *     and how long it was tried.
+		 *
 		 * @param req
 		 *            The request that timed out.
 		 * @param timeout
@@ -969,6 +970,9 @@ public class TxrxProcess {
 		private static final long serialVersionUID = -5555562816486761027L;
 
 		/**
+		 * Constructs a fail to send exception recording the request
+		 *     and how many times it was tried.
+		 *
 		 * @param req
 		 *            The request that timed out.
 		 * @param numRetries
@@ -984,8 +988,6 @@ public class TxrxProcess {
 
 	/**
 	 * There's a duplicate sequence number! This really shouldn't happen.
-	 *
-	 * @author Donal Fellows
 	 */
 	static class DuplicateSequenceNumberException
 			extends IllegalThreadStateException {

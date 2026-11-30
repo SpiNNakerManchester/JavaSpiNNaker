@@ -58,8 +58,6 @@ import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResponse;
 
 /**
  * Manages user quotas.
- *
- * @author Donal Fellows
  */
 @Service
 public class QuotaManager extends DatabaseAwareBean {
@@ -149,7 +147,7 @@ public class QuotaManager extends DatabaseAwareBean {
 
 	/**
 	 * Has the execution of a job remained within its group's resource
-	 * allocation at this point?
+	 * allocation at this point.
 	 *
 	 * @param jobId
 	 *            What job is consuming resources?
@@ -163,7 +161,7 @@ public class QuotaManager extends DatabaseAwareBean {
 
 	/**
 	 * Has the execution of a job exceeded its group's resource allocation at
-	 * this point?
+	 * this point.
 	 *
 	 * @param jobId
 	 *            What job is consuming resources?
@@ -213,8 +211,6 @@ public class QuotaManager extends DatabaseAwareBean {
 	/**
 	 * Describes the result of the {@link QuotaManager#addQuota(int,int)}
 	 * operation.
-	 *
-	 * @author Donal Fellows
 	 */
 	public static final class AdjustedQuota {
 		private final String name;
@@ -226,12 +222,16 @@ public class QuotaManager extends DatabaseAwareBean {
 			this.quota = row.getLong("quota");
 		}
 
-		/** @return The name of the group. */
+		/**
+		 * {@return The name of the group}
+		 */
 		public String getName() {
 			return name;
 		}
 
-		/** @return The new quota of the group. */
+		/**
+		 * {@return The new quota of the group}
+		 */
 		public Long getQuota() {
 			return quota;
 		}
@@ -666,14 +666,14 @@ public class QuotaManager extends DatabaseAwareBean {
 	}
 
 	/**
+	 * Testing method, Do not use outside of tests.
+	 *
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	TestAPI getTestAPI() {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {
@@ -688,8 +688,6 @@ public class QuotaManager extends DatabaseAwareBean {
 /**
  * Wrapper round the proxy and its API key. Does a bit of wrapping and
  * unwrapping of arguments and results.
- *
- * @author Donal Fellows
  */
 final class NMPI {
 	private final NMPIv3API proxy;

@@ -76,8 +76,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
 
 /**
  * How to manage the state of a machine and boards in it.
- *
- * @author Donal Fellows
  */
 @Service
 public class MachineStateControl extends DatabaseAwareBean {
@@ -194,10 +192,14 @@ public class MachineStateControl extends DatabaseAwareBean {
 		}
 
 		/**
-		 * @return The allocatable state of the board. If a board is not
-		 *         allocatable, it will not be handed out in new allocations to
-		 *         jobs, but can continue to be used by whatever job it is
-		 *         currently allocated to (if any).
+		 * The allocatable state of the board.
+		 *
+		 * If a board is not allocatable,
+		 * it will not be handed out in new allocations to jobs,
+		 * but can continue to be used by whatever job
+		 * it is currently allocated to (if any).
+		 *
+		 * @return The allocatable state of the board.
 		 */
 		public boolean getState() {
 			return executeRead(conn -> {
@@ -208,6 +210,8 @@ public class MachineStateControl extends DatabaseAwareBean {
 		}
 
 		/**
+		 * Sets the allocatable state to set the board to.
+		 *
 		 * @param newValue
 		 *            The allocatable state to set the board to.
 		 */
@@ -219,7 +223,9 @@ public class MachineStateControl extends DatabaseAwareBean {
 			});
 		}
 
-		/** @return What job has been allocated to the board? */
+		/**
+		 * {@return What job has been allocated to the board}
+		 */
 		public Optional<Integer> getAllocatedJob() {
 			return executeRead(conn -> {
 				try (var q = conn.query(GET_BOARD_JOB)) {
@@ -228,7 +234,9 @@ public class MachineStateControl extends DatabaseAwareBean {
 			});
 		}
 
-		/** @return Is the board switched on? */
+		/**
+		 * {@return Is the board switched on}
+		 */
 		public boolean getPower() {
 			return executeRead(conn -> {
 				try (var q = conn.query(GET_BOARD_POWER_INFO)) {
@@ -237,7 +245,9 @@ public class MachineStateControl extends DatabaseAwareBean {
 			});
 		}
 
-		/** @return When was the board last switched on? */
+		/**
+		 * {@return When was the board last switched on}
+		 */
 		public Optional<Instant> getPowerOnTime() {
 			return executeRead(conn -> {
 				try (var q = conn.query(GET_BOARD_POWER_INFO)) {
@@ -246,7 +256,9 @@ public class MachineStateControl extends DatabaseAwareBean {
 			});
 		}
 
-		/** @return When was the board last switched off? */
+		/**
+		 * {@return When was the board last switched off}
+		 */
 		public Optional<Instant> getPowerOffTime() {
 			return executeRead(conn -> {
 				try (var q = conn.query(GET_BOARD_POWER_INFO)) {
@@ -255,7 +267,9 @@ public class MachineStateControl extends DatabaseAwareBean {
 			});
 		}
 
-		/** @return What issues have been logged against the board? */
+		/**
+		 * {@return What issues have been logged against the board}
+		 */
 		public List<BoardIssueReport> getReports() {
 			return executeRead(conn -> {
 				try (var q = conn.query(GET_BOARD_REPORTS)) {
@@ -371,7 +385,7 @@ public class MachineStateControl extends DatabaseAwareBean {
 	}
 
 	/**
-	 * @return The mapping from machine names+IDs to tags.
+	 * {@return The mapping from machine names+IDs to tags}
 	 */
 	public List<MachineTagging> getMachineTagging() {
 		return executeRead(conn -> {
@@ -398,8 +412,8 @@ public class MachineStateControl extends DatabaseAwareBean {
 	}
 
 	/**
-	 * @return The unacknowledged reports about boards with potential problems
-	 *         in existing machines, categorised by machine.
+	 * {@return The unacknowledged reports about boards with potential problems
+	 *         in existing machines, categorised by machine}
 	 */
 	public Map<String, List<BoardIssueReport>> getMachineReports() {
 		return executeRead(conn -> {
@@ -462,8 +476,6 @@ public class MachineStateControl extends DatabaseAwareBean {
 	 * Exception thrown when the machine state can't be read from or written to
 	 * a BMP. This includes when a blacklist can't be accessed or when the
 	 * machine state structure can't be read.
-	 *
-	 * @author Donal Fellows
 	 */
 	public static final class MachineStateException extends RuntimeException {
 		private static final long serialVersionUID = -6450838951059318431L;
@@ -712,10 +724,10 @@ public class MachineStateControl extends DatabaseAwareBean {
 	 * @return The board's blacklist.
 	 * @throws DataAccessException
 	 *             If access to the DB fails.
-	 * @throws MachineStateException
-	 *             If the read fails.
 	 * @throws InterruptedException
 	 *             If interrupted.
+	 * @throws MachineStateException
+	 *             If the read fails.
 	 */
 	public Optional<Blacklist> readBlacklistFromMachine(int boardId, int bmpId)
 			throws InterruptedException {
@@ -736,11 +748,11 @@ public class MachineStateControl extends DatabaseAwareBean {
 	 *            The blacklist to write.
 	 * @throws DataAccessException
 	 *             If access to the DB fails.
-	 * @throws MachineStateException
-	 *             If the write fails.
 	 * @throws InterruptedException
 	 *             If interrupted. Note that interrupting the thread does
 	 *             <em>not</em> necessarily halt the write of the blacklist.
+	 * @throws MachineStateException
+	 *             If the write fails.
 	 */
 	public void writeBlacklistToMachine(int boardId, int bmpId,
 			@Valid Blacklist blacklist) throws InterruptedException {
@@ -758,10 +770,10 @@ public class MachineStateControl extends DatabaseAwareBean {
 	 * @return The serial number.
 	 * @throws DataAccessException
 	 *             If access to the DB fails.
-	 * @throws MachineStateException
-	 *             If the write fails.
 	 * @throws InterruptedException
 	 *             If interrupted.
+	 * @throws MachineStateException
+	 *             If the write fails.
 	 */
 	public String getSerialNumber(BoardState board)
 			throws InterruptedException {
@@ -783,10 +795,10 @@ public class MachineStateControl extends DatabaseAwareBean {
 	 * @return The board's temperature data.
 	 * @throws DataAccessException
 	 *             If access to the DB fails.
-	 * @throws MachineStateException
-	 *             If the read fails.
 	 * @throws InterruptedException
 	 *             If interrupted.
+	 * @throws MachineStateException
+	 *             If the read fails.
 	 */
 	public Optional<ADCInfo> readTemperatureFromMachine(int boardId, int bmpId)
 			throws InterruptedException {
@@ -816,8 +828,6 @@ public class MachineStateControl extends DatabaseAwareBean {
 
 	/**
 	 * Manages the transactions used to safely talk with the BMP controller.
-	 *
-	 * @author Donal Fellows
 	 */
 	private final class Op implements AutoCloseable {
 		private final int op;
@@ -827,6 +837,9 @@ public class MachineStateControl extends DatabaseAwareBean {
 		private final int boardId;
 
 		/**
+		 * Constructs the Manager for the transactions used to safely talk
+		 *     with the BMP controller.
+		 *
 		 * @param operation
 		 *            The SQL to create the operation to carry out. Must
 		 *            generate an ID, so presumably is an {@code INSERT}.
@@ -861,12 +874,12 @@ public class MachineStateControl extends DatabaseAwareBean {
 		 *            How to convert the row containing the result into the
 		 *            actual result of the transaction.
 		 * @return The wrapped result, or empty if the operation times out.
+		 * @throws DataAccessException
+		 *             If there is a problem accessing the database.
 		 * @throws InterruptedException
 		 *             If the thread is interrupted.
 		 * @throws MachineStateException
 		 *             If the BMP throws an exception.
-		 * @throws DataAccessException
-		 *             If there is a problem accessing the database.
 		 */
 		<T> Optional<T> getResult(RowMapper<T> retriever)
 				throws InterruptedException, MachineStateException,
@@ -904,12 +917,12 @@ public class MachineStateControl extends DatabaseAwareBean {
 		 * result. Used instead of {@link #getResult(Function)} when the value
 		 * of the result is not interesting at all.
 		 *
+		 * @throws DataAccessException
+		 *             If there is a problem accessing the database.
 		 * @throws InterruptedException
 		 *             If the thread is interrupted.
 		 * @throws MachineStateException
 		 *             If the BMP throws an exception.
-		 * @throws DataAccessException
-		 *             If there is a problem accessing the database.
 		 */
 		void completed() throws DataAccessException, MachineStateException,
 				InterruptedException {

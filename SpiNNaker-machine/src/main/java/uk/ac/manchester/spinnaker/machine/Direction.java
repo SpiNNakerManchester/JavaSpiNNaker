@@ -17,8 +17,6 @@ package uk.ac.manchester.spinnaker.machine;
 
 /**
  * A direction from one SpiNNaker chip to another.
- *
- * @author Christian-B
  */
 public enum Direction {
 	/** Direction 0 typically towards a location x + 1, y. */
@@ -57,6 +55,8 @@ public enum Direction {
 	public final String label;
 
 	/**
+	 * Creates a forward direction.
+	 *
 	 * @param id
 	 *            ID of this direction.
 	 * @param xChange
@@ -111,7 +111,7 @@ public enum Direction {
 	}
 
 	/**
-	 * The Direction with this label
+	 * The Direction with this label.
 	 * <p>
 	 * The current implementation assumes the labels are lower-case and words
 	 * are separated by underscore (e.g., {@code north_east}).

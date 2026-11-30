@@ -40,8 +40,6 @@ import uk.ac.manchester.spinnaker.transceiver.Transceiver.ConnectionDescriptor;
 
 /**
  * A class for making things easier to do on a per-board basis.
- *
- * @author Donal Fellows
  */
 public abstract class BoardLocalSupport {
 	private static final String BOARD_ROOT = "boardRoot";
@@ -53,6 +51,9 @@ public abstract class BoardLocalSupport {
 	protected final Machine machine;
 
 	/**
+	 * Constructs an object for making things easier to do
+	 *     on a per-board basis.
+	 *
 	 * @param storage
 	 *            Database containing information about how to speak to the
 	 *            proxy.
@@ -107,13 +108,14 @@ public abstract class BoardLocalSupport {
 
 	/**
 	 * A context that can be pushed to state in logging what board is the root.
-	 *
-	 * @author Donal Fellows
 	 */
 	protected final class BoardLocal implements AutoCloseable {
 		private MDCCloseable context;
 
 		/**
+		 * Constructs a context that can be pushed to state in logging
+		 *     what board is the root.
+		 *
 		 * @param chipLocation
 		 *            The location of a chip on its board.
 		 */

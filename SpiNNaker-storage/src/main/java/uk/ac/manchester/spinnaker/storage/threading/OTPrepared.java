@@ -38,8 +38,6 @@ import java.util.Calendar;
 
 /**
  * A single-threaded database prepared statement wrapper.
- *
- * @author Donal Fellows
  */
 class OTPrepared extends OTStatement implements PreparedStatement {
 	private final PreparedStatement s;
@@ -163,7 +161,6 @@ class OTPrepared extends OTStatement implements PreparedStatement {
 
 	/** {@inheritDoc} */
 	@Override
-	@Deprecated
 	public final void setUnicodeStream(int parameterIndex, InputStream x,
 			int length) throws SQLException {
 		validateThread();

@@ -105,8 +105,6 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 
 /**
  * The core implementation of the Spalloc service.
- *
- * @author Donal Fellows
  */
 @Service
 public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
@@ -927,6 +925,7 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 				board2, row.getEnum("dir_2", Direction.class));
 	}
 
+	@Override
 	public void emergencyStop(String commandCode) {
 		if (!commandCode.equals(props.getEmergencyStopCommandCode())) {
 			throw new IllegalArgumentException("Invalid emergency stop code");
@@ -1306,6 +1305,8 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	/** Used to assemble an issue-report email for sending. */
 	private static final class EmailBuilder {
 		/**
+		 * An efficient Formatter.
+		 *
 		 * More efficient than several String.format() calls, and much clearer
 		 * than a mess of direct {@link StringBuilder} calls!
 		 */
@@ -1314,6 +1315,8 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 		private final int id;
 
 		/**
+		 * Constructs a builder of issue-report email for sending.
+		 *
 		 * @param id
 		 *            The job ID
 		 */
@@ -1367,7 +1370,9 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 					report.address, report.numReports);
 		}
 
-		/** @return The assembled message body. */
+		/**
+		 * {@return The assembled message body}
+		 */
 		@Override
 		public String toString() {
 			return b.toString();
@@ -1968,8 +1973,6 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
 	/**
 	 * Board location implementation. Does not retain database connections after
 	 * creation.
-	 *
-	 * @author Donal Fellows
 	 */
 	private final class BoardLocationImpl implements BoardLocation {
 		private JobImpl job;

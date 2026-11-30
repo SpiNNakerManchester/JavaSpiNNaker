@@ -33,8 +33,6 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 
 /**
  * A context class that loads up the system router tables while it is active.
- *
- * @author Donal Fellows
  */
 public class SystemRouterTableContext implements AutoCloseable {
 	private static final Logger log = getLogger(SystemRouterTableContext.class);
@@ -55,10 +53,10 @@ public class SystemRouterTableContext implements AutoCloseable {
 	 *            the routers.
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@MustBeClosed
 	public SystemRouterTableContext(TransceiverInterface txrx,
@@ -92,10 +90,10 @@ public class SystemRouterTableContext implements AutoCloseable {
 	 *            the routers.
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@MustBeClosed
 	public SystemRouterTableContext(TransceiverInterface txrx,
@@ -114,10 +112,10 @@ public class SystemRouterTableContext implements AutoCloseable {
 	 *            the routers.
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@MustBeClosed
 	public SystemRouterTableContext(TransceiverInterface txrx,
@@ -147,10 +145,10 @@ public class SystemRouterTableContext implements AutoCloseable {
 	 *
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@Override
 	public void close()

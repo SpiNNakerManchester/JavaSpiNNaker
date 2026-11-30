@@ -32,8 +32,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 /**
  * Enables a web service class to move processing a request into a background
  * task easily.
- *
- * @author Donal Fellows
  */
 @UsedInJavadocOnly(Response.class)
 public abstract class BackgroundSupport {
@@ -44,8 +42,6 @@ public abstract class BackgroundSupport {
 	 * An action that produces a response, usually handled asynchronously. Care
 	 * should be taken as the action may be run on a thread other than the
 	 * thread that creates it.
-	 *
-	 * @author Donal Fellows
 	 */
 	@FunctionalInterface
 	protected interface BackgroundAction {
@@ -59,12 +55,12 @@ public abstract class BackgroundSupport {
 		 *         {@link Response} and not a {@link Throwable}, it will be
 		 *         returned as the entity that populates a {@code 200 OK} (and
 		 *         so must be convertible to JSON).
-		 * @throws RequestFailedException
-		 *             If anything goes wrong. This is the <em>expected</em>
-		 *             exception type; it is <em>not</em> logged.
 		 * @throws Exception
 		 *             If anything goes wrong. This is reported as an
 		 *             <em>unexpected</em> exception and logged.
+		 * @throws RequestFailedException
+		 *             If anything goes wrong. This is the <em>expected</em>
+		 *             exception type; it is <em>not</em> logged.
 		 */
 		Object respond() throws RequestFailedException, Exception;
 	}

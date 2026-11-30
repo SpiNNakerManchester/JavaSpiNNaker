@@ -19,7 +19,6 @@ package uk.ac.manchester.spinnaker.messages.eieio;
  * A non-standard EIEIO command. Note that its constructor is not exposed.
  *
  * @see EIEIOCommandID#get(int)
- * @author Donal Fellows
  */
 public class CustomEIEIOCommand implements EIEIOCommand {
 	// Must be power of 2 (minus 1)
@@ -28,6 +27,8 @@ public class CustomEIEIOCommand implements EIEIOCommand {
 	private final int command;
 
 	/**
+	 * Construct a non-standard EIEIO message.
+	 *
 	 * @param command
 	 *            The ID value of the command.
 	 */

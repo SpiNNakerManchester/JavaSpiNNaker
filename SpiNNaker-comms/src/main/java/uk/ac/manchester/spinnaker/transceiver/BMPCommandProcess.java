@@ -49,8 +49,6 @@ import uk.ac.manchester.spinnaker.utils.ValueHolder;
  * significantly lower limits for the number of messages in flight than SCAMP.
  * <p>
  * Does not inherit from {@link TxrxProcess} for ugly type reasons.
- *
- * @author Donal Fellows
  */
 class BMPCommandProcess {
 	private static final Logger log = getLogger(BMPCommandProcess.class);
@@ -77,6 +75,8 @@ class BMPCommandProcess {
 	private final RetryTracker retryTracker;
 
 	/**
+	 * Construct a process for a BMP command with the default timeout.
+	 *
 	 * @param connectionSelector
 	 *            How to select how to communicate.
 	 * @param retryTracker
@@ -90,6 +90,8 @@ class BMPCommandProcess {
 	}
 
 	/**
+	 * Construct a process for a BMP command with the specified timeout.
+	 *
 	 * @param connectionSelector
 	 *            How to select how to communicate.
 	 * @param timeout
@@ -117,10 +119,10 @@ class BMPCommandProcess {
 	 * @return The successful response to the request.
 	 * @throws IOException
 	 *             If the communications fail
-	 * @throws ProcessException
-	 *             If the other side responds with a failure code
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If the other side responds with a failure code
 	 */
 	<T extends BMPResponse> T execute(BMPRequest<T> request)
 			throws IOException, ProcessException, InterruptedException {
@@ -150,10 +152,10 @@ class BMPCommandProcess {
 	 * @return The successful response to the request.
 	 * @throws IOException
 	 *             If the communications fail
-	 * @throws ProcessException
-	 *             If the other side responds with a failure code
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If the other side responds with a failure code
 	 */
 	<T, R extends BMPRequest.PayloadedResponse<T>> T call(BMPRequest<R> request)
 			throws IOException, ProcessException, InterruptedException {
@@ -178,10 +180,10 @@ class BMPCommandProcess {
 	 * @return The successful response to the request.
 	 * @throws IOException
 	 *             If the communications fail
-	 * @throws ProcessException
-	 *             If the other side responds with a failure code
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If the other side responds with a failure code
 	 */
 	<T extends BMPResponse> T execute(BMPRequest<T> request, int retries)
 			throws IOException, ProcessException, InterruptedException {
@@ -207,10 +209,10 @@ class BMPCommandProcess {
 	 * @return The list of successful responses.
 	 * @throws IOException
 	 *             If the communications fail
-	 * @throws ProcessException
-	 *             If the other side responds with a failure code
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If the other side responds with a failure code
 	 */
 	<T extends BMPResponse> List<T> execute(
 			Iterable<? extends BMPRequest<T>> requests)
@@ -247,10 +249,10 @@ class BMPCommandProcess {
 	 * @return The list of successful responses.
 	 * @throws IOException
 	 *             If the communications fail
-	 * @throws ProcessException
-	 *             If the other side responds with a failure code
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If the other side responds with a failure code
 	 */
 	<T extends BMPResponse> List<T> execute(
 			Iterable<? extends BMPRequest<T>> requests, int retries)
@@ -281,10 +283,6 @@ class BMPCommandProcess {
 	 * <i>intermediateChannelWaits</i> parameters respectively. This seems to
 	 * help with the timeout issue; when a timeout is received, all requests for
 	 * which a reply has not been received can also timeout.
-	 *
-	 * @author Andrew Mundy
-	 * @author Andrew Rowley
-	 * @author Donal Fellows
 	 */
 	private final class RequestPipeline<T extends BMPResponse> {
 		/** The connection over which the communication is to take place. */

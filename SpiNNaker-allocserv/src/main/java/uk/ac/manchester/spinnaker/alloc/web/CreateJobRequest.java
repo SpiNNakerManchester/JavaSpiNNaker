@@ -43,8 +43,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
 
 /**
  * A request to create a job.
- *
- * @author Donal Fellows
  */
 @SuppressWarnings("checkstyle:visibilitymodifier")
 public class CreateJobRequest {
@@ -237,7 +235,7 @@ public class CreateJobRequest {
 		}
 
 		/**
-		 * Does this represent a valid way of identifying a board?
+		 * Does this represent a valid way of identifying a board.
 		 *
 		 * @return Yes if at least one way of giving coordinates is valid.
 		 */

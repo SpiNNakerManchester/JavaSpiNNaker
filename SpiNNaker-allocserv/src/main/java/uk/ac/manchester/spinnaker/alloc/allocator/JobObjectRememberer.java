@@ -41,8 +41,6 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
  * Remembers job objects so that they can be closed when the state of a
  * job invalidates them. This class takes care to be thread-safe. The
  * information it holds is <em>not</em> persistent.
- *
- * @author Donal Fellows
  */
 @Component
 class JobObjectRememberer {
@@ -134,7 +132,8 @@ class JobObjectRememberer {
 		return transceivers.get(jobId);
 	}
 
-	/** Set the transceiver for a job.
+	/**
+	 * Set the transceiver for a job.
 	 *
 	 * @param jobId The job ID.
 	 * @param txrx The transceiver.
@@ -144,7 +143,8 @@ class JobObjectRememberer {
 		transceivers.put(jobId, txrx);
 	}
 
-	/** Get the fast data in for a job.
+	/**
+	 * Get the fast data in for a job.
 	 *
 	 * @param jobId The job ID.
 	 * @param chip  The ethernet chip to get the fast data in for.

@@ -63,6 +63,8 @@ final class ProxiedTransceiver extends Transceiver {
 	private final Map<InetAddress, ChipLocation> hostToChip = new HashMap<>();
 
 	/**
+	 * Constructs a Transceiver using the proxy.
+	 *
 	 * @param version
 	 *            The version of the machine connected to.
 	 * @param connections
@@ -72,7 +74,6 @@ final class ProxiedTransceiver extends Transceiver {
 	 *            manufacturing of proxied {@link EIEIOConnection}s.
 	 * @param websocket
 	 *            The proxy handle.
-	 * @throws SpinnmanException
 	 * @throws IOException
 	 *             If we couldn't finish setting up our networking.
 	 * @throws InterruptedException

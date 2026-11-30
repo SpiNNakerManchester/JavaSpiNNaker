@@ -60,8 +60,6 @@ import uk.ac.manchester.spinnaker.utils.ValueHolder;
  * Can support running with a dummy transceiver (but not in production, of
  * course). Set the {@code spalloc.transceiver.dummy} configuration value to
  * {@code true} to enable that.
- *
- * @author Donal Fellows
  */
 @Service("transceiverFactory")
 public class TransceiverFactory
@@ -125,8 +123,8 @@ public class TransceiverFactory
 			synchronized (txrxMap) {
 				return txrxMap
 						.computeIfAbsent(
-						new Key(machineDescription.getName(), bmp),
-						__ -> makeTransceiver(machineDescription, bmp));
+							new Key(machineDescription.getName(), bmp),
+							__ -> makeTransceiver(machineDescription, bmp));
 			}
 		} catch (TransceiverFactoryException e) {
 			var t = e.getCause();
@@ -197,10 +195,10 @@ public class TransceiverFactory
 	 *            The information about the BMP and the boards to manage.
 	 * @throws IOException
 	 *             If network access fails
-	 * @throws SpinnmanException
-	 *             If transceiver building fails
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws SpinnmanException
+	 *             If transceiver building fails
 	 */
 	private Transceiver makeTransceiver(BMPConnectionData data)
 			throws IOException, SpinnmanException, InterruptedException {
@@ -242,10 +240,14 @@ public class TransceiverFactory
 	 */
 	@ForTestingOnly
 	public interface TestAPI {
-		/** @return The current blacklist. */
+		/**
+		 * {@return The current blacklist}
+		 */
 		Blacklist getCurrentBlacklist();
 
 		/**
+		 * Test method to set a mock.
+		 *
 		 * @param factory
 		 *            The mock transceiver factory to use.
 		 */
@@ -276,16 +278,14 @@ public class TransceiverFactory
 	}
 
 	/**
-	 * Not a public API! Do not call outside of test code!
+	 * Not a public API! Do not call outside of test code.
 	 *
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	public final TestAPI getTestAPI() {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {

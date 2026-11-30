@@ -40,9 +40,6 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
  * packets is a network that can deadlock. It is not believed safe to use this
  * class on more than one board at a time, and it is definitely not safe to do
  * anything else than data transfers while the context is set.
- *
- * @author Donal Fellows
- * @author Alan Stokes
  */
 public class NoDropPacketContext implements AutoCloseable {
 	private static final Logger log = getLogger(NoDropPacketContext.class);
@@ -84,10 +81,10 @@ public class NoDropPacketContext implements AutoCloseable {
 	 *            multicast router control API.
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@MustBeClosed
 	public NoDropPacketContext(TransceiverInterface txrx,
@@ -136,10 +133,10 @@ public class NoDropPacketContext implements AutoCloseable {
 	 *            multicast router control API.
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@MustBeClosed
 	public NoDropPacketContext(TransceiverInterface txrx,
@@ -166,10 +163,10 @@ public class NoDropPacketContext implements AutoCloseable {
 	 *            multicast router control API.
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@MustBeClosed
 	public NoDropPacketContext(TransceiverInterface txrx,
@@ -202,10 +199,10 @@ public class NoDropPacketContext implements AutoCloseable {
 	 *
 	 * @throws IOException
 	 *             If communications fail.
-	 * @throws ProcessException
-	 *             If SCAMP or an extra monitor rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SCAMP or an extra monitor rejects a message.
 	 */
 	@Override
 	public void close()

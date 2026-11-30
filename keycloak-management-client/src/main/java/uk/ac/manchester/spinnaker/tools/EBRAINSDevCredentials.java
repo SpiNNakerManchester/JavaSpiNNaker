@@ -38,8 +38,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /**
  * Developer credentials for initial access to client registration using the
  * HBP/EBRAINS Keycloak service.
- *
- * @author Donal Fellows
  */
 interface EBRAINSDevCredentials {
 	/** The content type for submitting an HTML form (or equivalent). */
@@ -50,13 +48,16 @@ interface EBRAINSDevCredentials {
 			+ "/protocol/openid-connect/token";
 
 	/**
-	 * @return The user that will do the registration. Must not be {@code null}.
+	 * {@return The user that will do the registration. Must not be {@code null}}
 	 */
 	String getUser();
 
 	/**
-	 * @return The password for the user that will do the registration. Must not
-	 *         be {@code null}.
+	 * The password for the user that will do the registration.
+	 *
+	 * Must not be {@code null}}
+	 *
+	 * {@return The password.
 	 */
 	String getPass();
 

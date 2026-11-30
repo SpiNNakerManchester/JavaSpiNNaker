@@ -17,12 +17,10 @@ package uk.ac.manchester.spinnaker.machine;
 
 /**
  * The interface supported by any object that is associated with a core.
- *
- * @author dkf
  */
 public interface HasCoreLocation extends HasChipLocation {
 	/**
-	 * @return The processor coordinate of the core on its chip.
+	 * {@return The processor coordinate of the core on its chip}
 	 */
 	@ValidP
 	int getP();

@@ -22,8 +22,6 @@ import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 
 /**
  * Used to group a MemoryLocation and a ByteBuffer object together.
- *
- * @author Christian
  */
 public class RegionInfo {
 
@@ -34,7 +32,7 @@ public class RegionInfo {
 
 	/**
 	 * The address where the region will be start.
-	*/
+ 	 */
 	public final MemoryLocation pointer;
 
 	/**
@@ -43,6 +41,8 @@ public class RegionInfo {
 	public final ByteBuffer  content;
 
 	/**
+	 * Creates the Info combining the provided core content and address.
+	 *
 	 * @param core
 	 *          The core location of the region
 	 * @param content

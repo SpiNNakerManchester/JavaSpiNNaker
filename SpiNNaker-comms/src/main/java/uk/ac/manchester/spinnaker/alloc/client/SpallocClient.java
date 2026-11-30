@@ -48,7 +48,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
  * An API for talking to the Spalloc service.
  *
  * @see SpallocClientFactory
- * @author Donal Fellows
  */
 public interface SpallocClient {
 	/**
@@ -173,7 +172,7 @@ public interface SpallocClient {
 		int getLiveBoardCount();
 
 		/**
-		 * What boards in the machine are dead?
+		 * What boards in the machine are dead.
 		 *
 		 * @return The dead boards of the machine.
 		 */
@@ -268,7 +267,7 @@ public interface SpallocClient {
 		 *            If {@code true}, will wait until the jobs may have
 		 *            changed. (Best-effort only; waiting time is bounded at 30
 		 *            seconds.)
-		 * @return The job description &amp; state. Check the state to see
+		 * @return The job description and state. Check the state to see
 		 *         whether the job has had resources allocated yet.
 		 * @throws IOException
 		 *             If communication fails.
@@ -278,7 +277,7 @@ public interface SpallocClient {
 		/**
 		 * Get a description of a job. Includes the state of the job.
 		 *
-		 * @return The job description &amp; state. Check the state to see
+		 * @return The job description and state. Check the state to see
 		 *         whether the job has had resources allocated yet.
 		 * @throws IOException
 		 *             If communication fails.
@@ -482,7 +481,7 @@ public interface SpallocClient {
 		}
 
 		/**
-		 * @return The HTTP response code that triggered the exception.
+		 * {@return The HTTP response code that triggered the exception}
 		 */
 		public int getResponseCode() {
 			return responseCode;

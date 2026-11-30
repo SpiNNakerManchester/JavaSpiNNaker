@@ -61,8 +61,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
  * Initial handler for web sockets. Maps a particular websocket to a
  * {@linkplain ProxyCore proxy handler} that processes messages received and
  * sends messages the other way.
- *
- * @author Donal Fellows
  */
 @Component
 public class SpinWSHandler extends BinaryWebSocketHandler
@@ -108,6 +106,8 @@ public class SpinWSHandler extends BinaryWebSocketHandler
 		private final Class<T> cls;
 
 		/**
+		 * Constructs the property descriptor.
+		 *
 		 * @param name
 		 *            The name of the property.
 		 * @param cls

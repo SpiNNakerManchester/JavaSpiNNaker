@@ -55,6 +55,10 @@ import uk.ac.manchester.spinnaker.messages.sdp.SDPLocation;
 import uk.ac.manchester.spinnaker.messages.sdp.SDPMessage;
 import uk.ac.manchester.spinnaker.transceiver.ProcessException;
 
+/**
+ * The protocol for talking to a particular extra monitor core
+ * on a particular board.
+ */
 public class FastDataIn implements AutoCloseable {
 
 	private static final Logger log = getLogger(FastDataIn.class);
@@ -112,10 +116,10 @@ public class FastDataIn implements AutoCloseable {
 	 * @param iptag The IPTag to use for communications.
 	 * @throws IOException
 	 *             If IO fails.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects the reprogramming of the tag.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects the reprogramming of the tag.
 	 */
 	@MustBeClosed
 	@SuppressWarnings("MustBeClosed")
@@ -336,8 +340,6 @@ public class FastDataIn implements AutoCloseable {
 
 	/**
 	 * Contains flags for seen missing sequence numbers.
-	 *
-	 * @author Alan Stokes
 	 */
 	private static final class SeenFlags {
 		private boolean seenEnd;
@@ -351,6 +353,8 @@ public class FastDataIn implements AutoCloseable {
 	}
 
 	/**
+	 * Constructs a message indicating the start of the data.
+	 *
 	 * @param boardLocalDestination
 	 *            The destination for the data on the board being used.
 	 * @param baseAddress
@@ -375,6 +379,8 @@ public class FastDataIn implements AutoCloseable {
 	}
 
 	/**
+	 * Construct a message containing a chunk of the data.
+	 *
 	 * @param data
 	 *            The overall data to be transmitted.
 	 * @param seqNum
@@ -442,8 +448,6 @@ public class FastDataIn implements AutoCloseable {
 
 	/**
 	 * Exception thrown when something mad comes back off SpiNNaker.
-	 *
-	 * @author Donal Fellows
 	 */
 	static class BadDataInMessageException extends RuntimeException {
 		private static final long serialVersionUID = 1L;
@@ -457,9 +461,6 @@ public class FastDataIn implements AutoCloseable {
 
 	/**
 	 * Exception thrown when something mad comes back off SpiNNaker.
-	 *
-	 * @author Donal Fellows
-	 * @author Alan Stokes
 	 */
 	static class CrazySequenceNumberException extends RuntimeException {
 		private static final long serialVersionUID = 1L;

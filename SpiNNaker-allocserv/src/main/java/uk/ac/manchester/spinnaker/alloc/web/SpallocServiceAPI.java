@@ -183,12 +183,12 @@ public interface SpallocServiceAPI {
 	 *
 	 * @param wait
 	 *            Whether we are waiting for a change with a long query
+	 * @param destroyed
+	 *            Whether to include destroyed jobs
 	 * @param limit
 	 *            Paging support: how many values to bring back
 	 * @param start
 	 *            Paging support: where in the sequence to start
-	 * @param destroyed
-	 *            Whether to include destroyed jobs
 	 * @param ui
 	 *            How to build URIs
 	 * @param response
@@ -280,7 +280,9 @@ public interface SpallocServiceAPI {
 	 * Immediately stop all jobs and power down all boards.
 	 *
 	 * @param commandCode
+	 *     Code to validate the request.
 	 * @param response
+	 *     Injected AsyncResponse to handle requests asynchronously
 	 */
 	@GET
 	@Description("Immediately stop all jobs and power down all boards,"
@@ -295,9 +297,19 @@ public interface SpallocServiceAPI {
 			@Suspended AsyncResponse response);
 
 	/**
-	 * Interface to a particular machine.
+	 * The OpenID access token or an error message.
+	 * <p>
+	 * If not authentication pr a non OpenID one is used
+	 * this will return an error message.
 	 *
-	 * @author Donal Fellows
+	 * @return Token or a message.
+	 */
+	@GET
+	@Path("/jwtToken")
+	String getJwtToken();
+
+	/**
+	 * Interface to a particular machine.
 	 */
 	interface MachineAPI {
 		/**
@@ -431,8 +443,6 @@ public interface SpallocServiceAPI {
 
 	/**
 	 * Interface to a particular job.
-	 *
-	 * @author Donal Fellows
 	 */
 	interface JobAPI {
 		/**
@@ -801,8 +811,6 @@ public interface SpallocServiceAPI {
 
 /**
  * Names of things used on Swagger documentation.
- *
- * @author Donal Fellows
  */
 abstract class DocConstants {
 	private DocConstants() {

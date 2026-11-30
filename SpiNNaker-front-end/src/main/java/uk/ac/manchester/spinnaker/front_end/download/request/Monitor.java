@@ -33,9 +33,6 @@ import uk.ac.manchester.spinnaker.machine.ValidY;
 
 /**
  * Extra monitor core information.
- *
- * @author Christian-B
- * @author Alan Stokes
  */
 @JsonFormat(shape = OBJECT)
 public class Monitor implements HasCoreLocation {
@@ -95,7 +92,7 @@ public class Monitor implements HasCoreLocation {
 	}
 
 	/**
-	 * @return the placements (read-only)
+	 * {@return the placements (read-only)}
 	 */
 	public List<Placement> getPlacements() {
 		return placements;

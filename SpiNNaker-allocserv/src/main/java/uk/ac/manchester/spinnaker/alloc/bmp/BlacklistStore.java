@@ -43,8 +43,6 @@ import uk.ac.manchester.spinnaker.messages.model.Blacklist;
  * <p>
  * Arguably everything in here really ought to be in {@link Blacklist} itself,
  * but that's necessarily in code that can't see into the database.
- *
- * @author Donal Fellows
  */
 @Component
 public class BlacklistStore extends DatabaseAwareBean {
@@ -193,10 +191,11 @@ public class BlacklistStore extends DatabaseAwareBean {
 	}
 
 	/**
+	 * Testing method, Do not use outside of tests.
+	 *
 	 * @return The internal API only used for testing.
-	 * @deprecated Only use for testing, as circumvents transaction management.
+	 * @hidden
 	 */
-	@Deprecated
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
 	@ForTestingOnly

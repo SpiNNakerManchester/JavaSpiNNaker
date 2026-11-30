@@ -31,7 +31,6 @@ import java.util.NoSuchElementException;
  *
  * @param <E>
  *            Type of Element to be iterated over.
- * @author Christian-B
  */
 public class ProgressIterator<E> implements Iterator<E>, Closeable {
 	private final ProgressBar bar;
@@ -63,7 +62,7 @@ public class ProgressIterator<E> implements Iterator<E>, Closeable {
 	 * true if {@link #next()} would return an element rather than throwing an
 	 * exception.)
 	 * <p>
-	 * When <code>hasNext()</code> returns false the ProgressBar is closed.
+	 * When {@code hasNext()} returns false the ProgressBar is closed.
 	 *
 	 * @return the next element in the iteration
 	 */
@@ -79,12 +78,12 @@ public class ProgressIterator<E> implements Iterator<E>, Closeable {
 	/**
 	 * Returns the next element in the iteration, and updates the ProgressBar.
 	 *
-	 * @throws NoSuchElementException
-	 *             if the iteration has no more elements
+	 * @return The next element from the underlying iterator.
 	 * @throws IllegalStateException
 	 *             is the Iterator and therefore the ProgressBar have been
 	 *             closed.
-	 * @return The next element from the underlying iterator.
+	 * @throws NoSuchElementException
+	 *             if the iteration has no more elements
 	 */
 	@Override
 	public E next() throws NoSuchElementException {

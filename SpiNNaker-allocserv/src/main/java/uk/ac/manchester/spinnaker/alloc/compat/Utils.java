@@ -40,8 +40,6 @@ import uk.ac.manchester.spinnaker.spalloc.messages.State;
 
 /**
  * Utility functions to support {@link V1CompatService}.
- *
- * @author Donal Fellows
  */
 abstract class Utils {
 	private static final Logger log = getLogger(V1CompatService.class);
@@ -53,20 +51,18 @@ abstract class Utils {
 	 * The notification handler task core implementation. This is
 	 * <em>designed</em> to be interrupted; the task does not complete until it
 	 * is interrupted or an exception is thrown!
-	 *
-	 * @author Donal Fellows
 	 */
 	@FunctionalInterface
 	interface Notifier {
 		/**
 		 * How to wait for an event and send a notification about it.
 		 *
-		 * @throws InterruptedException
-		 *             If the wait is interrupted.
 		 * @throws DataAccessException
 		 *             If database access fails.
 		 * @throws IOException
 		 *             If network access fails.
+		 * @throws InterruptedException
+		 *             If the wait is interrupted.
 		 */
 		void waitAndNotify()
 				throws InterruptedException, DataAccessException, IOException;

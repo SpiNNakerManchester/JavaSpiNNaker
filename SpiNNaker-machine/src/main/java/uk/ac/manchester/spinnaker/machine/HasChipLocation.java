@@ -19,18 +19,16 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 /**
  * The interface supported by any object that is associated with a chip.
- *
- * @author Donal Fellows
  */
 public interface HasChipLocation {
 	/**
-	 * @return The X coordinate of the chip.
+	 * {@return The X coordinate of the chip}
 	 */
 	@ValidX
 	int getX();
 
 	/**
-	 * @return The Y coordinate of the chip.
+	 * {@return The Y coordinate of the chip}
 	 */
 	@ValidY
 	int getY();
@@ -49,11 +47,11 @@ public interface HasChipLocation {
 	}
 
 	/**
-	 * Get the core of the chip that will be running SC&amp;MP. This is always
-	 * core 0 of the chip, as the core that runs SC&amp;MP always maps itself to
+	 * Get the core of the chip that will be running SCAMP. This is always
+	 * core 0 of the chip, as the core that runs SCAMP always maps itself to
 	 * be virtual core ID 0.
 	 *
-	 * @return The location of the SC&amp;MP core.
+	 * @return The location of the SCAMP core.
 	 */
 	@JsonIgnore
 	default HasCoreLocation getScampCore() {

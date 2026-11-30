@@ -39,7 +39,10 @@ import uk.ac.manchester.spinnaker.utils.ValueHolder;
  * Write to memory on a BMP.
  */
 class BMPWriteMemoryProcess extends BMPCommandProcess {
+
 	/**
+	 * Constructs a process to Write to memory on a BMP.
+	 *
 	 * @param connectionSelector
 	 *            How to select how to communicate.
 	 * @param retryTracker
@@ -67,10 +70,10 @@ class BMPWriteMemoryProcess extends BMPCommandProcess {
 	 *            does so. The contents of the buffer will not be modified.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	void writeMemory(BMPBoard board, MemoryLocation baseAddress,
 			ByteBuffer data)
@@ -100,10 +103,10 @@ class BMPWriteMemoryProcess extends BMPCommandProcess {
 	 *            How many bytes should be copied from the stream?
 	 * @throws IOException
 	 *             If anything goes wrong with networking or the input stream.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	void writeMemory(BMPBoard board, MemoryLocation baseAddress,
 			InputStream data, int bytesToWrite)
@@ -134,8 +137,6 @@ class BMPWriteMemoryProcess extends BMPCommandProcess {
  * permitted to fail!
  * <p>
  * This is a one-shot iterable.
- *
- * @author Donal Fellows
  */
 abstract class BMPWriteIterator implements Iterable<BMPWriteMemory> {
 	private final BMPBoard board;
@@ -147,6 +148,8 @@ abstract class BMPWriteIterator implements Iterable<BMPWriteMemory> {
 	private ByteBuffer sendBuffer;
 
 	/**
+	 * Constructs the iterator for writing a stream of chunks.
+	 *
 	 * @param board
 	 *            Where the write messages are going.
 	 * @param address

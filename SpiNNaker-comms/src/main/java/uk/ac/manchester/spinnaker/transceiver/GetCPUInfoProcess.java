@@ -33,7 +33,10 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  * Get the CPU information structure for a set of processors.
  */
 class GetCPUInfoProcess extends TxrxProcess {
+
 	/**
+	 * Constructs a CPU information structure.
+	 *
 	 * @param connectionSelector
 	 *            How to select how to communicate.
 	 * @param retryTracker
@@ -55,10 +58,10 @@ class GetCPUInfoProcess extends TxrxProcess {
 	 * @return The CPU information, in undetermined order.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 */
 	MappableIterable<CPUInfo> getCPUInfo(CoreSubsets coreSubsets)
 			throws IOException, ProcessException, InterruptedException {

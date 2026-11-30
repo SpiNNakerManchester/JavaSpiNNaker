@@ -28,8 +28,6 @@ import uk.ac.manchester.spinnaker.machine.HasChipLocation;
 
 /**
  * Abstract Root of all Data Links.
- *
- * @author Christian-B
  */
 @Immutable
 public abstract class AbstractDataLink implements HasChipLocation {
@@ -44,6 +42,8 @@ public abstract class AbstractDataLink implements HasChipLocation {
 	public final Direction direction;
 
 	/**
+	 * Create an instance.
+	 *
 	 * @param location
 	 *            The location/chip being linked to
 	 * @param linkId

@@ -89,6 +89,8 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 public class AllocatorTask extends DatabaseAwareBean
 		implements PowerController {
 	/**
+	 * The No Dictection.
+	 *
 	 * @see #setPower(Connection,int,PowerState)
 	 */
 	private static final EnumSet<Direction> NO_PERIMETER =
@@ -145,6 +147,14 @@ public class AllocatorTask extends DatabaseAwareBean
 	// instead set by setter in postconstruct of BMPController
 	private BMPController bmpController;
 
+	/**
+	 * Sets the BMP controller.
+	 *
+	 * Overides any previously set contrioller.
+	 *
+	 * @param bmpController
+	 *     Control to set.
+	 */
 	public void setBMPController(BMPController bmpController) {
 		this.bmpController = bmpController;
 	}
@@ -293,6 +303,9 @@ public class AllocatorTask extends DatabaseAwareBean
 		}
 	}
 
+	/**
+	 * Triggers a stop.
+	 */
 	public void emergencyStop() {
 		synchronized (futures) {
 			emergencyStop = true;
@@ -309,8 +322,6 @@ public class AllocatorTask extends DatabaseAwareBean
 
 	/**
 	 * Helper class representing a rectangle of triads.
-	 *
-	 * @author Donal Fellows
 	 */
 	private static final class Rectangle {
 		private final int width;
@@ -641,13 +652,13 @@ public class AllocatorTask extends DatabaseAwareBean
 	 */
 	class Allocations {
 
-		/** The BMPs that have been affected by the allocations. **/
+		/** The BMPs that have been affected by the allocations. */
 		final Set<Integer> bmps = new HashSet<>();
 
-		/** The Machines that have been affected by the allocations. **/
+		/** The Machines that have been affected by the allocations. */
 		final Set<Integer> machines = new HashSet<>();
 
-		/** The jobs that have been affected by the allocations. **/
+		/** The jobs that have been affected by the allocations. */
 		final List<Integer> jobIds = new ArrayList<>();
 
 		Allocations() {
@@ -834,16 +845,16 @@ public class AllocatorTask extends DatabaseAwareBean
 		}
 
 		/**
-		 * @return The number of job records to copy over to the historical
-		 *         database.
+		 * {@return The number of job records to copy over to the historical
+		 *         database}
 		 */
 		int numJobs() {
 			return jobs.size();
 		}
 
 		/**
-		 * @return The number of board allocation records to copy over to the
-		 *         historical database.
+		 * {@return The number of board allocation records to copy over to the
+		 *         historical database}
 		 */
 		int numAllocs() {
 			return allocs.size();
@@ -1063,8 +1074,6 @@ public class AllocatorTask extends DatabaseAwareBean
 	 * Converts a number of boards into a close-to-square size to search for.
 	 * <p>
 	 * With the big machine's level of resources, that's good enough. For now.
-	 *
-	 * @author Donal Fellows
 	 */
 	private static final class DimensionEstimate {
 		/** The estimated width, in triads. */
@@ -1136,7 +1145,9 @@ public class AllocatorTask extends DatabaseAwareBean
 			}
 		}
 
-		/** @return The estimated dimensions as a rectangle. */
+		/**
+		 * {@return The estimated dimensions as a rectangle}
+		 */
 		Rectangle getRect() {
 			return new Rectangle(width, height, TRIAD_DEPTH);
 		}
@@ -1459,7 +1470,7 @@ public class AllocatorTask extends DatabaseAwareBean
 		void emergencyStop();
 
 		/**
-		 * Restart allocations after stopping, to allow more tests!
+		 * Restart allocations after stopping, to allow more tests.
 		 */
 		void restartAfterStop();
 	}
@@ -1477,16 +1488,16 @@ public class AllocatorTask extends DatabaseAwareBean
 	}
 
 	/**
+	 * testing method do not use.
+	 *
 	 * @param conn
 	 *            The DB connection
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	TestAPI getTestAPI(Connection conn) {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {
@@ -1523,17 +1534,18 @@ public class AllocatorTask extends DatabaseAwareBean
 	}
 
 	/**
+	 * Testing method do not use.
+	 *
 	 * @param conn
 	 *            The DB connection
 	 * @param histConn
 	 *            The historical DB connection
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
+	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	HistTestAPI getHistTestAPI(Connection conn, Connection histConn) {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new HistTestAPI() {

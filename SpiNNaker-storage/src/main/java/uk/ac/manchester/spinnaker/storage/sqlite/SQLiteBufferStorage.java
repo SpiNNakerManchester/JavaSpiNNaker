@@ -51,8 +51,6 @@ import uk.ac.manchester.spinnaker.storage.StorageException;
 
 /**
  * How to actually talk to an SQLite database.
- *
- * @author Donal Fellows
  */
 public class SQLiteBufferStorage
 		extends SQLiteProxyStorage<BufferManagerStorage>
@@ -200,6 +198,14 @@ public class SQLiteBufferStorage
 				"could not mock an extraction record");
 	}
 
+	/**
+	 * Testing method.
+	 *
+	 * Other usage not supported!
+	 *
+	 * @throws StorageException
+	 *     If there is an error writing to the database.
+	 */
 	public void insertMockExtraction() throws StorageException {
 		callV(conn -> insertMockExtraction(conn),
 			"Mocking Extraction");

@@ -47,8 +47,6 @@ import uk.ac.manchester.spinnaker.transceiver.TxrxProcess;
 
 /**
  * A connection for handling the Data Speed Up protocol.
- *
- * @author Donal Fellows
  */
 final class GatherDownloadConnection implements AutoCloseable {
 	private long lastSend = 0L;
@@ -77,10 +75,10 @@ final class GatherDownloadConnection implements AutoCloseable {
 	 *            The tag to reprogram to talk to this connection.
 	 * @throws IOException
 	 *             If IO fails.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects the reprogramming.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects the reprogramming.
 	 */
 	@MustBeClosed
 	@SuppressWarnings("MustBeClosed")
@@ -106,10 +104,10 @@ final class GatherDownloadConnection implements AutoCloseable {
 	 * @return The next transaction ID to use.
 	 * @throws IOException
 	 *             If IO fails.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects the reprogramming.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects the reprogramming.
 	 */
 	public int getNextTransactionId(HasCoreLocation gatherCore)
 			throws ProcessException, IOException, InterruptedException {
@@ -155,7 +153,7 @@ final class GatherDownloadConnection implements AutoCloseable {
 	/**
 	 * Sends a message telling the extra monitor to stop sending fixed route
 	 * packets.
-	 *super(location, iptag.getBoardAddress(), SCP_SCAMP_PORT);
+	 *
 	 * @param extraMonitorCore
 	 *            The location of the monitor.
 	 * @param transactionId

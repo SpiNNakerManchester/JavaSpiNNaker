@@ -45,8 +45,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /**
  * The main web interface controller.
- *
- * @author Donal Fellows
  */
 @RequestMapping(SystemController.ROOT_PATH)
 public interface SystemController {
@@ -158,7 +156,6 @@ public interface SystemController {
 	@UsedInJavadocOnly(JobDescription.class)
 	ModelAndView powerJob(@PathVariable("id") int id,
 			@RequestParam("power") boolean power);
-
 
 	/**
 	 * Get the view and model for the password change form.

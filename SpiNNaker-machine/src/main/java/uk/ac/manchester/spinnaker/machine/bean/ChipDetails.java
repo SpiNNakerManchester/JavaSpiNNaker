@@ -41,8 +41,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /**
  * The details of a {@link Chip}.
- *
- * @author Christian-B
  */
 @UsedInJavadocOnly(Chip.class)
 public class ChipDetails {
@@ -66,10 +64,10 @@ public class ChipDetails {
 	 *
 	 * @param cores
 	 *            Total number of cores working cores including monitors.
-	 * @param ipAddress
-	 *            the IP address to set
 	 * @param ethernet
 	 *            Location of the nearest Ethernet-enabled chip.
+	 * @param ipAddress
+	 *            the IP address to set
 	 * @param links
 	 *            Description of link information (only present when the links
 	 *            are not a complete default set).
@@ -103,28 +101,28 @@ public class ChipDetails {
 	}
 
 	/**
-	 * @return the number of cores.
+	 * {@return the number of cores}
 	 */
 	public int getCores() {
 		return cores;
 	}
 
 	/**
-	 * @return the location of the board's Ethernet-enabled chip
+	 * {@return the location of the board's Ethernet-enabled chip}
 	 */
 	public ChipLocation getEthernet() {
 		return ethernet;
 	}
 
 	/**
-	 * @return the IP address
+	 * {@return the IP address}
 	 */
 	public InetAddress getIpAddress() {
 		return ipAddress;
 	}
 
 	/**
-	 * @return the dead links of the chip
+	 * {@return the dead links of the chip}
 	 */
 	@JsonIgnore
 	public Set<Direction> getDeadDirections() {
