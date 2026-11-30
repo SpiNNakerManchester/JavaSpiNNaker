@@ -187,18 +187,18 @@ public class SpallocProperties {
      */
     @NotNull
     public File getDatabasePath() {
-            return databasePath;
-      }
+        return databasePath;
+    }
 
     void setDatabasePath(File databasePath) {
-            this.databasePath = databasePath;
-      }
+        this.databasePath = databasePath;
+    }
 
     @Keep
     @AssertTrue(message = "directory of database path must exist")
     private boolean isDatabaseInSaneLocation() {
-            return databasePath.getAbsoluteFile().getParentFile().exists();
-      }
+        return databasePath.getAbsoluteFile().getParentFile().exists();
+    }
 
     /**
      * How long should long calls take before returning anyway.
@@ -207,12 +207,12 @@ public class SpallocProperties {
      */
     @NotNull
     public Duration getWait() {
-            return wait;
-      }
+        return wait;
+    }
 
     void setWait(Duration wait) {
-            this.wait = wait;
-      }
+        this.wait = wait;
+    }
 
     /**
      * Whether to pause <em>all</em> periodic callbacks. Probably only useful
@@ -223,12 +223,12 @@ public class SpallocProperties {
      *         should be the only place that reads from here directly.
      */
     public boolean isPause() {
-            return pause;
-      }
+        return pause;
+    }
 
     void setPause(boolean pause) {
-            this.pause = pause;
-      }
+        this.pause = pause;
+    }
 
     /**
      * The main working directory. Referred to by other properties.
@@ -237,18 +237,18 @@ public class SpallocProperties {
      */
     @NotNull
     public File getWorkingDirectory() {
-            return workingDirectory;
-      }
+        return workingDirectory;
+    }
 
     void setWorkingDirectory(File workingDirectory) {
-            this.workingDirectory = workingDirectory;
-      }
+        this.workingDirectory = workingDirectory;
+    }
 
     @Keep
     @AssertTrue(message = "working directory must exist")
     private boolean isValidWorkingDirectory() {
-            return workingDirectory.exists() && workingDirectory.isDirectory();
-      }
+        return workingDirectory.exists() && workingDirectory.isDirectory();
+    }
 
     /**
      * {@return Properties relating to historical data management}
@@ -256,12 +256,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public HistoricalDataProperties getHistoricalData() {
-            return historicalData;
-      }
+        return historicalData;
+    }
 
     void setHistoricalData(HistoricalDataProperties historicalData) {
-            this.historicalData = historicalData;
-      }
+        this.historicalData = historicalData;
+    }
 
     /**
      * {@return Properties relating to job keep-alive messages}
@@ -269,12 +269,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public KeepaliveProperties getKeepalive() {
-            return keepalive;
-      }
+        return keepalive;
+    }
 
     void setKeepalive(KeepaliveProperties keepalive) {
-            this.keepalive = keepalive;
-      }
+        this.keepalive = keepalive;
+    }
 
     /**
      * {@return Properties relating to the allocation engine}
@@ -282,12 +282,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public AllocatorProperties getAllocator() {
-            return allocator;
-      }
+        return allocator;
+    }
 
     void setAllocator(AllocatorProperties allocator) {
-            this.allocator = allocator;
-      }
+        this.allocator = allocator;
+    }
 
     /**
      * {@return Properties relating to authentication and authorization}
@@ -295,12 +295,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public AuthProperties getAuth() {
-            return auth;
-      }
+        return auth;
+    }
 
     void setAuth(AuthProperties auth) {
-            this.auth = auth;
-      }
+        this.auth = auth;
+    }
 
     /**
      * {@return Properties relating to the SDP proxying}
@@ -308,12 +308,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public ProxyProperties getProxy() {
-            return proxy;
-      }
+        return proxy;
+    }
 
     void setProxy(ProxyProperties proxy) {
-            this.proxy = proxy;
-      }
+        this.proxy = proxy;
+    }
 
     /**
      * {@return Properties relating to quota management}
@@ -321,12 +321,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public QuotaProperties getQuota() {
-            return quota;
-      }
+        return quota;
+    }
 
     void setQuota(QuotaProperties quota) {
-            this.quota = quota;
-      }
+        this.quota = quota;
+    }
 
     /**
      * {@return Properties relating to low-level transceiver control and the
@@ -335,12 +335,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public TxrxProperties getTransceiver() {
-            return transceiver;
-      }
+        return transceiver;
+    }
 
     void setTransceiver(TxrxProperties transceiver) {
-            this.transceiver = transceiver;
-      }
+        this.transceiver = transceiver;
+    }
 
     /**
      * {@return Properties relating to the details of working with SQLite}
@@ -348,12 +348,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public DBProperties getSqlite() {
-            return sqlite;
-      }
+        return sqlite;
+    }
 
     void setSqlite(DBProperties sqlite) {
-            this.sqlite = sqlite;
-      }
+        this.sqlite = sqlite;
+    }
 
     /**
      * {@return Properties relating to board issue reporting}
@@ -361,12 +361,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public ReportProperties getReportEmail() {
-            return reportEmail;
-      }
+        return reportEmail;
+    }
 
     void setReportEmail(ReportProperties reportEmail) {
-            this.reportEmail = reportEmail;
-      }
+        this.reportEmail = reportEmail;
+    }
 
     /**
      * {@return Properties relating to the Spalloc v1 compatibility layer}
@@ -374,12 +374,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public CompatibilityProperties getCompat() {
-            return compat;
-      }
+        return compat;
+    }
 
     void setCompat(CompatibilityProperties compat) {
-            this.compat = compat;
-      }
+        this.compat = compat;
+    }
 
     /**
      * {@return Properties relating to control of the overall machine state.}
@@ -387,12 +387,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public StateControlProperties getStateControl() {
-            return stateCtrl;
-      }
+        return stateCtrl;
+    }
 
     void setStateControl(StateControlProperties stateCtrl) {
-            this.stateCtrl = stateCtrl;
-      }
+        this.stateCtrl = stateCtrl;
+    }
 
     /**
      * {@return The database connection configuration}
@@ -400,12 +400,12 @@ public class SpallocProperties {
     @NotNull
     @Valid
     public DataSourceProperties getDatasource() {
-            return datasource;
-      }
+        return datasource;
+    }
 
     void setDatasource(DataSourceProperties datasource) {
-            this.datasource = datasource;
-      }
+        this.datasource = datasource;
+    }
 
     /** How to handle job data that is now only of historic interest. */
     public static class HistoricalDataProperties {
@@ -461,17 +461,17 @@ public class SpallocProperties {
         }
 
         /**
-         *  {@return Path to the historical job database file. <em>Must be
+         * {@return Path to the historical job database file. <em>Must be
          *         distinct from the main database</em>}
          */
         @NotNull
         public File getPath() {
-                  return path;
-            }
+            return path;
+        }
 
         void setPath(File path) {
-                  this.path = path;
-            }
+            this.path = path;
+        }
 
         /**
          * {@return How long after job completion should we wait before moving
@@ -479,12 +479,12 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getGracePeriod() {
-                  return gracePeriod;
-            }
+            return gracePeriod;
+        }
 
         void setGracePeriod(Duration gracePeriod) {
-                  this.gracePeriod = gracePeriod;
-            }
+            this.gracePeriod = gracePeriod;
+        }
 
         /**
          * {@return Cron expression saying when to move completed jobs to the
@@ -492,12 +492,12 @@ public class SpallocProperties {
          */
         @NotBlank
         public String getSchedule() {
-                  return schedule;
-            }
+            return schedule;
+        }
 
         void setSchedule(String schedule) {
-                  this.schedule = schedule;
-            }
+            this.schedule = schedule;
+        }
 
         /**
          * {@return Database connection properties for the connection to the
@@ -505,17 +505,16 @@ public class SpallocProperties {
          */
         @Valid
         public DataSourceProperties getDatasource() {
-                  return datasource;
-            }
+            return datasource;
+        }
 
         void setDatasource(DataSourceProperties datasource) {
-                  this.datasource = datasource;
-            }
+            this.datasource = datasource;
+        }
     }
 
     /** How to handle keepalive messages. */
     public static class KeepaliveProperties {
-
         /**
          * Time between runs of the keepalive-expiry algorithm.
          */
@@ -551,45 +550,45 @@ public class SpallocProperties {
          * Time between runs of the keepalive-expiry algorithm.
          *
          * @return Time between runs of the keepalive-expiry algorithm.
-        */
+         */
         @NotNull
         public Duration getExpiryPeriod() {
-                  return expiryPeriod;
-            }
+            return expiryPeriod;
+        }
 
         void setExpiryPeriod(Duration expiryPeriod) {
-                  this.expiryPeriod = expiryPeriod;
-            }
+            this.expiryPeriod = expiryPeriod;
+        }
 
         /**
          * {@return Minimum keepalive period}
          */
         @NotNull
         public Duration getMin() {
-                  return min;
-            }
+            return min;
+        }
 
         void setMin(Duration min) {
-                  this.min = min;
-            }
+            this.min = min;
+        }
 
         /**
          * {@return Maximum keepalive period}
          */
         @NotNull
         public Duration getMax() {
-                  return max;
-            }
+            return max;
+        }
 
         void setMax(Duration max) {
-                  this.max = max;
-            }
+            this.max = max;
+        }
 
         @Keep
         @AssertTrue(message = "max must be more than min")
         private boolean isMaxMoreThanMin() {
-                  return max.compareTo(min) > 0;
-            }
+            return max.compareTo(min) > 0;
+        }
     }
 
     /** Configuration of the main resource allocation engine. */
@@ -661,12 +660,12 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getPeriod() {
-                  return period;
-            }
+            return period;
+        }
 
         void setPeriod(Duration period) {
-                  this.period = period;
-            }
+            this.period = period;
+        }
 
         /**
          * Maximum span of job importance that will be allocated at once.
@@ -677,12 +676,12 @@ public class SpallocProperties {
          */
         @Positive
         public int getImportanceSpan() {
-                  return importanceSpan;
-            }
+            return importanceSpan;
+        }
 
         void setImportanceSpan(int importanceSpan) {
-                  this.importanceSpan = importanceSpan;
-            }
+            this.importanceSpan = importanceSpan;
+        }
 
         /**
          * Properties relating to job priority scaling.
@@ -692,12 +691,12 @@ public class SpallocProperties {
         @NotNull
         @Valid
         public PriorityScale getPriorityScale() {
-                  return priorityScale;
-            }
+            return priorityScale;
+        }
 
         void setPriorityScale(PriorityScale priorityScale) {
-                  this.priorityScale = priorityScale;
-            }
+            this.priorityScale = priorityScale;
+        }
 
         /**
          * {@return Number of reports of board problems at which the board is
@@ -705,32 +704,32 @@ public class SpallocProperties {
          */
         @Positive
         public int getReportActionThreshold() {
-                  return reportActionThreshold;
-            }
+            return reportActionThreshold;
+        }
 
         void setReportActionThreshold(int threshold) {
-                  reportActionThreshold = threshold;
-            }
+            reportActionThreshold = threshold;
+        }
 
         /**
          * {@return Name of user that system-generated reports are done by}
          */
         @NotNull
         public String getSystemReportUser() {
-                  return systemReportUser;
-            }
+            return systemReportUser;
+        }
 
         void setSystemReportUser(String systemReportUser) {
-                  this.systemReportUser = systemReportUser;
-            }
+            this.systemReportUser = systemReportUser;
+        }
 
         /**
          * {@return Command code to accept for an emergency stop}
          */
         @NotBlank
         public String getEmergencyStopCommandCode() {
-                  return emergencyStopCommandCode;
-            }
+            return emergencyStopCommandCode;
+        }
 
         void setEmergencyStopCommandCode(String emergencyStopCommandCode) {
             this.emergencyStopCommandCode = emergencyStopCommandCode;
@@ -778,12 +777,12 @@ public class SpallocProperties {
          */
         @Positive
         public double getSize() {
-                  return size;
-            }
+            return size;
+        }
 
         void setSize(double factor) {
-                  size = factor;
-            }
+            size = factor;
+        }
 
         /**
          * {@return Priority scaling factor for jobs given by rectangular
@@ -791,30 +790,30 @@ public class SpallocProperties {
          */
         @Positive
         public double getDimensions() {
-                  return dimensions;
-            }
+            return dimensions;
+        }
 
         void setDimensions(double factor) {
-                  dimensions = factor;
-            }
+            dimensions = factor;
+        }
 
         /**
          * {@return Priority scaling factor for jobs requiring a specific board}
          */
         @Positive
         public double getSpecificBoard() {
-                  return specificBoard;
-            }
+            return specificBoard;
+        }
 
         void setSpecificBoard(double factor) {
-                  specificBoard = factor;
-            }
+            specificBoard = factor;
+        }
     }
 
     /** Notify an administrator about problems reported with boards. */
     public static class ReportProperties {
         private static final String DEFAULT_SUBJECT =
-            "NOTICE: Board taken out of service";
+                "NOTICE: Board taken out of service";
 
         /** Whether to send an email about reported boards. */
         private boolean send;
@@ -855,55 +854,55 @@ public class SpallocProperties {
          * {@return Whether to send an email about reported boards}
          */
         public boolean isSend() {
-                  return send;
-            }
+            return send;
+        }
 
         void setSend(boolean send) {
-                  this.send = send;
-            }
+            this.send = send;
+        }
 
         /**
          * {@return The {@code From:} email address}
          */
         @Email
         public String getFrom() {
-                  return from;
-            }
+            return from;
+        }
 
         void setFrom(String address) {
-                  from = address;
-            }
+            from = address;
+        }
 
         /**
          * {@return The {@code To:} email address}
          */
         @Email
         public String getTo() {
-                  return to;
-            }
+            return to;
+        }
 
         void setTo(String address) {
-                  to = address;
-            }
+            to = address;
+        }
 
         /**
          * {@return The {@code Subject:} header}
          */
         @NotBlank
         public String getSubject() {
-                  return subject;
-            }
+            return subject;
+        }
 
         void setSubject(String subject) {
-                  this.subject = subject;
-            }
+            this.subject = subject;
+        }
 
         @Keep
         @AssertTrue(
                 message = "must supply from, to, and subject if send enabled")
         private boolean fieldsIfEnabled() {
-                  return !send || (nonNull(from) && nonNull(to) && nonNull(subject));
-            }
+            return !send || (nonNull(from) && nonNull(to) && nonNull(subject));
+        }
     }
 
     /** Authentication and authorization configuration. */
@@ -1031,12 +1030,12 @@ public class SpallocProperties {
          * @return Whether to enable HTTP BASIC authentication.
          */
         public boolean isBasic() {
-                  return basic;
-            }
+            return basic;
+        }
 
         void setBasic(boolean basic) {
-                  this.basic = basic;
-            }
+            this.basic = basic;
+        }
 
         /**
          * The authentication realm. Must not contain quote characters!
@@ -1045,12 +1044,12 @@ public class SpallocProperties {
          */
         @NotNull
         public String getRealm() {
-                  return realm;
-            }
+            return realm;
+        }
 
         void setRealm(String realm) {
-                  this.realm = realm;
-            }
+            this.realm = realm;
+        }
 
         /**
          * Whether to enable HTTP form+session authentication. Much faster than
@@ -1060,24 +1059,24 @@ public class SpallocProperties {
          * @return Whether to enable HTTP form+session authentication.
          */
         public boolean isLocalForm() {
-                  return localForm;
-            }
+            return localForm;
+        }
 
         void setLocalForm(boolean localForm) {
-                  this.localForm = localForm;
-            }
+            this.localForm = localForm;
+        }
 
         /**
          * {@return Force a known local admin user to exist with a known
          *         password}
          */
         public boolean isAddDummyUser() {
-                  return addDummyUser;
-            }
+            return addDummyUser;
+        }
 
         void setAddDummyUser(boolean addDummyUser) {
-                  this.addDummyUser = addDummyUser;
-            }
+            this.addDummyUser = addDummyUser;
+        }
 
         /**
          * Whether to generate a random password for the default admin user. If
@@ -1087,12 +1086,12 @@ public class SpallocProperties {
          *         user.
          */
         public boolean isDummyRandomPass() {
-                  return dummyRandomPass;
-            }
+            return dummyRandomPass;
+        }
 
         void setDummyRandomPass(boolean dummyRandomPass) {
-                  this.dummyRandomPass = dummyRandomPass;
-            }
+            this.dummyRandomPass = dummyRandomPass;
+        }
 
         /**
          * The name of the system default group, that is internal and has no
@@ -1102,43 +1101,43 @@ public class SpallocProperties {
          * @return the name of the system group
          */
         public String getSystemGroup() {
-                  return systemGroup;
-            }
+            return systemGroup;
+        }
 
         void setSystemGroup(String systemGroup) {
-                  this.systemGroup = systemGroup;
-            }
+            this.systemGroup = systemGroup;
+        }
 
         /**
          * {@return Provide extra information to callers on auth failures}
          */
         public boolean isDebugFailures() {
-                  return debugFailures;
-            }
+            return debugFailures;
+        }
 
         void setDebugFailures(boolean debugFailures) {
-                  this.debugFailures = debugFailures;
-            }
+            this.debugFailures = debugFailures;
+        }
 
         /**
          * {@return Number of login failures before automatic lock-out}
          */
         @Positive
         public int getMaxLoginFailures() {
-                  return maxLoginFailures;
-            }
+            return maxLoginFailures;
+        }
 
         void setMaxLoginFailures(int maxLoginFailures) {
-                  this.maxLoginFailures = maxLoginFailures;
-            }
+            this.maxLoginFailures = maxLoginFailures;
+        }
 
         /**
          * {@return Length of time that automatic lock-out lasts}
          */
         @NotNull
         public Duration getAccountLockDuration() {
-                  return accountLockDuration;
-            }
+            return accountLockDuration;
+        }
 
         void setAccountLockDuration(Duration accountLockDuration) {
             this.accountLockDuration = accountLockDuration;
@@ -1151,12 +1150,12 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getUnlockPeriod() {
-                  return unlockPeriod;
-            }
+            return unlockPeriod;
+        }
 
         void setUnlockPeriod(Duration unlockPeriod) {
-                  this.unlockPeriod = unlockPeriod;
-            }
+            this.unlockPeriod = unlockPeriod;
+        }
 
         /**
          * OpenID-related security properties. Required for allowing people to
@@ -1167,12 +1166,12 @@ public class SpallocProperties {
         @NotNull
         @Valid
         public OpenIDProperties getOpenid() {
-                  return openid;
-            }
+            return openid;
+        }
 
         void setOpenid(OpenIDProperties openid) {
-                  this.openid = openid;
-            }
+            this.openid = openid;
+        }
     }
 
     /**
@@ -1217,7 +1216,7 @@ public class SpallocProperties {
          * @param truststorePassword
          *            How to unlock the truststore.
          * @param introspectionUris
-         *                   Map of introspection URIs for different issuers.
+         *               Map of introspection URIs for different issuers.
          */
         @SuppressWarnings("checkstyle:ParameterNumber")
         @ConstructorBinding
@@ -1243,12 +1242,12 @@ public class SpallocProperties {
          * @return Whether to enable OIDC authentication.
          */
         public boolean isEnable() {
-                  return enable;
-            }
+            return enable;
+        }
 
         void setEnable(boolean enable) {
-                  this.enable = enable;
-            }
+            this.enable = enable;
+        }
 
         /**
          * Prefix for user names originating from OpenID auto-registration. Not
@@ -1259,12 +1258,12 @@ public class SpallocProperties {
          */
         @NotNull
         public String getUsernamePrefix() {
-              return usernamePrefix;
+            return usernamePrefix;
         }
 
         void setUsernamePrefix(String usernamePrefix) {
-                  this.usernamePrefix = usernamePrefix;
-            }
+            this.usernamePrefix = usernamePrefix;
+        }
 
         /**
          * What kind of truststore is it.
@@ -1273,11 +1272,11 @@ public class SpallocProperties {
          */
         @NotNull
         public String getTruststoreType() {
-              return truststoreType;
+            return truststoreType;
         }
 
         void setTruststoreType(String truststoreType) {
-              this.truststoreType = truststoreType;
+            this.truststoreType = truststoreType;
         }
 
         /**
@@ -1287,11 +1286,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Resource getTruststorePath() {
-              return truststorePath;
+            return truststorePath;
         }
 
         void setTruststorePath(Resource truststorePath) {
-              this.truststorePath = truststorePath;
+            this.truststorePath = truststorePath;
         }
 
         /**
@@ -1303,11 +1302,11 @@ public class SpallocProperties {
          */
         @NotNull
         public String getTruststorePassword() {
-              return truststorePassword;
+            return truststorePassword;
         }
 
         void setTruststorePassword(String truststorePassword) {
-              this.truststorePassword = truststorePassword;
+            this.truststorePassword = truststorePassword;
         }
 
         /**
@@ -1316,7 +1315,7 @@ public class SpallocProperties {
          * @return map of introspection URIs for different issuers
          */
         public Map<String, IntrospectionProperties> getIntrospectionUris() {
-              return introspectionUris;
+            return introspectionUris;
         }
 
         void setIntrospectionUris(
@@ -1351,61 +1350,61 @@ public class SpallocProperties {
          * @param usernameProperty
          *            The property name to use for the username.
          * @param tokenParameter
-         *                   The property name to use for the token.
+         *               The property name to use for the token.
          */
         @ConstructorBinding
         public IntrospectionProperties(@DefaultValue("") String uri,
-                    @DefaultValue("spring") IntrospectionType type,
-                    @DefaultValue("username") String usernameProperty,
-                    @DefaultValue("") String tokenParameter) {
-              this.uri = uri;
-              this.type = type;
-              this.usernameProperty = usernameProperty;
-              this.tokenParameter = tokenParameter;
+                @DefaultValue("spring") IntrospectionType type,
+                @DefaultValue("username") String usernameProperty,
+                @DefaultValue("") String tokenParameter) {
+            this.uri = uri;
+            this.type = type;
+            this.usernameProperty = usernameProperty;
+            this.tokenParameter = tokenParameter;
         }
 
         /**
          * {@return The introspection URI}
          */
         public String getUri() {
-              return uri;
+            return uri;
         }
 
         void setUri(String uri) {
-              this.uri = uri;
+            this.uri = uri;
         }
 
         /**
          * {@return The introspection type}
          */
         public IntrospectionType getType() {
-              return type;
+            return type;
         }
 
         void setType(IntrospectionType type) {
-              this.type = type;
+            this.type = type;
         }
 
         /**
          * {@return The property name to use for the username}
          */
         public String getUsernameProperty() {
-              return usernameProperty;
+            return usernameProperty;
         }
 
         void setUsernameProperty(String usernameProperty) {
-              this.usernameProperty = usernameProperty;
+            this.usernameProperty = usernameProperty;
         }
 
         /**
          * {@return The property name to use for the token}
          */
         public String getTokenParameter() {
-              return tokenParameter;
+            return tokenParameter;
         }
 
         void setTokenParameter(String tokenParameter) {
-              this.tokenParameter = tokenParameter;
+            this.tokenParameter = tokenParameter;
         }
     }
 
@@ -1493,11 +1492,11 @@ public class SpallocProperties {
          */
         @PositiveOrZero
         public int getDefaultQuota() {
-              return defaultQuota;
+            return defaultQuota;
         }
 
         void setDefaultQuota(int defaultQuota) {
-              this.defaultQuota = defaultQuota;
+            this.defaultQuota = defaultQuota;
         }
 
         /**
@@ -1507,11 +1506,11 @@ public class SpallocProperties {
          *         board-seconds.
          */
         public long getDefaultOrgQuota() {
-              return orgQuota;
+            return orgQuota;
         }
 
         void setDefaultOrgQuota(long orgQuota) {
-              this.orgQuota = orgQuota;
+            this.orgQuota = orgQuota;
         }
 
         /**
@@ -1521,11 +1520,11 @@ public class SpallocProperties {
          *         board-seconds.
          */
         public long getDefaultCollabQuota() {
-              return collabQuota;
+            return collabQuota;
         }
 
         void setDefaultCollabQuota(long collabQuota) {
-              this.collabQuota = collabQuota;
+            this.collabQuota = collabQuota;
         }
 
         /**
@@ -1534,11 +1533,11 @@ public class SpallocProperties {
          */
         @NotBlank
         public String getConsolidationSchedule() {
-              return consolidationSchedule;
+            return consolidationSchedule;
         }
 
         void setConsolidationSchedule(String consolidationSchedule) {
-              this.consolidationSchedule = consolidationSchedule;
+            this.consolidationSchedule = consolidationSchedule;
         }
 
         /**
@@ -1549,11 +1548,11 @@ public class SpallocProperties {
          * @return The URL of an NMPI server that deals with quota.
          */
         public String getNMPIUrl() {
-              return nmpiUrl;
+            return nmpiUrl;
         }
 
         void setNMPIUrl(String nmpiUrl) {
-              this.nmpiUrl = nmpiUrl;
+            this.nmpiUrl = nmpiUrl;
         }
 
         /**
@@ -1564,22 +1563,22 @@ public class SpallocProperties {
          * @return The API Key to use to access the NMPI server.
          */
         public String getNMPIApiKey() {
-              return nmpiApiKey;
+            return nmpiApiKey;
         }
 
         void setNMPIApiKey(String nmpiApiKey) {
-              this.nmpiApiKey = nmpiApiKey;
+            this.nmpiApiKey = nmpiApiKey;
         }
 
         /**
          * {@return The platform to look for on the NMPI server}
          */
         public String getNMPIPlaform() {
-              return nmpiPlatform;
+            return nmpiPlatform;
         }
 
         void setNMPIPlatform(String nmpiPlatform) {
-              this.nmpiPlatform = nmpiPlatform;
+            this.nmpiPlatform = nmpiPlatform;
         }
     }
 
@@ -1673,11 +1672,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getPeriod() {
-              return period;
+            return period;
         }
 
         void setPeriod(Duration period) {
-              this.period = period;
+            this.period = period;
         }
 
         /**
@@ -1685,7 +1684,7 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getProbeInterval() {
-              return probeInterval;
+            return probeInterval;
         }
 
         /**
@@ -1694,11 +1693,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getOffWaitTime() {
-              return offWaitTime;
+            return offWaitTime;
         }
 
         void setProbeInterval(Duration probeInterval) {
-              this.probeInterval = probeInterval;
+            this.probeInterval = probeInterval;
         }
 
         /**
@@ -1706,11 +1705,11 @@ public class SpallocProperties {
          */
         @Positive
         public int getPowerAttempts() {
-              return powerAttempts;
+            return powerAttempts;
         }
 
         void setPowerAttempts(int powerAttempts) {
-              this.powerAttempts = powerAttempts;
+            this.powerAttempts = powerAttempts;
         }
 
         /**
@@ -1718,11 +1717,11 @@ public class SpallocProperties {
          */
         @Positive
         public int getFpgaAttempts() {
-              return fpgaAttempts;
+            return fpgaAttempts;
         }
 
         void setFpgaAttempts(int fpgaAttempts) {
-              this.fpgaAttempts = fpgaAttempts;
+            this.fpgaAttempts = fpgaAttempts;
         }
 
         /**
@@ -1730,11 +1729,11 @@ public class SpallocProperties {
          *         correctly}
          */
         public boolean isFpgaReload() {
-              return fpgaReload;
+            return fpgaReload;
         }
 
         void setFpgaReload(boolean fpgaReload) {
-              this.fpgaReload = fpgaReload;
+            this.fpgaReload = fpgaReload;
         }
 
         /**
@@ -1748,11 +1747,11 @@ public class SpallocProperties {
          */
         @Positive
         public int getBuildAttempts() {
-              return buildAttempts;
+            return buildAttempts;
         }
 
         void setBuildAttempts(int value) {
-              this.buildAttempts = value;
+            this.buildAttempts = value;
         }
 
         /**
@@ -1761,11 +1760,11 @@ public class SpallocProperties {
          * @return Whether to use a dummy transceiver.
          */
         public boolean isDummy() {
-              return dummy;
+            return dummy;
         }
 
         void setDummy(boolean dummy) {
-              this.dummy = dummy;
+            this.dummy = dummy;
         }
     }
 
@@ -1810,33 +1809,33 @@ public class SpallocProperties {
          * {@return URL for creating a connection}
          */
         public String getJdbcUrl() {
-              return jdbcUrl;
+            return jdbcUrl;
         }
 
         void setJdbcUrl(String jdbcUrl) {
-              this.jdbcUrl = jdbcUrl;
+            this.jdbcUrl = jdbcUrl;
         }
 
         /**
          * {@return User name for the connection}
          */
         public String getUsername() {
-              return username;
+            return username;
         }
 
         void setUsername(String username) {
-              this.username = username;
+            this.username = username;
         }
 
         /**
          * {@return Password for the connection}
          */
         public String getPassword() {
-              return password;
+            return password;
         }
 
         void setPassword(String password) {
-              this.password = password;
+            this.password = password;
         }
     }
 
@@ -1955,7 +1954,7 @@ public class SpallocProperties {
             this.lockNoteThreshold = lockNoteThreshold;
             this.lockWarnThreshold = lockWarnThreshold;
             this.enableExpensiveTransactionDebugging =
-                enableExpensiveTransactionDebugging;
+                    enableExpensiveTransactionDebugging;
         }
 
         /**
@@ -1963,22 +1962,22 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getTimeout() {
-              return timeout;
+            return timeout;
         }
 
         void setTimeout(Duration timeout) {
-              this.timeout = timeout;
+            this.timeout = timeout;
         }
 
         /**
          * {@return Whether to send details of SQL-related exceptions to users}
          */
         public boolean isDebugFailures() {
-              return debugFailures;
+            return debugFailures;
         }
 
         void setDebugFailures(boolean debugFailures) {
-              this.debugFailures = debugFailures;
+            this.debugFailures = debugFailures;
         }
 
         /**
@@ -1993,11 +1992,11 @@ public class SpallocProperties {
         @Min(MIN_ANALYSIS)
         @Max(MAX_ANALYSIS)
         public int getAnalysisLimit() {
-              return analysisLimit;
+            return analysisLimit;
         }
 
         void setAnalysisLimit(int analysisLimit) {
-              this.analysisLimit = analysisLimit;
+            this.analysisLimit = analysisLimit;
         }
 
         /**
@@ -2012,11 +2011,11 @@ public class SpallocProperties {
          *         log on termination.
          */
         public final boolean isPerformanceLog() {
-              return performanceLog;
+            return performanceLog;
         }
 
         void setPerformanceLog(boolean log) {
-              this.performanceLog = log;
+            this.performanceLog = log;
         }
 
         /**
@@ -2028,11 +2027,11 @@ public class SpallocProperties {
          *  @return Whether, if the performance log is enabled
          */
         public final boolean isAutoExplain() {
-              return autoExplain;
+            return autoExplain;
         }
 
         void setAutoExplain(boolean flag) {
-              this.autoExplain = flag;
+            this.autoExplain = flag;
         }
 
         /**
@@ -2041,11 +2040,11 @@ public class SpallocProperties {
          */
         @Positive
         public final double getPerformanceThreshold() {
-              return performanceThreshold;
+            return performanceThreshold;
         }
 
         void setPerformanceThreshold(double threshold) {
-              this.performanceThreshold = threshold;
+            this.performanceThreshold = threshold;
         }
 
         /**
@@ -2053,11 +2052,11 @@ public class SpallocProperties {
          */
         @Positive
         public int getLockTries() {
-              return lockTries;
+            return lockTries;
         }
 
         void setLockTries(int lockTries) {
-              this.lockTries = lockTries;
+            this.lockTries = lockTries;
         }
 
         /**
@@ -2065,11 +2064,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getLockFailedDelay() {
-              return lockFailedDelay;
+            return lockFailedDelay;
         }
 
         void setLockFailedDelay(Duration value) {
-              this.lockFailedDelay = value;
+            this.lockFailedDelay = value;
         }
 
         /**
@@ -2077,11 +2076,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getLockNoteThreshold() {
-              return lockNoteThreshold;
+            return lockNoteThreshold;
         }
 
         void setLockNoteThreshold(Duration value) {
-              this.lockNoteThreshold = value;
+            this.lockNoteThreshold = value;
         }
 
         /**
@@ -2090,11 +2089,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getLockWarnThreshold() {
-              return lockWarnThreshold;
+            return lockWarnThreshold;
         }
 
         void setLockWarnThreshold(Duration value) {
-              this.lockWarnThreshold = value;
+            this.lockWarnThreshold = value;
         }
 
         /**
@@ -2102,11 +2101,11 @@ public class SpallocProperties {
          *         logging}
          */
         public boolean isEnableExpensiveTransactionDebugging() {
-              return enableExpensiveTransactionDebugging;
+            return enableExpensiveTransactionDebugging;
         }
 
         void setEnableExpensiveTransactionDebugging(boolean value) {
-              this.enableExpensiveTransactionDebugging = value;
+            this.enableExpensiveTransactionDebugging = value;
         }
     }
 
@@ -2212,7 +2211,7 @@ public class SpallocProperties {
                 @DefaultValue("2000ms") Duration receiveTimeout,
                 @DefaultValue("3s") Duration shutdownTimeout,
                 @DefaultValue("1m") Duration notifyWaitTime,
-                @DefaultValue("1m") Duration defaultKeepalive)
+                @DefaultValue("1m") Duration defaultKeepalive) {
             this.enable = enable;
             this.threadPoolSize = threadPoolSize;
             this.host = host;
@@ -2230,11 +2229,11 @@ public class SpallocProperties {
          *         interface on}
          */
         public boolean isEnable() {
-              return enable;
+            return enable;
         }
 
         void setEnable(boolean enable) {
-              this.enable = enable;
+            this.enable = enable;
         }
 
         /**
@@ -2243,11 +2242,11 @@ public class SpallocProperties {
          */
         @PositiveOrZero
         public int getThreadPoolSize() {
-              return threadPoolSize;
+            return threadPoolSize;
         }
 
         void setThreadPoolSize(int threadPoolSize) {
-              this.threadPoolSize = threadPoolSize;
+            this.threadPoolSize = threadPoolSize;
         }
 
         /**
@@ -2256,11 +2255,11 @@ public class SpallocProperties {
          */
         @NotBlank
         public String getHost() {
-              return host;
+            return host;
         }
 
         void setHost(String host) {
-              this.host = host;
+            this.host = host;
         }
 
         /**
@@ -2269,11 +2268,11 @@ public class SpallocProperties {
          */
         @TCPPort(ephemeral = false)
         public int getPort() {
-              return port;
+            return port;
         }
 
         void setPort(int port) {
-              this.port = port;
+            this.port = port;
         }
 
         /**
@@ -2285,19 +2284,19 @@ public class SpallocProperties {
          *         compatibility service with.
          */
         public String getServiceUser() {
-              return serviceUser;
+            return serviceUser;
         }
 
         void setServiceUser(String serviceUser) {
-              this.serviceUser = serviceUser;
+            this.serviceUser = serviceUser;
         }
 
         @Keep
         @AssertTrue(message = "a service username must be given "
-                    + "if the v1 service is enabled")
+                + "if the v1 service is enabled")
         private boolean isValidUserIfEnabled() {
-              return !enable
-                          || (nonNull(serviceUser) && !serviceUser.isBlank());
+            return !enable
+                    || (nonNull(serviceUser) && !serviceUser.isBlank());
         }
 
         /**
@@ -2309,19 +2308,19 @@ public class SpallocProperties {
          *         compatibility service against.
          */
         public String getServiceGroup() {
-              return serviceGroup;
+            return serviceGroup;
         }
 
         void setServiceGroup(String serviceUser) {
-              this.serviceGroup = serviceUser;
+            this.serviceGroup = serviceUser;
         }
 
         @Keep
         @AssertTrue(message = "a service group must be given "
-                    + "if the v1 service is enabled")
+                + "if the v1 service is enabled")
         private boolean isValidGroupIfEnabled() {
-              return !enable || (nonNull(serviceGroup)
-                          && !serviceGroup.isBlank());
+            return !enable || (nonNull(serviceGroup)
+                    && !serviceGroup.isBlank());
         }
 
         /**
@@ -2329,11 +2328,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getShutdownTimeout() {
-              return shutdownTimeout;
+            return shutdownTimeout;
         }
 
         void setShutdownTimeout(Duration value) {
-              this.shutdownTimeout = value;
+            this.shutdownTimeout = value;
         }
 
         /**
@@ -2346,11 +2345,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getReceiveTimeout() {
-              return receiveTimeout;
+            return receiveTimeout;
         }
 
         void setReceiveTimeout(Duration value) {
-              this.receiveTimeout = value;
+            this.receiveTimeout = value;
         }
 
         /**
@@ -2360,11 +2359,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getNotifyWaitTime() {
-              return notifyWaitTime;
+            return notifyWaitTime;
         }
 
         void setNotifyWaitTime(Duration value) {
-              this.notifyWaitTime = value;
+            this.notifyWaitTime = value;
         }
 
         /**
@@ -2372,11 +2371,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getDefaultKeepalive() {
-              return defaultKeepalive;
+            return defaultKeepalive;
         }
 
         void setDefaultKeepalive(Duration value) {
-              this.defaultKeepalive = value;
+            this.defaultKeepalive = value;
         }
     }
 
@@ -2413,22 +2412,22 @@ public class SpallocProperties {
          */
         @ConstructorBinding
         public ProxyProperties(@DefaultValue("true") boolean enable,
-                    @DefaultValue("false") boolean logWriteCounts,
-                    @DefaultValue("") String localHost) {
-              this.enable = enable;
-              this.logWriteCounts = logWriteCounts;
-              this.localHost = localHost;
+                @DefaultValue("false") boolean logWriteCounts,
+                @DefaultValue("") String localHost) {
+            this.enable = enable;
+            this.logWriteCounts = logWriteCounts;
+            this.localHost = localHost;
         }
 
         /**
          * {@return Whether to enable the UDP proxy subsystem}
          */
         public boolean isEnable() {
-              return enable;
+            return enable;
         }
 
         void setEnable(boolean enable) {
-              this.enable = enable;
+            this.enable = enable;
         }
 
         /**
@@ -2436,11 +2435,11 @@ public class SpallocProperties {
          *     read and written on each channel}
          */
         public boolean isLogWriteCounts() {
-              return logWriteCounts;
+            return logWriteCounts;
         }
 
         void setLogWriteCounts(boolean logWriteCounts) {
-              this.logWriteCounts = logWriteCounts;
+            this.logWriteCounts = logWriteCounts;
         }
 
         /**
@@ -2454,11 +2453,11 @@ public class SpallocProperties {
         @NotNull
         @IPAddress(emptyOK = true)
         public String getLocalHost() {
-              return localHost;
+            return localHost;
         }
 
         void setLocalHost(String localHost) {
-              this.localHost = localHost;
+            this.localHost = localHost;
         }
     }
 
@@ -2514,11 +2513,11 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getBlacklistPoll() {
-              return blacklistPoll;
+            return blacklistPoll;
         }
 
         void setBlacklistPoll(Duration blacklistPoll) {
-              this.blacklistPoll = blacklistPoll;
+            this.blacklistPoll = blacklistPoll;
         }
 
         /**
@@ -2526,12 +2525,12 @@ public class SpallocProperties {
          */
         @NotNull
         public Duration getBlacklistTimeout() {
-              return blacklistTimeout;
+            return blacklistTimeout;
         }
 
         void setBlacklistTimeout(Duration blacklistTimeout) {
-                  this.blacklistTimeout = blacklistTimeout;
-            }
+            this.blacklistTimeout = blacklistTimeout;
+        }
 
         /**
          * {@return How many board serial numbers to read from a full machine at
@@ -2539,11 +2538,11 @@ public class SpallocProperties {
          */
         @Positive
         public int getSerialReadBatchSize() {
-              return serialReadBatchSize;
+            return serialReadBatchSize;
         }
 
         void setSerialReadBatchSize(int serialReadBatchSize) {
-              this.serialReadBatchSize = serialReadBatchSize;
+            this.serialReadBatchSize = serialReadBatchSize;
         }
 
         /**
@@ -2552,11 +2551,11 @@ public class SpallocProperties {
          */
         @Positive
         public int getBlacklistReadBatchSize() {
-              return blacklistReadBatchSize;
+            return blacklistReadBatchSize;
         }
 
         void setBlacklistReadBatchSize(int blacklistReadBatchSize) {
-              this.blacklistReadBatchSize = blacklistReadBatchSize;
+            this.blacklistReadBatchSize = blacklistReadBatchSize;
         }
     }
 }
