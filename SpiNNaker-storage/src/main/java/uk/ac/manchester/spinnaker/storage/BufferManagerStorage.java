@@ -258,7 +258,7 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
          *
          */
         public Region(HasCoreLocation core, int regionIndex,
-                      MemoryLocation startLocation, int size, boolean isRecording) {
+                MemoryLocation startLocation, int size, boolean isRecording) {
             this.core = core.asCoreLocation();
             this.regionIndex = regionIndex;
             realSize = size;
