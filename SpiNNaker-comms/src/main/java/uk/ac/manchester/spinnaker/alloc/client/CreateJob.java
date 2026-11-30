@@ -122,175 +122,6 @@ public final class CreateJob {
         }
     }
 
-    /**
-     * Used when asking for a specific board.
-     */
-    public static final class SpecificBoard {
-        @ValidTriadX
-        private Integer x;
-
-        @ValidTriadY
-        private Integer y;
-
-        @ValidTriadZ
-        private Integer z;
-
-        @ValidCabinetNumber
-        private Integer cabinet;
-
-        @ValidFrameNumber
-        private Integer frame;
-
-        @ValidBoardNumber
-        private Integer board;
-
-        @IPAddress(nullOK = true)
-        private String address;
-
-        /**
-         * Make an untargeted instance. You must set either the triad triple (x,
-         * y, z), the physical triple (cabinet, frame, board) or the IP address
-         * to use this object.
-         */
-        public SpecificBoard() {
-        }
-
-        private SpecificBoard(boolean type, int a, int b, int c) {
-            if (type) {
-                x = a;
-                y = b;
-                z = c;
-            } else {
-                cabinet = a;
-                frame = b;
-                board = c;
-            }
-        }
-
-        private SpecificBoard(String addr) {
-            address = addr;
-        }
-
-        /**
-         * {@return The triad X coordinate}
-         */
-        public Integer getX() {
-            return x;
-        }
-
-        /**
-         * Sets the triad x coordinate.
-         *
-         * @param x
-         *            The triad X coordinate.
-         */
-        public void setX(Integer x) {
-            this.x = x;
-        }
-
-        /**
-         * {@return The triad y coordinate}
-         */
-        public Integer getY() {
-            return y;
-        }
-
-        /**
-         * Sets the triad Y coordinate.
-         *
-         * @param y
-         *            The triad Y coordinate.
-         */
-        public void setY(Integer y) {
-            this.y = y;
-        }
-
-        /**
-         * {@return The triad Z coordinate}
-         */
-        public Integer getZ() {
-            return z;
-        }
-
-        /**
-         * Sets the triad z coordinate.
-         *
-         * @param z
-         *            The triad Z coordinate.
-         */
-        public void setZ(Integer z) {
-            this.z = z;
-        }
-
-        /**
-         * {@return The cabinet number}
-         */
-        public Integer getCabinet() {
-            return cabinet;
-        }
-
-        /**
-         * Sets the cabinet number.
-         *
-         * @param cabinet
-         *            The cabinet number.
-         */
-        public void setCabinet(Integer cabinet) {
-            this.cabinet = cabinet;
-        }
-
-        /**
-         * {@return The frame number}
-         */
-        public Integer getFrame() {
-            return frame;
-        }
-
-        /**
-         * Sets the frame number.
-         *
-         * @param frame
-         *            The frame number.
-         */
-        public void setFrame(Integer frame) {
-            this.frame = frame;
-        }
-
-        /**
-         * {@return The board number}
-         */
-        public Integer getBoard() {
-            return board;
-        }
-
-        /**
-         * Sets the board number.
-         *
-         * @param board
-         *            The board number.
-         */
-        public void setBoard(Integer board) {
-            this.board = board;
-        }
-
-        /**
-         * {@return The board IP address}
-         */
-        public String getAddress() {
-            return address;
-        }
-
-        /**
-         * Sets the boards IP address.
-         *
-         * @param address
-         *            The board IP address.
-         */
-        public void setAddress(String address) {
-            this.address = address;
-        }
-    }
-
     // TODO Support a request for dimensions rooted at a board
 
     /**
@@ -626,5 +457,174 @@ public final class CreateJob {
      */
     public void setNmpiJobId(Integer nmpiJobId) {
         this.nmpiJobId = nmpiJobId;
+    }
+
+    /**
+     * Used when asking for a specific board.
+     */
+    public static final class SpecificBoard {
+        @ValidTriadX
+        private Integer x;
+
+        @ValidTriadY
+        private Integer y;
+
+        @ValidTriadZ
+        private Integer z;
+
+        @ValidCabinetNumber
+        private Integer cabinet;
+
+        @ValidFrameNumber
+        private Integer frame;
+
+        @ValidBoardNumber
+        private Integer board;
+
+        @IPAddress(nullOK = true)
+        private String address;
+
+        /**
+         * Make an untargeted instance. You must set either the triad triple (x,
+         * y, z), the physical triple (cabinet, frame, board) or the IP address
+         * to use this object.
+         */
+        public SpecificBoard() {
+        }
+
+        private SpecificBoard(boolean type, int a, int b, int c) {
+            if (type) {
+                x = a;
+                y = b;
+                z = c;
+            } else {
+                cabinet = a;
+                frame = b;
+                board = c;
+            }
+        }
+
+        private SpecificBoard(String addr) {
+            address = addr;
+        }
+
+        /**
+         * {@return The triad X coordinate}
+         */
+        public Integer getX() {
+            return x;
+        }
+
+        /**
+         * Sets the triad x coordinate.
+         *
+         * @param x
+         *            The triad X coordinate.
+         */
+        public void setX(Integer x) {
+            this.x = x;
+        }
+
+        /**
+         * {@return The triad y coordinate}
+         */
+        public Integer getY() {
+            return y;
+        }
+
+        /**
+         * Sets the triad Y coordinate.
+         *
+         * @param y
+         *            The triad Y coordinate.
+         */
+        public void setY(Integer y) {
+            this.y = y;
+        }
+
+        /**
+         * {@return The triad Z coordinate}
+         */
+        public Integer getZ() {
+            return z;
+        }
+
+        /**
+         * Sets the triad z coordinate.
+         *
+         * @param z
+         *            The triad Z coordinate.
+         */
+        public void setZ(Integer z) {
+            this.z = z;
+        }
+
+        /**
+         * {@return The cabinet number}
+         */
+        public Integer getCabinet() {
+            return cabinet;
+        }
+
+        /**
+         * Sets the cabinet number.
+         *
+         * @param cabinet
+         *            The cabinet number.
+         */
+        public void setCabinet(Integer cabinet) {
+            this.cabinet = cabinet;
+        }
+
+        /**
+         * {@return The frame number}
+         */
+        public Integer getFrame() {
+            return frame;
+        }
+
+        /**
+         * Sets the frame number.
+         *
+         * @param frame
+         *            The frame number.
+         */
+        public void setFrame(Integer frame) {
+            this.frame = frame;
+        }
+
+        /**
+         * {@return The board number}
+         */
+        public Integer getBoard() {
+            return board;
+        }
+
+        /**
+         * Sets the board number.
+         *
+         * @param board
+         *            The board number.
+         */
+        public void setBoard(Integer board) {
+            this.board = board;
+        }
+
+        /**
+         * {@return The board IP address}
+         */
+        public String getAddress() {
+            return address;
+        }
+
+        /**
+         * Sets the boards IP address.
+         *
+         * @param address
+         *            The board IP address.
+         */
+        public void setAddress(String address) {
+            this.address = address;
+        }
     }
 }

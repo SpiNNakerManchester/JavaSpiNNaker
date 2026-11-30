@@ -338,15 +338,6 @@ public class FastDataIn implements AutoCloseable {
         connection.send(tellDataIn(transactionId));
     }
 
-    /**
-     * Contains flags for seen missing sequence numbers.
-     */
-    private static final class SeenFlags {
-        private boolean seenEnd;
-
-        private boolean seenAll;
-    }
-
     private SDPHeader header() {
         return new SDPHeader(REPLY_NOT_EXPECTED, new SDPLocation(gathererCore),
                 GATHERER_DATA_SPEED_UP.value);
@@ -444,6 +435,15 @@ public class FastDataIn implements AutoCloseable {
      */
     static int computeNumPackets(ByteBuffer data) {
         return ceildiv(data.remaining(), DATA_IN_FULL_PACKET_WITH_KEY);
+    }
+
+    /**
+     * Contains flags for seen missing sequence numbers.
+     */
+    private static final class SeenFlags {
+        private boolean seenEnd;
+
+        private boolean seenAll;
     }
 
     /**

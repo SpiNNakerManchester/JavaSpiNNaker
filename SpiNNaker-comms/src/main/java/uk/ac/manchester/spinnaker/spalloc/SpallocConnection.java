@@ -445,6 +445,11 @@ public abstract class SpallocConnection implements Closeable {
         }
     }
 
+    @Override
+    public String toString() {
+        return addr + " dead: " + dead + "  " + defaultTimeout;
+    }
+
     /**
      * Subclass of Socket to encapsulate reading and writing text by lines. This
      * handles all buffering internally, locking that close to the socket
@@ -470,10 +475,5 @@ public abstract class SpallocConnection implements Closeable {
             }
             return br;
         }
-    }
-
-    @Override
-    public String toString() {
-        return addr + " dead: " + dead + "  " + defaultTimeout;
     }
 }

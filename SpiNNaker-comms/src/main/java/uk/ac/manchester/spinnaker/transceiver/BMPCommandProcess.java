@@ -298,70 +298,6 @@ class BMPCommandProcess {
         /** What request had the exception thrown for it. */
         private BMPRequest<?> errorRequest;
 
-        /** Per message record. */
-        private final class Request {
-            /** request in progress. */
-            private final BMPRequest<T> request;
-
-            /** payload of request in progress. */
-            private final ByteBuffer requestData;
-
-            /** callback function for response. */
-            private final Consumer<T> callback;
-
-            /** retry reason. */
-            private final List<String> retryReason = new ArrayList<>();
-
-            /** number of retries for the packet. */
-            private int retries = BMP_RETRIES;
-
-            private Request(BMPRequest<T> request, Consumer<T> callback) {
-                this.request = request;
-                this.requestData = request.getMessageData(connection.getChip());
-                this.callback = callback;
-            }
-
-            private Request(BMPRequest<T> request, int retries,
-                    Consumer<T> callback) {
-                this(request, callback);
-                this.retries = retries;
-            }
-
-            private void send() throws IOException {
-                connection.send(requestData);
-            }
-
-            private void resend(String reason) throws IOException {
-                retries--;
-                retryReason.add(reason);
-                if (retryTracker != null) {
-                    retryTracker.retryNeeded();
-                }
-                requestData.rewind();
-                send();
-            }
-
-            private boolean hasRetries() {
-                return retries > 0;
-            }
-
-            private boolean allTimeoutFailures() {
-                return retryReason.stream().allMatch(TIMEOUT_TOKEN::equals);
-            }
-
-            private void parseReceivedResponse(SCPResultMessage msg)
-                    throws Exception {
-                var response = msg.parsePayload(request);
-                if (callback != null) {
-                    callback.accept(response);
-                }
-            }
-
-            private HasBMPLocation dest() {
-                return request.sdpHeader.getDestination();
-            }
-        }
-
         /**
          * Create a request handling pipeline.
          *
@@ -536,6 +472,70 @@ class BMPCommandProcess {
 
             // If the request can be retried, retry it
             req.resend(reason.toString());
+        }
+
+        /** Per message record. */
+        private final class Request {
+            /** request in progress. */
+            private final BMPRequest<T> request;
+
+            /** payload of request in progress. */
+            private final ByteBuffer requestData;
+
+            /** callback function for response. */
+            private final Consumer<T> callback;
+
+            /** retry reason. */
+            private final List<String> retryReason = new ArrayList<>();
+
+            /** number of retries for the packet. */
+            private int retries = BMP_RETRIES;
+
+            private Request(BMPRequest<T> request, Consumer<T> callback) {
+                this.request = request;
+                this.requestData = request.getMessageData(connection.getChip());
+                this.callback = callback;
+            }
+
+            private Request(BMPRequest<T> request, int retries,
+                            Consumer<T> callback) {
+                this(request, callback);
+                this.retries = retries;
+            }
+
+            private void send() throws IOException {
+                connection.send(requestData);
+            }
+
+            private void resend(String reason) throws IOException {
+                retries--;
+                retryReason.add(reason);
+                if (retryTracker != null) {
+                    retryTracker.retryNeeded();
+                }
+                requestData.rewind();
+                send();
+            }
+
+            private boolean hasRetries() {
+                return retries > 0;
+            }
+
+            private boolean allTimeoutFailures() {
+                return retryReason.stream().allMatch(TIMEOUT_TOKEN::equals);
+            }
+
+            private void parseReceivedResponse(SCPResultMessage msg)
+                    throws Exception {
+                var response = msg.parsePayload(request);
+                if (callback != null) {
+                    callback.accept(response);
+                }
+            }
+
+            private HasBMPLocation dest() {
+                return request.sdpHeader.getDestination();
+            }
         }
     }
 }

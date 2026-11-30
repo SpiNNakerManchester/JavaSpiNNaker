@@ -100,51 +100,6 @@ public abstract class UDPTransceiver implements Closeable {
         }
     }
 
-    private final class Pair<T> implements AutoCloseable {
-        private final UDPConnection<T> connection;
-
-        private ConnectionListener<T> listener;
-
-        Pair(UDPConnection<T> connection) {
-            this.connection = Objects.requireNonNull(connection);
-        }
-
-        private Pair(UDPConnection<T> connection, boolean register) {
-            this(connection);
-            if (register) {
-                addConnection(this.connection);
-            }
-        }
-
-        @SuppressWarnings("MustBeClosed")
-        synchronized void initListener(InetAddress addr,
-                MessageHandler<T> callback) {
-            if (listener == null) {
-                listener = new ConnectionListener<>(connection);
-                log.info("launching listener for {}:{}",
-                        connection.getLocalIPAddress(),
-                        connection.getLocalPort());
-                listener.start();
-                connectionsByPort.get(connection.getLocalPort()).put(addr,
-                        this);
-            }
-            listener.addCallback(callback);
-        }
-
-        InetAddress addr() {
-            return normalize(connection.getLocalIPAddress());
-        }
-
-        @Override
-        public synchronized void close() {
-            // Close the listener, not the connection
-            if (listener != null) {
-                listener.close();
-                listener = null;
-            }
-        }
-    }
-
     /**
      * Shut down any {@linkplain ConnectionListener listeners} registered for
      * the EIEIO connections. The connections are not closed; caller (or
@@ -323,6 +278,51 @@ public abstract class UDPTransceiver implements Closeable {
     public final EIEIOConnection registerEIEIOListener(
             EIEIOMessageHandler callback) throws IOException {
         return registerEIEIOListener(callback, 0, null);
+    }
+
+    private final class Pair<T> implements AutoCloseable {
+        private final UDPConnection<T> connection;
+
+        private ConnectionListener<T> listener;
+
+        Pair(UDPConnection<T> connection) {
+            this.connection = Objects.requireNonNull(connection);
+        }
+
+        private Pair(UDPConnection<T> connection, boolean register) {
+            this(connection);
+            if (register) {
+                addConnection(this.connection);
+            }
+        }
+
+        @SuppressWarnings("MustBeClosed")
+        synchronized void initListener(InetAddress addr,
+                                       MessageHandler<T> callback) {
+            if (listener == null) {
+                listener = new ConnectionListener<>(connection);
+                log.info("launching listener for {}:{}",
+                        connection.getLocalIPAddress(),
+                        connection.getLocalPort());
+                listener.start();
+                connectionsByPort.get(connection.getLocalPort()).put(addr,
+                        this);
+            }
+            listener.addCallback(callback);
+        }
+
+        InetAddress addr() {
+            return normalize(connection.getLocalIPAddress());
+        }
+
+        @Override
+        public synchronized void close() {
+            // Close the listener, not the connection
+            if (listener != null) {
+                listener.close();
+                listener = null;
+            }
+        }
     }
 
     private Optional<Pair<EIEIOMessage<? extends EIEIOHeader>>> lookup(

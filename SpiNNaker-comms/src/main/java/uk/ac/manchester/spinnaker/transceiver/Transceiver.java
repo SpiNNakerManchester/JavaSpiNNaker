@@ -1476,88 +1476,6 @@ public class Transceiver extends UDPTransceiver
         return get(new CountState(appID, state));
     }
 
-    /**
-     * The guardian of the flood lock. Also the lock around that piece of global
-     * state.
-     *
-     * @see ExecuteLock
-     */
-    private static final class FloodLock {
-        private int count = 0;
-
-        /**
-         * Wait for the system to be ready to perform a flood fill. Must only
-         * ever be called with this object already locked.
-         *
-         * @throws InterruptedException
-         *             If the wait is interrupted.
-         */
-        void waitForReady() throws InterruptedException {
-            while (count > 0) {
-                wait();
-            }
-        }
-
-        /**
-         * Increment the lock counter. Must only ever be called with this object
-         * already locked.
-         */
-        void increment() {
-            count++;
-        }
-
-        /**
-         * Decrement the lock counter. Must only ever be called with this object
-         * already locked.
-         */
-        void decrement() {
-            count--;
-            notifyAll();
-        }
-    }
-
-    /**
-     * Helper class that makes lock management for application launch a lot
-     * easier.
-     *
-     * @see FloodLock
-     */
-    private final class ExecuteLock implements AutoCloseable {
-        private final Semaphore lock;
-
-        /**
-         * Acquire the lock associated with a particular chip.
-         *
-         * @param chip
-         *            The chip we're talking about.
-         * @throws InterruptedException
-         *             If any waits to acquire locks are interrupted.
-         */
-        @MustBeClosed
-        ExecuteLock(HasChipLocation chip) throws InterruptedException {
-            var key = chip.asChipLocation();
-            synchronized (executeFloodLock) {
-                lock = chipExecuteLocks.computeIfAbsent(key,
-                        __ -> new Semaphore(1));
-            }
-            lock.acquire();
-            synchronized (executeFloodLock) {
-                executeFloodLock.increment();
-            }
-        }
-
-        /**
-         * Release the lock associated with a particular chip.
-         */
-        @Override
-        public void close() {
-            synchronized (executeFloodLock) {
-                lock.release();
-                executeFloodLock.decrement();
-            }
-        }
-    }
-
     @Override
     @ParallelSafe
     public void execute(HasChipLocation chip, Collection<Integer> processors,
@@ -2725,6 +2643,108 @@ public class Transceiver extends UDPTransceiver
         return bmpSelectors;
     }
 
+    @Override
+    protected void addConnection(Connection connection) {
+        this.allConnections.add(connection);
+    }
+
+    @Override
+    public void bind(BMPCoords bmp) {
+        boundBMP = bmp;
+    }
+
+    @Override
+    public BMPCoords getBoundBMP() {
+        return boundBMP;
+    }
+
+    @Override
+    public int pingBoard(String address) {
+        return Ping.ping(address);
+    }
+
+    /**
+     * The guardian of the flood lock. Also the lock around that piece of global
+     * state.
+     *
+     * @see ExecuteLock
+     */
+    private static final class FloodLock {
+        private int count = 0;
+
+        /**
+         * Wait for the system to be ready to perform a flood fill. Must only
+         * ever be called with this object already locked.
+         *
+         * @throws InterruptedException
+         *             If the wait is interrupted.
+         */
+        void waitForReady() throws InterruptedException {
+            while (count > 0) {
+                wait();
+            }
+        }
+
+        /**
+         * Increment the lock counter. Must only ever be called with this object
+         * already locked.
+         */
+        void increment() {
+            count++;
+        }
+
+        /**
+         * Decrement the lock counter. Must only ever be called with this object
+         * already locked.
+         */
+        void decrement() {
+            count--;
+            notifyAll();
+        }
+    }
+
+    /**
+     * Helper class that makes lock management for application launch a lot
+     * easier.
+     *
+     * @see FloodLock
+     */
+    private final class ExecuteLock implements AutoCloseable {
+        private final Semaphore lock;
+
+        /**
+         * Acquire the lock associated with a particular chip.
+         *
+         * @param chip
+         *            The chip we're talking about.
+         * @throws InterruptedException
+         *             If any waits to acquire locks are interrupted.
+         */
+        @MustBeClosed
+        ExecuteLock(HasChipLocation chip) throws InterruptedException {
+            var key = chip.asChipLocation();
+            synchronized (executeFloodLock) {
+                lock = chipExecuteLocks.computeIfAbsent(key,
+                        __ -> new Semaphore(1));
+            }
+            lock.acquire();
+            synchronized (executeFloodLock) {
+                executeFloodLock.increment();
+            }
+        }
+
+        /**
+         * Release the lock associated with a particular chip.
+         */
+        @Override
+        public void close() {
+            synchronized (executeFloodLock) {
+                lock.release();
+                executeFloodLock.decrement();
+            }
+        }
+    }
+
     /** A simple description of a connection to create. */
     public static final class ConnectionDescriptor {
         /** What host to talk to. */
@@ -2767,25 +2787,5 @@ public class Transceiver extends UDPTransceiver
             this.chip = chip.asChipLocation();
             this.portNumber = port;
         }
-    }
-
-    @Override
-    protected void addConnection(Connection connection) {
-        this.allConnections.add(connection);
-    }
-
-    @Override
-    public void bind(BMPCoords bmp) {
-        boundBMP = bmp;
-    }
-
-    @Override
-    public BMPCoords getBoundBMP() {
-        return boundBMP;
-    }
-
-    @Override
-    public int pingBoard(String address) {
-        return Ping.ping(address);
     }
 }
