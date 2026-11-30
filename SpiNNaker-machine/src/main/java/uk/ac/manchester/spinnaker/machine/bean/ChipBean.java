@@ -19,7 +19,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import static com.fasterxml.jackson.annotation.JsonFormat.Shape.ARRAY;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -29,8 +29,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /**
  * Descriptor used for converting JSON into a {@link Chip}.
- *
- * @author Christian-B
  */
 @JsonFormat(shape = ARRAY)
 @UsedInJavadocOnly(Chip.class)
@@ -75,20 +73,22 @@ public class ChipBean {
 		this.resources = resources;
 	}
 
-	/** @return Location of the chip. */
+	/**
+	 * {@return Location of the chip}
+	 */
 	public ChipLocation getLocation() {
 		return location;
 	}
 
 	/**
-	 * @return the resources
+	 * {@return the resources}
 	 */
 	public ChipResources getResources() {
 		return resources;
 	}
 
 	/**
-	 * @return the resources
+	 * {@return the resources}
 	 */
 	public ChipDetails getDetails() {
 		return details;

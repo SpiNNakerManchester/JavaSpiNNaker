@@ -1,4 +1,4 @@
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <html>
 <%--
@@ -8,7 +8,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
-    https://www.apache.org/licenses/LICENSE-2.0
+		https://www.apache.org/licenses/LICENSE-2.0
 
 Unless required by applicable law or agreed to in writing, software
 distributed under the License is distributed on an "AS IS" BASIS,
@@ -35,11 +35,11 @@ Build: ${ build }
 <sec:authorize access="hasRole('READER')">
 	<h2>SpiNNaker Machines</h2>
 	<p>
-		<a href="<c:url value="list_machines/"/>">List</a>
+		<a href="<c:url value="list_machines"/>">List</a>
 	</p>
 	<h2>SpiNNaker Jobs</h2>
 	<p>
-		<a href="<c:url value="list_jobs/"/>">List</a>
+		<a href="<c:url value="list_jobs"/>">List</a>
 	</p>
 </sec:authorize>
 

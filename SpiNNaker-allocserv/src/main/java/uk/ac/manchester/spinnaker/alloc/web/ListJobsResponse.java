@@ -22,7 +22,7 @@ import static uk.ac.manchester.spinnaker.utils.CollectionUtils.copy;
 import java.net.URI;
 import java.util.List;
 
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.UriInfo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -30,8 +30,6 @@ import uk.ac.manchester.spinnaker.alloc.allocator.SpallocAPI.Jobs;
 
 /**
  * The list of jobs.
- *
- * @author Donal Fellows
  */
 public final class ListJobsResponse {
 	/** The list of jobs, by URI. Clients should not construct these by hand. */
@@ -46,7 +44,9 @@ public final class ListJobsResponse {
 		jobs = copy(jc.ids().stream().map(b::build).collect(toList()));
 	}
 
-	/** @return URL of previous page when paging is used in this response. */
+	/**
+	 * {@return URL of previous page when paging is used in this response}
+	 */
 	@JsonInclude(value = NON_NULL)
 	public URI getPrev() {
 		return prev;
@@ -56,7 +56,9 @@ public final class ListJobsResponse {
 		this.prev = prev;
 	}
 
-	/** @return URL of next page when paging is used in this response. */
+	/**
+	 * {@return URL of next page when paging is used in this response}
+	 */
 	@JsonInclude(value = NON_NULL)
 	public URI getNext() {
 		return next;

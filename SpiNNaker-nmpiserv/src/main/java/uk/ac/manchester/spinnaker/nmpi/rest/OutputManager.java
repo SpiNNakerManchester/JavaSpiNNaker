@@ -15,48 +15,23 @@
  */
 package uk.ac.manchester.spinnaker.nmpi.rest;
 
-import static javax.ws.rs.core.MediaType.MEDIA_TYPE_WILDCARD;
-import static javax.ws.rs.core.MediaType.TEXT_PLAIN;
+import static jakarta.ws.rs.core.MediaType.MEDIA_TYPE_WILDCARD;
+import static jakarta.ws.rs.core.MediaType.TEXT_PLAIN;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Collection;
-import java.util.List;
-
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Response;
-
-import uk.ac.manchester.spinnaker.nmpi.model.job.nmpi.DataItem;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Response;
 
 /**
  * The REST API for the output manager.
  */
 @Path("/output")
 public interface OutputManager {
-	/**
-	 * Adds outputs to be hosted for a given id, returning a matching list of
-	 * URLs on which the files are hosted.
-	 *
-	 * @param projectId
-	 *            The id of the project
-	 * @param id
-	 *            The id of the job
-	 * @param rootFile
-	 *            The root directory containing all the files
-	 * @param outputs
-	 *            The files to add
-	 * @return A list of DataItem instances for adding to the job
-	 * @throws IOException
-	 *            If anything goes wrong.
-	 */
-	List<DataItem> addOutputs(String projectId, int id, File rootFile,
-			Collection<File> outputs) throws IOException;
 
 	/**
 	 * Gets a results file.

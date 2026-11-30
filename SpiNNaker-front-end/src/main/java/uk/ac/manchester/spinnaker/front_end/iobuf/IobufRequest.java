@@ -25,9 +25,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.Valid;
-import javax.validation.constraints.AssertTrue;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -39,15 +39,13 @@ import uk.ac.manchester.spinnaker.machine.CoreSubsets;
 /**
  * The request to read some IOBUFs off a SpiNNaker system.
  * Parses a JSON request in this format:
- * <pre>
+ * {@snippet :
  *   {
  *      "/some/path/abc.aplx": [ [0,0,1], [0,0,2], [0,0,3] ],
  *      "/some/path/def.aplx": [ [0,1,1], [0,1,2], [0,1,3] ],
  *      "/some/path/ghi.aplx": [ [1,0,1], [1,0,2], [0,0,4] ]
  *   }
- * </pre>
- *
- * @author Donal Fellows
+ * }
  */
 @JsonFormat(shape = OBJECT)
 @JsonAutoDetect(fieldVisibility = NONE)
@@ -55,6 +53,8 @@ public class IobufRequest {
 	private Map<@NotNull File, @Valid CoreSubsets> requestMap;
 
 	/**
+	 * Construct a request to read some IOBUFs.
+	 *
 	 * @param map
 	 *            A mapping from fully qualified filenames to an array of
 	 *            sub-arrays of integers, where each sub-array is three elements
@@ -99,8 +99,8 @@ public class IobufRequest {
 	}
 
 	/**
-	 * @return The mapping from executables to the cores on which they are
-	 *         running.
+	 * {@return The mapping from executables to the cores on which they are
+	 *         running}
 	 */
 	@JsonIgnore
 	public Map<File, CoreSubsets> getRequestDetails() {

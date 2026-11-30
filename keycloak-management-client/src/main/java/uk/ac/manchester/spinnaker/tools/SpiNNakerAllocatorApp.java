@@ -25,8 +25,6 @@ import org.keycloak.representations.idm.ClientRepresentation;
  * Information about the {@code SpiNNaker-allocserv} application. Note that this
  * information is only really usable by the administrator of the deployment at
  * Manchester.
- *
- * @author Donal Fellows
  */
 public interface SpiNNakerAllocatorApp {
 	/** The ID of the service. */
@@ -57,7 +55,7 @@ public interface SpiNNakerAllocatorApp {
 	/**
 	 * Create a proposed description of the service. From the wiki:
 	 *
-	 * <pre>
+	 * {@snippet :
 	 * # Send the creation request
 	 * curl -X POST OIDC_CLIENT_CREATE_URL \
 	 *  -H "Authorization: Bearer ${clb_dev_token}" \
@@ -86,7 +84,7 @@ public interface SpiNNakerAllocatorApp {
 	 *
 	 * # Pretty print the JSON response
 	 * json_pp;
-	 * </pre>
+	 * }
 	 *
 	 * @param clientId
 	 *            The client ID

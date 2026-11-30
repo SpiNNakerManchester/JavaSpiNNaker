@@ -21,8 +21,8 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.Collection;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 import uk.ac.manchester.spinnaker.machine.board.BMPBoard;
@@ -38,8 +38,6 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  * A transceiver where every operation (except the few mandatory ones) fails
  * with {@link UnsupportedOperationException}. A suitable base for partial
  * implementations.
- *
- * @author Donal Fellows
  */
 public abstract class UnimplementedBMPTransceiver
 		implements BMPTransceiverInterface {
@@ -208,5 +206,10 @@ public abstract class UnimplementedBMPTransceiver
 
 	@Override
 	public void close() throws IOException {
+	}
+
+	@Override
+	public int pingBoard(String address) {
+		throw new UnsupportedOperationException();
 	}
 }

@@ -30,9 +30,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.WebApplicationException;
+import jakarta.annotation.PostConstruct;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
 
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -265,7 +265,11 @@ public class NMPIQueueManagerV3 implements NMPIQueueManager {
 
 		final var outputData = new OutputData(REPOSITORY);
 		final var job = new JobDone(STATUS_FINISHED);
-		outputData.setFiles(outputs);
+		if (nonNull(outputs)) {
+			outputData.setFiles(outputs);
+		} else {
+			outputData.setFiles(List.of());
+		}
 		job.setOutputData(outputData);
 		job.setTimestampCompletion(new DateTime(UTC));
 		job.setProvenance(provenance);
@@ -315,7 +319,11 @@ public class NMPIQueueManagerV3 implements NMPIQueueManager {
 
 		final var job = new JobDone(STATUS_ERROR);
 		final var outputData = new OutputData(REPOSITORY);
-		outputData.setFiles(outputs);
+		if (nonNull(outputs)) {
+			outputData.setFiles(outputs);
+		} else {
+			outputData.setFiles(List.of());
+		}
 		job.setTimestampCompletion(new DateTime(UTC));
 		job.setOutputData(outputData);
 		job.setProvenance(provenance);

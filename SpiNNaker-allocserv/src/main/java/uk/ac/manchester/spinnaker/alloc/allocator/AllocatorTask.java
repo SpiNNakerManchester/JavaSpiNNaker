@@ -42,9 +42,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ScheduledFuture;
 import java.util.stream.Stream;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +55,7 @@ import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Service;
 
 import com.google.errorprone.annotations.RestrictedApi;
+import com.google.errorprone.annotations.concurrent.GuardedBy;
 
 import uk.ac.manchester.spinnaker.alloc.ForTestingOnly;
 import uk.ac.manchester.spinnaker.alloc.ServiceMasterControl;
@@ -87,6 +89,8 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 public class AllocatorTask extends DatabaseAwareBean
 		implements PowerController {
 	/**
+	 * The No Dictection.
+	 *
 	 * @see #setPower(Connection,int,PowerState)
 	 */
 	private static final EnumSet<Direction> NO_PERIMETER =
@@ -102,6 +106,9 @@ public class AllocatorTask extends DatabaseAwareBean
 	 * live jobs even on the big machine.
 	 */
 	private static final Integer NUMBER_OF_JOBS_TO_QUOTA_CHECK = 100000;
+
+	private static final String DESTROY_ON_POWER_ERROR =
+			"Error changing power state!  Please contact an administrator.";
 
 	@Autowired
 	private Epochs epochs;
@@ -122,15 +129,32 @@ public class AllocatorTask extends DatabaseAwareBean
 	private HistoricalDataProperties historyProps;
 
 	@Autowired
-	private ProxyRememberer rememberer;
+	private JobObjectRememberer rememberer;
 
 	@Autowired
 	private TaskScheduler scheduler;
+
+	@GuardedBy("itself")
+	private final List<ScheduledFuture<?>> futures = new ArrayList<>();
+
+	@GuardedBy("futures")
+	private ScheduledFuture<?> allocateFuture = null;
+
+	@GuardedBy("futures")
+	private boolean emergencyStop = false;
 
 	// Note can't be autowired as circular;
 	// instead set by setter in postconstruct of BMPController
 	private BMPController bmpController;
 
+	/**
+	 * Sets the BMP controller.
+	 *
+	 * Overides any previously set contrioller.
+	 *
+	 * @param bmpController
+	 *     Control to set.
+	 */
 	public void setBMPController(BMPController bmpController) {
 		this.bmpController = bmpController;
 	}
@@ -138,11 +162,14 @@ public class AllocatorTask extends DatabaseAwareBean
 	@PostConstruct
 	@SuppressWarnings("FutureReturnValueIgnored")
 	private void init() {
-		scheduler.scheduleAtFixedRate(() -> allocate(),	allocProps.getPeriod());
-		scheduler.scheduleAtFixedRate(() -> expireJobs(),
-				keepAliveProps.getExpiryPeriod());
-		scheduler.schedule(() -> tombstone(),
-				new CronTrigger(historyProps.getSchedule()));
+		synchronized (futures) {
+			futures.add(scheduler.scheduleAtFixedRate(() -> allocate(),
+					allocProps.getPeriod()));
+			futures.add(scheduler.scheduleAtFixedRate(() -> expireJobs(),
+					keepAliveProps.getExpiryPeriod()));
+			futures.add(scheduler.schedule(() -> tombstone(),
+					new CronTrigger(historyProps.getSchedule())));
+		}
 	}
 
 	/**
@@ -157,8 +184,18 @@ public class AllocatorTask extends DatabaseAwareBean
 	 */
 	public void updateJob(int jobId, JobState sourceState,
 			JobState targetState) {
-		scheduler.schedule(() -> updateJobNow(jobId, sourceState, targetState),
-				Instant.now());
+		synchronized (futures) {
+			// No need to update the job in emergency stop mode, as we are
+			// going to cancel them all!  This is non-critical though; anything
+			// that gets through here should be OK.
+			if (emergencyStop) {
+				log.warn("emergency stop; not updating job {}", jobId);
+				return;
+			}
+			scheduler.schedule(
+					() -> updateJobNow(jobId, sourceState, targetState),
+					Instant.now());
+		}
 	}
 
 	private void updateJobNow(int jobId, JobState sourceState,
@@ -182,47 +219,117 @@ public class AllocatorTask extends DatabaseAwareBean
 
 	private boolean update(int jobId, JobState sourceState,
 			JobState targetState, Connection c) {
-		try (var getNTasks = c.query(COUNT_CHANGES_FOR_JOB);
+		log.debug("Updating job {} from {} to {}", jobId, sourceState,
+				targetState);
+		try (var getChangeStatus = c.query(COUNT_CHANGES_FOR_JOB);
 				var setJobState = c.update(SET_STATE_PENDING);
-				var setJobDestroyed = c.update(SET_STATE_DESTROYED)) {
+				var setJobDestroyed = c.update(SET_STATE_DESTROYED);
+				var deleteChanges = c.update(DELETE_PENDING);
+				var deleteTask = c.update(DELETE_TASK)) {
 			// Count pending changes for this state change
-			var n = getNTasks.call1(row -> row.getInteger("n_changes"),
+			var status = getChangeStatus.call1(ChangeStatus::new,
 					jobId, sourceState, targetState).orElseThrow(
 							() -> new RuntimeException(
 									"Error counting job tasks"));
 
-			log.debug("Job {} has {} changes remaining", jobId, n);
+			log.debug("Job {} has {} changes remaining", jobId,
+					status.nChanges);
 
-			// If there are no more pending changes, set the job state to
-			// the target state
-			if (n == 0) {
-				log.debug("Job {} moving to state {}", jobId, targetState);
-				if (targetState == DESTROYED) {
-					int rows = setJobDestroyed.call(0, jobId);
-					if (rows != 1) {
-						log.warn("unexpected number of rows affected by "
-								+ "destroy in state update: {}", rows);
-					}
-					return rows > 0;
+			// If the remaining things are errors, react (if there are errors,
+			// eventually non-errors will be deleted)
+			if (status.nErrors > 0 && (status.nErrors == status.nChanges)) {
+				log.info("Job {} changes resulted in errors.", jobId);
+
+				// We can delete the changes now as we know the issues
+				deleteChanges.call(jobId, sourceState, targetState);
+
+				// If we are going to destroyed, we can mostly ignore errors,
+				// and similarly if we are going to queue it again anyway
+				if (targetState == DESTROYED || targetState == QUEUED) {
+					return true;
 				}
-				return setJobState.call(targetState, 0, jobId) > 0;
+
+				// If the job was ready before we tried to do this, we have to
+				// destroy the job with an error!
+				if (sourceState == READY) {
+					destroyJob(c, jobId, DESTROY_ON_POWER_ERROR);
+					return true;
+				}
+
+				// If the job was not ready, we need to re-queue and reallocate
+				// boards, but not if in emergency stop mode
+				synchronized (futures) {
+					if (emergencyStop) {
+						log.warn("emergency stop; not requeuing job {}", jobId);
+						return false;
+					}
+					// The power request will get through here, but will be
+					// stopped later.  This is a request for off anyway, so non
+					// critical.
+					scheduler.schedule(() -> setPower(jobId, OFF, QUEUED),
+							Instant.now());
+				}
+				return false;
+			} else if (status.nChanges > 0) {
+				// There are still changes happening - let them finish first
+				// even if there are errors as safer to do once everything
+				// is done.
+				return false;
 			}
-			return false;
+
+			// If there are no more pending changes and no errors,
+			// set the job state to the target state
+			log.debug("Job {} moving to state {}", jobId, targetState);
+
+			// If destroyed, we don't need to set the state as it will be gone
+			if (targetState == DESTROYED) {
+				int rows = setJobDestroyed.call(jobId);
+				if (rows != 1) {
+					log.warn("unexpected number of rows affected by "
+							+ "destroy in state update: {}", rows);
+				}
+				return rows > 0;
+
+			// If ready, we can now delete the job request too
+			} else if (targetState == READY) {
+				int rows = deleteTask.call(jobId);
+				if (rows != 1) {
+					log.warn("unexpected number of rows affected by ready in "
+							+ "state update: {}", rows);
+				}
+			}
+
+			return setJobState.call(targetState, jobId) > 0;
 		}
 	}
 
 	/**
+	 * Triggers a stop.
+	 */
+	public void emergencyStop() {
+		synchronized (futures) {
+			emergencyStop = true;
+			for (var future : futures) {
+				future.cancel(true);
+			}
+			if (allocateFuture != null) {
+				allocateFuture.cancel(true);
+			}
+		}
+		bmpController.emergencyStop();
+		destroyAllJobs();
+	}
+
+	/**
 	 * Helper class representing a rectangle of triads.
-	 *
-	 * @author Donal Fellows
 	 */
 	private static final class Rectangle {
-		final int width;
+		private final int width;
 
-		final int height;
+		private final int height;
 
 		/** Depth of rectangle. 1 or 3 */
-		final int depth;
+		private final int depth;
 
 		private Rectangle(int width, int height, int depth) {
 			this.width = width;
@@ -249,7 +356,13 @@ public class AllocatorTask extends DatabaseAwareBean
 	 * Ask for allocation to happen now.
 	 */
 	public void scheduleAllocateNow() {
-		scheduler.schedule(this::allocate, Instant.now());
+		synchronized (futures) {
+			if (emergencyStop) {
+				log.warn("emergency stop; not scheduling allocation");
+				return;
+			}
+			allocateFuture = scheduler.schedule(this::allocate, Instant.now());
+		}
 	}
 
 	/**
@@ -275,13 +388,24 @@ public class AllocatorTask extends DatabaseAwareBean
 	}
 
 	private class Perimeter {
-		int boardId;
+		private int boardId;
 
-		Direction direction;
+		private Direction direction;
 
 		Perimeter(Row row) {
 			boardId = row.getInt("board_id");
 			direction = row.getEnum("direction", Direction.class);
+		}
+	}
+
+	private class ChangeStatus {
+		private final int nChanges;
+
+		private final int nErrors;
+
+		ChangeStatus(Row row) {
+			nChanges = row.getInt("n_changes");
+			nErrors = row.getInt("n_errors");
 		}
 	}
 
@@ -340,9 +464,6 @@ public class AllocatorTask extends DatabaseAwareBean
 		/** Get the list of allocation tasks for jobs in a given state. */
 		private final Query getTasks;
 
-		/** Delete an allocation task. */
-		private final Update delete;
-
 		/** Find a single free board. */
 		private final Query findFreeBoard;
 
@@ -392,12 +513,11 @@ public class AllocatorTask extends DatabaseAwareBean
 			super(conn);
 			bumpImportance = conn.update(BUMP_IMPORTANCE);
 			getTasks = conn.query(getAllocationTasks);
-			delete = conn.update(DELETE_TASK);
 			findFreeBoard = conn.query(FIND_FREE_BOARD);
 			getRectangles = conn.query(findRectangle);
 			getRectangleAt = conn.query(findRectangleAt);
 			countConnectedBoards = conn.query(countConnected);
-			findSpecificBoard = conn.query(findLocation);
+			findSpecificBoard = conn.query(FIND_LOCATION);
 			getConnectedBoardIDs = conn.query(getConnectedBoards);
 			allocBoard = conn.update(ALLOCATE_BOARDS_BOARD);
 			allocJob = conn.update(ALLOCATE_BOARDS_JOB);
@@ -408,7 +528,6 @@ public class AllocatorTask extends DatabaseAwareBean
 			super.close();
 			bumpImportance.close();
 			getTasks.close();
-			delete.close();
 			findFreeBoard.close();
 			getRectangles.close();
 			getRectangleAt.close();
@@ -422,6 +541,7 @@ public class AllocatorTask extends DatabaseAwareBean
 
 	/** Encapsulates the queries and updates used in deletion. */
 	private final class DestroySQL extends PowerSQL {
+
 		/** Get basic information about a specific job. */
 		private final Query getJob = conn.query(GET_JOB);
 
@@ -449,25 +569,25 @@ public class AllocatorTask extends DatabaseAwareBean
 	}
 
 	private class AllocTask {
-		final int id;
+		private final int id;
 
-		final int importance;
+		private final int importance;
 
-		final int jobId;
+		private final int jobId;
 
-		final int machineId;
+		private final int machineId;
 
-		final Rectangle max;
+		private final Rectangle max;
 
-		final int maxDeadBoards;
+		private final int maxDeadBoards;
 
-		final Integer numBoards;
+		private final Integer numBoards;
 
-		final Integer width;
+		private final Integer width;
 
-		final Integer height;
+		private final Integer height;
 
-		final Integer root;
+		private final Integer root;
 
 		AllocTask(Row row) {
 			id = row.getInt("req_id");
@@ -532,13 +652,13 @@ public class AllocatorTask extends DatabaseAwareBean
 	 */
 	class Allocations {
 
-		/** The BMPs that have been affected by the allocations. **/
+		/** The BMPs that have been affected by the allocations. */
 		final Set<Integer> bmps = new HashSet<>();
 
-		/** The Machines that have been affected by the allocations. **/
+		/** The Machines that have been affected by the allocations. */
 		final Set<Integer> machines = new HashSet<>();
 
-		/** The jobs that have been affected by the allocations. **/
+		/** The jobs that have been affected by the allocations. */
 		final List<Integer> jobIds = new ArrayList<>();
 
 		Allocations() {
@@ -571,7 +691,7 @@ public class AllocatorTask extends DatabaseAwareBean
 		}
 
 		void updateBMPs() {
-			if (!bmps.isEmpty()) {
+			if (!bmps.isEmpty() && bmpController != null) {
 				// Poke the BMP controller to start looking!
 				log.debug("Triggering BMPs {}", bmps);
 				bmpController.triggerSearch(bmps);
@@ -595,7 +715,9 @@ public class AllocatorTask extends DatabaseAwareBean
 			int maxImportance = -1;
 			log.trace("Allocate running");
 			var allocations = new Allocations();
-			for (AllocTask task : sql.getTasks.call(AllocTask::new, QUEUED)) {
+			var tasks = sql.getTasks.call(AllocTask::new, QUEUED);
+			log.debug("allocate for {} tasks", tasks.size());
+			for (AllocTask task : tasks) {
 				if (task.importance > maxImportance) {
 					maxImportance = task.importance;
 				} else if (task.importance < maxImportance
@@ -714,17 +836,25 @@ public class AllocatorTask extends DatabaseAwareBean
 			return jobs.stream().filter(Objects::nonNull);
 		}
 
+		private Stream<Integer> nmpiJobs() {
+			return jobs().map(j -> j.nmpiJobId).filter(Objects::nonNull);
+		}
+
+		private Stream<Integer> nmpiSessions() {
+			return jobs().map(j -> j.nmpiSessionId).filter(Objects::nonNull);
+		}
+
 		/**
-		 * @return The number of job records to copy over to the historical
-		 *         database.
+		 * {@return The number of job records to copy over to the historical
+		 *         database}
 		 */
 		int numJobs() {
 			return jobs.size();
 		}
 
 		/**
-		 * @return The number of board allocation records to copy over to the
-		 *         historical database.
+		 * {@return The number of board allocation records to copy over to the
+		 *         historical database}
 		 */
 		int numAllocs() {
 			return allocs.size();
@@ -732,13 +862,13 @@ public class AllocatorTask extends DatabaseAwareBean
 	}
 
 	private class HistoricalAlloc {
-		int allocId;
+		private int allocId;
 
-		int jobId;
+		private int jobId;
 
-		int boardId;
+		private int boardId;
 
-		Instant allocTimestamp;
+		private Instant allocTimestamp;
 
 		HistoricalAlloc(Row row) {
 			allocId = row.getInt("alloc_id");
@@ -755,43 +885,47 @@ public class AllocatorTask extends DatabaseAwareBean
 	}
 
 	private class HistoricalJob {
-		int jobId;
+		private int jobId;
 
-		int machineId;
+		private int machineId;
 
-		String owner;
+		private String owner;
 
-		Instant createTimestamp;
+		private Instant createTimestamp;
 
-		int width;
+		private int width;
 
-		int height;
+		private int height;
 
-		int depth;
+		private int depth;
 
-		int allocatedRoot;
+		private int allocatedRoot;
 
-		Instant keepaliveInterval;
+		private Instant keepaliveInterval;
 
-		String keepaliveHost;
+		private String keepaliveHost;
 
-		String deathReason;
+		private String deathReason;
 
-		Instant deathTimestamp;
+		private Instant deathTimestamp;
 
-		byte[] originalRequest;
+		private byte[] originalRequest;
 
-		Instant allocationTimestamp;
+		private Instant allocationTimestamp;
 
-		int allocationSize;
+		private int allocationSize;
 
-		String machineName;
+		private String machineName;
 
-		String userName;
+		private String userName;
 
-		int groupId;
+		private int groupId;
 
-		String groupName;
+		private String groupName;
+
+		private Integer nmpiJobId;
+
+		private Integer nmpiSessionId;
 
 		HistoricalJob(Row row) {
 			jobId = row.getInt("job_id");
@@ -813,6 +947,8 @@ public class AllocatorTask extends DatabaseAwareBean
 			userName = row.getString("user_name");
 			groupId = row.getInt("group_id");
 			groupName = row.getString("group_name");
+			nmpiJobId = row.getInteger("nmpi_job_id");
+			nmpiSessionId = row.getInteger("nmpi_session_id");
 		}
 
 		Object[] args() {
@@ -821,7 +957,7 @@ public class AllocatorTask extends DatabaseAwareBean
 				width, height, depth, allocatedRoot, keepaliveInterval,
 				keepaliveHost, deathReason, deathTimestamp, originalRequest,
 				allocationTimestamp, allocationSize, machineName, userName,
-				groupId, groupName
+				groupId, groupName, nmpiJobId, nmpiSessionId
 			};
 		}
 	}
@@ -846,6 +982,8 @@ public class AllocatorTask extends DatabaseAwareBean
 				var readAllocs = conn.query(READ_HISTORICAL_ALLOCS);
 				var deleteJobs = conn.update(DELETE_JOB_RECORD);
 				var deleteAllocs = conn.update(DELETE_ALLOC_RECORD);
+				var deleteNMPIJob = conn.update(DELETE_NMPI_JOB);
+				var deleteNMPISession = conn.update(DELETE_NMPI_SESSION);
 				var writeJobs = histConn.update(WRITE_HISTORICAL_JOBS);
 				var writeAllocs = histConn.update(WRITE_HISTORICAL_ALLOCS)) {
 			var grace = historyProps.getGracePeriod();
@@ -857,6 +995,8 @@ public class AllocatorTask extends DatabaseAwareBean
 				copied.jobs().forEach((j) -> writeJobs.call(j.args()));
 			});
 			conn.transaction(() -> {
+				copied.nmpiJobs().forEach(deleteNMPIJob::call);
+				copied.nmpiSessions().forEach(deleteNMPISession::call);
 				copied.allocs().forEach((a) -> deleteAllocs.call(a.allocId));
 				copied.jobs().forEach((j) -> deleteJobs.call(j.jobId));
 			});
@@ -870,6 +1010,22 @@ public class AllocatorTask extends DatabaseAwareBean
 				id, execute(conn -> destroyJob(conn, id, reason)));
 		allocations.updateEpochs();
 		allocations.updateBMPs();
+	}
+
+	private void destroyAllJobs() {
+		var allocations = new Allocations();
+		allocations.jobIds.addAll(execute(conn -> {
+			try (var getAll = conn.query(GET_ALL_LIVE_JOBS);
+					var destroyAll = conn.update(DESTROY_ALL_LIVE_JOBS);
+					var killAllAllocs = conn.update(KILL_ALL_JOB_ALLOC_TASK)) {
+				var jobs = getAll.call(integer("job_id"));
+				killAllAllocs.call();
+				destroyAll.call(
+						"The machine has been shut down due to an emergency");
+				return jobs;
+			}
+		}));
+		allocations.updateEpochs();
 	}
 
 	/**
@@ -909,7 +1065,7 @@ public class AllocatorTask extends DatabaseAwareBean
 			return bmps;
 		} finally {
 			quotaManager.finishJob(id);
-			rememberer.killProxies(id);
+			rememberer.closeJob(id);
 		}
 	}
 
@@ -918,8 +1074,6 @@ public class AllocatorTask extends DatabaseAwareBean
 	 * Converts a number of boards into a close-to-square size to search for.
 	 * <p>
 	 * With the big machine's level of resources, that's good enough. For now.
-	 *
-	 * @author Donal Fellows
 	 */
 	private static final class DimensionEstimate {
 		/** The estimated width, in triads. */
@@ -991,7 +1145,9 @@ public class AllocatorTask extends DatabaseAwareBean
 			}
 		}
 
-		/** @return The estimated dimensions as a rectangle. */
+		/**
+		 * {@return The estimated dimensions as a rectangle}
+		 */
 		Rectangle getRect() {
 			return new Rectangle(width, height, TRIAD_DEPTH);
 		}
@@ -1170,19 +1326,8 @@ public class AllocatorTask extends DatabaseAwareBean
 		log.info("allocated {} boards to {}; issuing power up commands",
 				boardsToAllocate.size(), jobId);
 		// Any proxies that existed are now defunct; user must make anew
-		rememberer.killProxies(jobId);
+		rememberer.closeJob(jobId);
 		return setPower(sql, jobId, ON, READY);
-	}
-
-	/**
-	 * Reset a job after a failure on a BMP.
-	 *
-	 * @param jobId
-	 *            The identifier of the job to reset.
-	 */
-	@SuppressWarnings("FutureReturnValueIgnored")
-	public void resetPowerOnFailure(int jobId) {
-		scheduler.schedule(() -> setPower(jobId, OFF, QUEUED), Instant.now());
 	}
 
 	@Override
@@ -1273,7 +1418,7 @@ public class AllocatorTask extends DatabaseAwareBean
 		if (targetState == DESTROYED) {
 			log.debug("num changes for {} in destroy: {}", jobId, numPending);
 			log.info("destroying job {} after power change", jobId);
-			int rows = sql.setStateDestroyed.call(numPending, jobId);
+			int rows = sql.setStateDestroyed.call(jobId);
 			if (rows != 1) {
 				log.warn("unexpected number of jobs marked destroyed: {}",
 						rows);
@@ -1281,8 +1426,7 @@ public class AllocatorTask extends DatabaseAwareBean
 		} else {
 			log.debug("Num changes for target {}: {}", targetState, numPending);
 			sql.setStatePending.call(
-				numPending > 0 ? POWER : targetState,
-				numPending, jobId);
+				numPending > 0 ? POWER : targetState, jobId);
 		}
 
 		return bmps;
@@ -1319,12 +1463,21 @@ public class AllocatorTask extends DatabaseAwareBean
 		 * @return The BMPs updated by the expiry.
 		 */
 		Allocations expireJobs();
+
+		/**
+		 * Stop the allocator.
+		 */
+		void emergencyStop();
+
+		/**
+		 * Restart allocations after stopping, to allow more tests.
+		 */
+		void restartAfterStop();
 	}
 
 	/** Operations for testing historical database only. */
 	@ForTestingOnly
 	interface HistTestAPI {
-
 
 		/**
 		 * Implementation of {@link AllocatorTask#tombstone()}.
@@ -1335,16 +1488,16 @@ public class AllocatorTask extends DatabaseAwareBean
 	}
 
 	/**
+	 * testing method do not use.
+	 *
 	 * @param conn
 	 *            The DB connection
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	TestAPI getTestAPI(Connection conn) {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {
@@ -1363,21 +1516,36 @@ public class AllocatorTask extends DatabaseAwareBean
 			public Allocations expireJobs() {
 				return AllocatorTask.this.expireJobs(conn);
 			}
+
+			@Override
+			public void emergencyStop() {
+				AllocatorTask.this.emergencyStop();
+			}
+
+			@Override
+			public void restartAfterStop() {
+				synchronized (AllocatorTask.this.futures) {
+					AllocatorTask.this.emergencyStop = false;
+					AllocatorTask.this.futures.clear();
+					AllocatorTask.this.init();
+				}
+			}
 		};
 	}
 
 	/**
+	 * Testing method do not use.
+	 *
 	 * @param conn
 	 *            The DB connection
 	 * @param histConn
 	 *            The historical DB connection
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
+	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	HistTestAPI getHistTestAPI(Connection conn, Connection histConn) {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new HistTestAPI() {

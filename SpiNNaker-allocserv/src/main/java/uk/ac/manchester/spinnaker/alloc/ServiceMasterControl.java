@@ -29,8 +29,6 @@ import com.google.errorprone.annotations.concurrent.GuardedBy;
  * Control over general aspects of the service's manageability. Not exposed as
  * part of service because this includes the bits that shut the service off when
  * disabled.
- *
- * @author Donal Fellows
  */
 @Service("control")
 @ManagedResource("Spalloc:type=ServiceMasterControl,name=control")
@@ -56,7 +54,7 @@ public class ServiceMasterControl {
 	}
 
 	/**
-	 * @return Whether periodic tasks should not run.
+	 * {@return Whether periodic tasks should not run}
 	 */
 	@ManagedAttribute(description = "Whether periodic tasks should not run.")
 	public synchronized boolean isPaused() {
@@ -64,6 +62,8 @@ public class ServiceMasterControl {
 	}
 
 	/**
+	 * Sets whether periodic tasks should not run.
+	 *
 	 * @param paused
 	 *            Whether periodic tasks should not run.
 	 */
@@ -94,7 +94,7 @@ public class ServiceMasterControl {
 	}
 
 	/**
-	 * @return Whether to use dummy transceivers for talking to the BMPs.
+	 * {@return Whether to use dummy transceivers for talking to the BMPs}
 	 */
 	@ManagedAttribute(
 			description = "Whether the service actually talks to BMPs; "
@@ -104,6 +104,8 @@ public class ServiceMasterControl {
 	}
 
 	/**
+	 * Set whether to use dummy transceivers for talking to the BMPs.
+	 *
 	 * @param dummyBMP
 	 *            Whether to use dummy transceivers for talking to the BMPs.
 	 */

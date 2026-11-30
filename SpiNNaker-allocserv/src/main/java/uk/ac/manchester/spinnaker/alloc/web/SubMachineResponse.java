@@ -24,7 +24,7 @@ import static uk.ac.manchester.spinnaker.utils.CollectionUtils.copy;
 import java.net.URI;
 import java.util.List;
 
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.UriInfo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -34,8 +34,6 @@ import uk.ac.manchester.spinnaker.spalloc.messages.BoardCoordinates;
 
 /**
  * Describes an allocation of part of a machine to a job.
- *
- * @author Donal Fellows
  */
 public class SubMachineResponse {
 	/** Rectangle width. */

@@ -15,7 +15,7 @@
  */
 package uk.ac.manchester.spinnaker.alloc.web;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.errorprone.annotations.Immutable;
@@ -25,8 +25,6 @@ import uk.ac.manchester.spinnaker.alloc.model.PowerState;
 /**
  * Describes the current state of power of the machine (or at least the portion
  * of it allocated to a job), or a state that the user wants us to switch into.
- *
- * @author Donal Fellows
  */
 @Immutable
 public class MachinePower {
@@ -45,7 +43,9 @@ public class MachinePower {
 		this.power = power;
 	}
 
-	/** @return the machine power state */
+	/**
+	 * {@return the machine power state}
+	 */
 	public PowerState getPower() {
 		return power;
 	}

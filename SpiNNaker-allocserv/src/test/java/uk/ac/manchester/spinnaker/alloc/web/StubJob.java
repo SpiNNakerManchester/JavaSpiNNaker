@@ -15,6 +15,7 @@
  */
 package uk.ac.manchester.spinnaker.alloc.web;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -26,12 +27,16 @@ import uk.ac.manchester.spinnaker.alloc.model.JobState;
 import uk.ac.manchester.spinnaker.alloc.proxy.ProxyCore;
 import uk.ac.manchester.spinnaker.alloc.security.Permit;
 import uk.ac.manchester.spinnaker.machine.ChipLocation;
+import uk.ac.manchester.spinnaker.machine.CoreLocation;
+import uk.ac.manchester.spinnaker.machine.tags.IPTag;
+import uk.ac.manchester.spinnaker.protocols.FastDataIn;
+import uk.ac.manchester.spinnaker.protocols.download.Downloader;
+import uk.ac.manchester.spinnaker.transceiver.ProcessException;
+import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 
 /**
  * A job that just throws {@link UnsupportedOperationException} for every
  * operation. Subclass to add the behaviours you want.
- *
- * @author Donal Fellows
  */
 public abstract class StubJob implements Job {
 	@Override
@@ -51,6 +56,11 @@ public abstract class StubJob implements Job {
 
 	@Override
 	public void destroy(String reason) {
+		throw new UnsupportedOperationException();
+	}
+
+	@Override
+	public void setPower(boolean power) {
 		throw new UnsupportedOperationException();
 	}
 
@@ -136,6 +146,24 @@ public abstract class StubJob implements Job {
 
 	@Override
 	public void forgetProxy(ProxyCore proxy) {
+		throw new UnsupportedOperationException();
+	}
+
+
+	@Override
+	public TransceiverInterface getTransceiver() {
+		throw new UnsupportedOperationException();
+	}
+
+	@Override
+	public FastDataIn getFastDataIn(CoreLocation gathererCore, IPTag iptag)
+			throws ProcessException, IOException, InterruptedException {
+		throw new UnsupportedOperationException();
+	}
+
+	@Override
+	public Downloader getDownloader(IPTag iptag)
+			throws ProcessException, IOException, InterruptedException {
 		throw new UnsupportedOperationException();
 	}
 

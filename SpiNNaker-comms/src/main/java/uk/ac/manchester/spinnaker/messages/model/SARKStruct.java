@@ -25,32 +25,28 @@ import java.lang.annotation.Target;
 /**
  * A structure that has an equivalent in a structure in SARK (or SCAMP, or the
  * BMP).
- *
- * @author Donal Fellows
  */
 @Documented
 @Retention(SOURCE)
 @Target(TYPE)
 public @interface SARKStruct {
 	/**
-	 * @return The name of the struct in SARK.
+	 * {@return The name of the struct in SARK}
 	 */
 	String value();
 
 	/**
-	 * @return Which API contains the structure.
+	 * {@return Which API contains the structure}
 	 */
 	API api() default API.SARK;
 
 	/**
 	 * The supported APIs for mapped structures.
-	 *
-	 * @author Donal Fellows
 	 */
 	enum API {
 		/** This identifies a structure defined by SARK. */
 		SARK,
-		/** This identifies a structure defined by SC&amp;MP. */
+		/** This identifies a structure defined by SCAMP. */
 		SCAMP,
 		/** This identifies a structure defined by spin1_api. */
 		SPIN1API,

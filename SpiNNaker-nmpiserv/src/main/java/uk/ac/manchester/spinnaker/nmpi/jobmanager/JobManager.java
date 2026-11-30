@@ -24,10 +24,10 @@ import static java.util.Objects.nonNull;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.Executors.newScheduledThreadPool;
 import static java.util.stream.Collectors.toList;
-import static javax.ws.rs.core.Response.ok;
-import static javax.ws.rs.core.Response.Status.BAD_REQUEST;
-import static javax.ws.rs.core.Response.Status.INTERNAL_SERVER_ERROR;
-import static javax.ws.rs.core.Response.Status.NOT_FOUND;
+import static jakarta.ws.rs.core.Response.ok;
+import static jakarta.ws.rs.core.Response.Status.BAD_REQUEST;
+import static jakarta.ws.rs.core.Response.Status.INTERNAL_SERVER_ERROR;
+import static jakarta.ws.rs.core.Response.Status.NOT_FOUND;
 import static org.apache.commons.io.FileUtils.copyInputStreamToFile;
 import static org.apache.commons.io.FileUtils.forceDelete;
 import static org.apache.commons.io.FileUtils.forceMkdir;
@@ -48,11 +48,11 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
-import javax.ws.rs.InternalServerErrorException;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import jakarta.ws.rs.InternalServerErrorException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,7 +74,6 @@ import uk.ac.manchester.spinnaker.nmpi.model.machine.ChipCoordinates;
 import uk.ac.manchester.spinnaker.nmpi.model.machine.SpinnakerMachine;
 import uk.ac.manchester.spinnaker.nmpi.nmpi.NMPIQueueListener;
 import uk.ac.manchester.spinnaker.nmpi.nmpi.NMPIQueueManager;
-import uk.ac.manchester.spinnaker.nmpi.rest.OutputManager;
 import uk.ac.manchester.spinnaker.nmpi.status.StatusMonitorManager;
 
 /**
@@ -112,7 +111,7 @@ public class JobManager implements NMPIQueueListener, JobManagerInterface {
 
 	/** The output manager. */
 	@Autowired
-	private OutputManager outputManager;
+	private OutputManagerImpl outputManager;
 
 	/** The status updater. */
 	@Autowired
@@ -503,6 +502,20 @@ public class JobManager implements NMPIQueueListener, JobManagerInterface {
 		queueManager.appendJobLog(id, requireNonNull(logToAppend));
 	}
 
+	static void checkFileIsInFolder(final File folder, final File file) {
+		try {
+			if (!file.getCanonicalPath().startsWith(
+					folder.getCanonicalPath() + File.separator)) {
+				logger.error("File {} is not in required folder", file, folder);
+				throw new WebApplicationException(INTERNAL_SERVER_ERROR);
+			}
+		} catch (final IOException e) {
+			logger.error("Error checking if file {} is in required folder",
+					file, folder, e);
+			throw new WebApplicationException(INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	@Override
 	public void addOutput(final String projectId, final int id,
 			final String output, final InputStream input) {
@@ -521,7 +534,9 @@ public class JobManager implements NMPIQueueListener, JobManagerInterface {
 			throw new WebApplicationException(INTERNAL_SERVER_ERROR);
 		}
 
-		final var outputFile = new File(jobOutputTempFiles.get(id), output);
+		final var folder = jobOutputTempFiles.get(id);
+		final var outputFile = new File(folder, output);
+		checkFileIsInFolder(folder, outputFile);
 		try {
 			forceMkdirParent(outputFile);
 			copyInputStreamToFile(input, outputFile);
@@ -588,8 +603,8 @@ public class JobManager implements NMPIQueueListener, JobManagerInterface {
 				if (subNode instanceof ObjectNode) {
 					current = (ObjectNode) subNode;
 
-				// If the item exists and is not an ObjectNode, this is an
-				// error as a non-object can't contain values
+					// If the item exists and is not an ObjectNode, this is an
+					// error as a non-object can't contain values
 				} else {
 					add = false;
 					logger.warn("Could not add provenance item {} to job {}: "

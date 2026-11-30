@@ -25,7 +25,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import uk.ac.manchester.spinnaker.utils.DoubleMapIterable;
 import uk.ac.manchester.spinnaker.utils.MappableIterable;
@@ -38,7 +38,6 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  * @see <a href=
  *      "https://github.com/SpiNNakerManchester/SpiNNMachine/blob/master/spinn_machine/core_subsets.py">
  *      Python Version</a>
- * @author Christian-B
  */
 public final class CoreSubsets implements MappableIterable<CoreLocation> {
 	private final Map<@Valid ChipLocation,

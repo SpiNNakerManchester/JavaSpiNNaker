@@ -18,9 +18,9 @@ package uk.ac.manchester.spinnaker.alloc;
 import static com.fasterxml.jackson.databind.PropertyNamingStrategies.KEBAB_CASE;
 import static com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS;
 import static java.lang.System.setProperty;
-import static javax.ws.rs.core.MediaType.TEXT_PLAIN;
-import static javax.ws.rs.core.Response.status;
-import static javax.ws.rs.core.Response.Status.BAD_REQUEST;
+import static jakarta.ws.rs.core.MediaType.TEXT_PLAIN;
+import static jakarta.ws.rs.core.Response.status;
+import static jakarta.ws.rs.core.Response.Status.BAD_REQUEST;
 import static org.apache.cxf.message.Message.PROTOCOL_HEADERS;
 import static org.apache.cxf.phase.Phase.RECEIVE;
 import static org.apache.cxf.transport.http.AbstractHTTPDestination.HTTP_REQUEST;
@@ -33,15 +33,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.ServletRequest;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.ServletRequest;
 import javax.sql.DataSource;
-import javax.validation.ValidationException;
-import javax.ws.rs.ApplicationPath;
-import javax.ws.rs.core.Application;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-import javax.ws.rs.ext.Provider;
+import jakarta.validation.ValidationException;
+import jakarta.ws.rs.ApplicationPath;
+import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.Provider;
 
 import org.apache.cxf.bus.spring.SpringBus;
 import org.apache.cxf.endpoint.Server;
@@ -49,6 +49,7 @@ import org.apache.cxf.interceptor.Fault;
 import org.apache.cxf.jaxrs.JAXRSServerFactoryBean;
 import org.apache.cxf.jaxrs.openapi.OpenApiFeature;
 import org.apache.cxf.jaxrs.spring.JaxRsConfig;
+import org.apache.cxf.jaxrs.swagger.ui.SwaggerUiConfig;
 import org.apache.cxf.jaxrs.validation.JAXRSBeanValidationInInterceptor;
 import org.apache.cxf.message.Message;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
@@ -82,7 +83,7 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
+import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AllocatorProperties;
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AuthProperties;
@@ -101,7 +102,6 @@ import uk.ac.manchester.spinnaker.alloc.web.SpallocServiceAPI;
  * are no public methods in this class that can be called by non-framework code.
  *
  * @see SecurityConfig
- * @author Donal Fellows
  */
 @Import({JaxRsConfig.class, MvcConfig.class, SecurityConfig.class})
 @PropertySource("classpath:service.properties")
@@ -242,20 +242,23 @@ public class ServiceConfig extends Application {
 	 *            The CXF bus.
 	 * @param protocolCorrector
 	 *            How to correct the protocol
+	 * @param openApiFeature
+	 *            The Open API configuration
 	 * @return A factory instance
 	 */
 	@Bean
 	@Prototype
 	@Role(ROLE_INFRASTRUCTURE)
 	JAXRSServerFactoryBean rawFactory(SpringBus bus,
-			ProtocolUpgraderInterceptor protocolCorrector) {
+			ProtocolUpgraderInterceptor protocolCorrector,
+			OpenApiFeature openApiFeature) {
 		var factory = new JAXRSServerFactoryBean();
 		factory.setStaticSubresourceResolution(true);
 		factory.setAddress("/");
 		factory.setBus(bus);
 		factory.setProviders(List.of(
 				ctx.getBeansWithAnnotation(Provider.class).values()));
-		factory.setFeatures(List.of(new OpenApiFeature()));
+		factory.setFeatures(List.of(openApiFeature));
 		factory.setInInterceptors(List
 				.of(new JAXRSBeanValidationInInterceptor(), protocolCorrector));
 		return factory;
@@ -267,8 +270,6 @@ public class ServiceConfig extends Application {
 	 * SSL/TLS for us. In theory, CXF should do this itself; this is the kind of
 	 * obscure rubbish that frameworks are supposed to handle for us. In
 	 * practice, it doesn't. Yuck.
-	 *
-	 * @author Donal Fellows
 	 */
 	@Component
 	@Role(ROLE_SUPPORT)
@@ -325,6 +326,16 @@ public class ServiceConfig extends Application {
 		}
 	}
 
+	@Bean
+	OpenApiFeature openApiFeature() {
+		var openApiFeature = new OpenApiFeature();
+		openApiFeature.setSwaggerUiConfig(
+				new SwaggerUiConfig().url("openapi.json")
+				.queryConfigEnabled(false));
+		openApiFeature.setUseContextBasedConfig(true);
+		return openApiFeature;
+	}
+
 	/**
 	 * The JAX-RS interface. Note that this is only used when not in test mode.
 	 *
@@ -354,8 +365,6 @@ public class ServiceConfig extends Application {
 	 * ask for the current request session to help. An example of such a context
 	 * is in configuring the access control rules on the paths, which has to be
 	 * done prior to any message session existing.
-	 *
-	 * @author Donal Fellows
 	 */
 	@Component
 	@Role(ROLE_SUPPORT)
@@ -380,6 +389,22 @@ public class ServiceConfig extends Application {
 				prefix += "/";
 			}
 			prefix += "system/";
+			return prefix + suffix;
+		}
+
+		/**
+		 * Provides the base url.
+		 *
+		 * @param suffix
+		 *     End of the URL
+		 * @return
+		 *     Servlet path + "/" + the suffix
+		 */
+		public String baseUrl(String suffix) {
+			var prefix = mvcServletPath;
+			if (!prefix.endsWith("/")) {
+				prefix += "/";
+			}
 			return prefix + suffix;
 		}
 
@@ -472,8 +497,8 @@ public class ServiceConfig extends Application {
 	 * framework. Useful for debugging!
 	 */
 	private void logBeans() {
-		if (log.isDebugEnabled()) {
-			log.debug("beans defined: {}",
+		if (log.isTraceEnabled()) {
+			log.trace("beans defined: {}",
 					List.of(ctx.getBeanDefinitionNames()));
 		}
 	}

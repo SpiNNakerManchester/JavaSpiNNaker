@@ -19,9 +19,9 @@ import static java.util.Objects.nonNull;
 
 import java.util.List;
 
-import javax.validation.Valid;
-import javax.validation.constraints.AssertTrue;
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.errorprone.annotations.Keep;
@@ -37,8 +37,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
 
 /**
  * A request to report an issue with some boards.
- *
- * @author Donal Fellows
  */
 @SuppressWarnings("checkstyle:visibilitymodifier")
 public class IssueReportRequest {
@@ -109,7 +107,7 @@ public class IssueReportRequest {
 		}
 
 		/**
-		 * Does this represent a valid way of identifying a board?
+		 * Does this represent a valid way of identifying a board.
 		 *
 		 * @return Yes if at least one way of giving coordinates is valid.
 		 */

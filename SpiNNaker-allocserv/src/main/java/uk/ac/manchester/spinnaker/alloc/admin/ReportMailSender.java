@@ -19,7 +19,7 @@ import static java.util.Objects.nonNull;
 import static org.slf4j.LoggerFactory.getLogger;
 import static org.springframework.beans.factory.config.BeanDefinition.ROLE_SUPPORT;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,8 +34,6 @@ import uk.ac.manchester.spinnaker.alloc.SpallocProperties.ReportProperties;
 
 /**
  * Basic email sending service.
- *
- * @author Donal Fellows
  */
 @Component
 @Role(ROLE_SUPPORT)

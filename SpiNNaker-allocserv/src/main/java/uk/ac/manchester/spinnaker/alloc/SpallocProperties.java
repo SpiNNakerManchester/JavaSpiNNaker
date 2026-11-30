@@ -18,24 +18,23 @@ package uk.ac.manchester.spinnaker.alloc;
 import static java.util.Objects.nonNull;
 
 import java.io.File;
-import java.net.URI;
 import java.time.Duration;
-import java.util.Set;
+import java.util.Map;
 
 import javax.sql.DataSource;
-import javax.validation.Valid;
-import javax.validation.constraints.AssertTrue;
-import javax.validation.constraints.Email;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
-import javax.validation.constraints.PositiveOrZero;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.ConstructorBinding;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.core.io.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -49,17 +48,25 @@ import uk.ac.manchester.spinnaker.utils.validation.TCPPort;
 /**
  * Spalloc service management properties. These are all intended to be set via
  * the configuration file.
- *
- * @author Donal Fellows
  */
 @ConfigurationProperties("spalloc")
-@ConstructorBinding
 @Validated
 public class SpallocProperties {
+
+	/**
+	 * The type of Introspection to be used.
+	 */
+	public enum IntrospectionType {
+		/** Use the standard Spring introspection. */
+		SPRING,
+		/** Send the token to the URL to get the response. */
+		TOKEN
+	}
+
 	/** Path to the main database file. */
 	private File databasePath;
 
-	/** How long should long calls take before returning anyway? */
+	/** How long should long calls take before returning anyway. */
 	private Duration wait;
 
 	/**
@@ -99,6 +106,8 @@ public class SpallocProperties {
 	private DataSourceProperties datasource;
 
 	/**
+	 * Constructs Spalloc service management properties.
+	 *
 	 * @param databasePath
 	 *            Path to the main database file.
 	 * @param wait
@@ -135,6 +144,7 @@ public class SpallocProperties {
 	 *            The database connection configuration.
 	 */
 	@SuppressWarnings("checkstyle:ParameterNumber")
+	@ConstructorBinding
 	public SpallocProperties(//
 			@DefaultValue("spalloc.sqlite3") File databasePath,
 			@DefaultValue("30s") Duration wait,
@@ -191,7 +201,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * How long should long calls take before returning anyway?
+	 * How long should long calls take before returning anyway.
 	 *
 	 * @return Wait time.
 	 */
@@ -241,7 +251,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to historical data management.
+	 * {@return Properties relating to historical data management}
 	 */
 	@NotNull
 	@Valid
@@ -254,7 +264,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to job keep-alive messages.
+	 * {@return Properties relating to job keep-alive messages}
 	 */
 	@NotNull
 	@Valid
@@ -267,7 +277,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to the allocation engine.
+	 * {@return Properties relating to the allocation engine}
 	 */
 	@NotNull
 	@Valid
@@ -280,7 +290,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to authentication and authorization.
+	 * {@return Properties relating to authentication and authorization}
 	 */
 	@NotNull
 	@Valid
@@ -293,7 +303,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to the SDP proxying.
+	 * {@return Properties relating to the SDP proxying}
 	 */
 	@NotNull
 	@Valid
@@ -306,7 +316,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to quota management.
+	 * {@return Properties relating to quota management}
 	 */
 	@NotNull
 	@Valid
@@ -319,8 +329,8 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to low-level transceiver control and the
-	 *         BMPs.
+	 * {@return Properties relating to low-level transceiver control and the
+	 *         BMPs}
 	 */
 	@NotNull
 	@Valid
@@ -333,7 +343,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to the details of working with SQLite.
+	 * {@return Properties relating to the details of working with SQLite}
 	 */
 	@NotNull
 	@Valid
@@ -345,7 +355,9 @@ public class SpallocProperties {
 		this.sqlite = sqlite;
 	}
 
-	/** @return Properties relating to board issue reporting. */
+	/**
+	 * {@return Properties relating to board issue reporting}
+	 */
 	@NotNull
 	@Valid
 	public ReportProperties getReportEmail() {
@@ -357,7 +369,7 @@ public class SpallocProperties {
 	}
 
 	/**
-	 * @return Properties relating to the Spalloc v1 compatibility layer.
+	 * {@return Properties relating to the Spalloc v1 compatibility layer}
 	 */
 	@NotNull
 	@Valid
@@ -369,7 +381,9 @@ public class SpallocProperties {
 		this.compat = compat;
 	}
 
-	/** @return Properties relating to control of the overall machine state. */
+	/**
+	 * {@return Properties relating to control of the overall machine state.}
+	 */
 	@NotNull
 	@Valid
 	public StateControlProperties getStateControl() {
@@ -380,7 +394,9 @@ public class SpallocProperties {
 		this.stateCtrl = stateCtrl;
 	}
 
-	/** @return The database connection configuration. */
+	/**
+	 * {@return The database connection configuration}
+	 */
 	@NotNull
 	@Valid
 	public DataSourceProperties getDatasource() {
@@ -400,7 +416,7 @@ public class SpallocProperties {
 		private File path;
 
 		/**
-		 * How long after job completion should we wait before moving the data?
+		 * How long after job completion should we wait before moving the data.
 		 */
 		private Duration gracePeriod;
 
@@ -417,6 +433,8 @@ public class SpallocProperties {
 		private DataSourceProperties datasource;
 
 		/**
+		 * Constructs a data properties held for historic interest.
+		 *
 		 * @param path
 		 *            Path to the historical job database file. <em>Must be
 		 *            distinct from the main database!</em>
@@ -430,6 +448,7 @@ public class SpallocProperties {
 		 *            Database connection properties for the connection to the
 		 *            historical database.
 		 */
+		@ConstructorBinding
 		public HistoricalDataProperties(
 				@DefaultValue("spalloc-history.sqlite3") File path,
 				@DefaultValue("14d") Duration gracePeriod,
@@ -442,8 +461,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Path to the historical job database file. <em>Must be
-		 *         distinct from the main database!</em>
+		 * {@return Path to the historical job database file. <em>Must be
+		 *         distinct from the main database</em>}
 		 */
 		@NotNull
 		public File getPath() {
@@ -455,8 +474,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return How long after job completion should we wait before moving
-		 *         the data?
+		 * {@return How long after job completion should we wait before moving
+		 *         the data}
 		 */
 		@NotNull
 		public Duration getGracePeriod() {
@@ -468,8 +487,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Cron expression saying when to move completed jobs to the
-		 *         historical database.
+		 * {@return Cron expression saying when to move completed jobs to the
+		 *         historical database}
 		 */
 		@NotBlank
 		public String getSchedule() {
@@ -481,8 +500,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Database connection properties for the connection to the
-		 *         historical database.
+		 * {@return Database connection properties for the connection to the
+		 *         historical database}
 		 */
 		@Valid
 		public DataSourceProperties getDatasource() {
@@ -508,6 +527,8 @@ public class SpallocProperties {
 		private Duration max;
 
 		/**
+		 * Constructs the keepalive properties.
+		 *
 		 * @param expiryPeriod
 		 *            Time between runs of the keepalive-expiry algorithm.
 		 * @param min
@@ -515,6 +536,7 @@ public class SpallocProperties {
 		 * @param max
 		 *            Maximum keepalive period.
 		 */
+		@ConstructorBinding
 		public KeepaliveProperties(//
 				@DefaultValue("30s") Duration expiryPeriod,
 				@DefaultValue("30s") Duration min,
@@ -538,7 +560,9 @@ public class SpallocProperties {
 			this.expiryPeriod = expiryPeriod;
 		}
 
-		/** @return Minimum keepalive period. */
+		/**
+		 * {@return Minimum keepalive period}
+		 */
 		@NotNull
 		public Duration getMin() {
 			return min;
@@ -548,7 +572,9 @@ public class SpallocProperties {
 			this.min = min;
 		}
 
-		/** @return Maximum keepalive period. */
+		/**
+		 * {@return Maximum keepalive period}
+		 */
 		@NotNull
 		public Duration getMax() {
 			return max;
@@ -590,7 +616,13 @@ public class SpallocProperties {
 		/** Name of user that system-generated reports are done by. */
 		private String systemReportUser;
 
+		/** Command code to accept for an emergency shutdown. */
+		private String emergencyStopCommandCode;
+
 		/**
+		 * Constructs the configuration
+		 *     of the main resource allocation engine.
+		 *
 		 * @param period
 		 *            Time between runs of the main allocation algorithm.
 		 * @param importanceSpan
@@ -603,17 +635,22 @@ public class SpallocProperties {
 		 *            taken out of service.
 		 * @param systemReportUser
 		 *            Name of user that system-generated reports are done by.
+		 * @param emergencyStopCommandCode
+		 *           Command code to accept for an emergency stop.
 		 */
+		@ConstructorBinding
 		public AllocatorProperties(@DefaultValue("5s") Duration period,
 				@DefaultValue("10000") int importanceSpan,
 				@DefaultValue PriorityScale priorityScale,
 				@DefaultValue("2") int reportActionThreshold,
-				@DefaultValue("") String systemReportUser) {
+				@DefaultValue("") String systemReportUser,
+				@DefaultValue("REPLACE-ME") String emergencyStopCommandCode) {
 			this.period = period;
 			this.importanceSpan = importanceSpan;
 			this.priorityScale = priorityScale;
 			this.reportActionThreshold = reportActionThreshold;
 			this.systemReportUser = systemReportUser;
+			this.emergencyStopCommandCode = emergencyStopCommandCode;
 		}
 
 		/**
@@ -662,8 +699,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Number of reports of board problems at which the board is
-		 *         taken out of service.
+		 * {@return Number of reports of board problems at which the board is
+		 *         taken out of service}
 		 */
 		@Positive
 		public int getReportActionThreshold() {
@@ -674,7 +711,9 @@ public class SpallocProperties {
 			reportActionThreshold = threshold;
 		}
 
-		/** @return Name of user that system-generated reports are done by. */
+		/**
+		 * {@return Name of user that system-generated reports are done by}
+		 */
 		@NotNull
 		public String getSystemReportUser() {
 			return systemReportUser;
@@ -682,6 +721,18 @@ public class SpallocProperties {
 
 		void setSystemReportUser(String systemReportUser) {
 			this.systemReportUser = systemReportUser;
+		}
+
+		/**
+		 * {@return Command code to accept for an emergency stop}
+		 */
+		@NotBlank
+		public String getEmergencyStopCommandCode() {
+			return emergencyStopCommandCode;
+		}
+
+		void setEmergencyStopCommandCode(String emergencyStopCommandCode) {
+			this.emergencyStopCommandCode = emergencyStopCommandCode;
 		}
 	}
 
@@ -700,6 +751,8 @@ public class SpallocProperties {
 		private double specificBoard;
 
 		/**
+		 * Constructs the priority scales.
+		 *
 		 * @param size
 		 *            Priority scaling factor for jobs given by number of
 		 *            boards.
@@ -710,6 +763,7 @@ public class SpallocProperties {
 		 *            Priority scaling factor for jobs requiring a specific
 		 *            board.
 		 */
+		@ConstructorBinding
 		public PriorityScale(@DefaultValue("1.0") double size,
 				@DefaultValue("1.5") double dimensions,
 				@DefaultValue("65.0") double specificBoard) {
@@ -719,7 +773,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Priority scaling factor for jobs given by number of boards.
+		 * {@return Priority scaling factor for jobs given by number of boards}
 		 */
 		@Positive
 		public double getSize() {
@@ -731,8 +785,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Priority scaling factor for jobs given by rectangular
-		 *         dimensions.
+		 * {@return Priority scaling factor for jobs given by rectangular
+		 *         dimensions}
 		 */
 		@Positive
 		public double getDimensions() {
@@ -744,7 +798,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Priority scaling factor for jobs requiring a specific board.
+		 * {@return Priority scaling factor for jobs requiring a specific board}
 		 */
 		@Positive
 		public double getSpecificBoard() {
@@ -774,6 +828,8 @@ public class SpallocProperties {
 		private String subject;
 
 		/**
+		 * Constructs a report.
+		 *
 		 * @param send
 		 *            Whether to send an email about reported boards.
 		 * @param from
@@ -783,6 +839,7 @@ public class SpallocProperties {
 		 * @param subject
 		 *            The {@code Subject:} header.
 		 */
+		@ConstructorBinding
 		public ReportProperties(@DefaultValue("false") boolean send,
 				@DefaultValue("spalloc@localhost") String from,
 				@DefaultValue("root@localhost") String to,
@@ -793,7 +850,9 @@ public class SpallocProperties {
 			this.subject = subject;
 		}
 
-		/** @return Whether to send an email about reported boards. */
+		/**
+		 * {@return Whether to send an email about reported boards}
+		 */
 		public boolean isSend() {
 			return send;
 		}
@@ -802,7 +861,9 @@ public class SpallocProperties {
 			this.send = send;
 		}
 
-		/** @return The {@code From:} email address. */
+		/**
+		 * {@return The {@code From:} email address}
+		 */
 		@Email
 		public String getFrom() {
 			return from;
@@ -812,7 +873,9 @@ public class SpallocProperties {
 			from = address;
 		}
 
-		/** @return The {@code To:} email address. */
+		/**
+		 * {@return The {@code To:} email address}
+		 */
 		@Email
 		public String getTo() {
 			return to;
@@ -822,7 +885,9 @@ public class SpallocProperties {
 			to = address;
 		}
 
-		/** @return The {@code Subject:} header. */
+		/**
+		 * {@return The {@code Subject:} header}
+		 */
 		@NotBlank
 		public String getSubject() {
 			return subject;
@@ -888,7 +953,7 @@ public class SpallocProperties {
 		private Duration accountLockDuration;
 
 		/**
-		 * How often do we look for users to end their lock-out?
+		 * How often do we look for users to end their lock-out.
 		 */
 		private Duration unlockPeriod;
 
@@ -899,6 +964,8 @@ public class SpallocProperties {
 		private OpenIDProperties openid;
 
 		/**
+		 * Constructs authentication and authorization configuration.
+		 *
 		 * @param basic
 		 *            Whether to enable HTTP BASIC authentication. Useful for
 		 *            simple clients.
@@ -930,6 +997,7 @@ public class SpallocProperties {
 		 *            OpenID-related security properties. Required for allowing
 		 *            people to use HBP/EBRAINS identities.
 		 */
+		@ConstructorBinding
 		public AuthProperties(//
 				@DefaultValue("true") boolean basic,
 				@DefaultValue("SpallocService") String realm,
@@ -999,8 +1067,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Force a known local admin user to exist with a known
-		 *         password.
+		 * {@return Force a known local admin user to exist with a known
+		 *         password}
 		 */
 		public boolean isAddDummyUser() {
 			return addDummyUser;
@@ -1040,7 +1108,9 @@ public class SpallocProperties {
 			this.systemGroup = systemGroup;
 		}
 
-		/** @return Provide extra information to callers on auth failures. */
+		/**
+		 * {@return Provide extra information to callers on auth failures}
+		 */
 		public boolean isDebugFailures() {
 			return debugFailures;
 		}
@@ -1049,7 +1119,9 @@ public class SpallocProperties {
 			this.debugFailures = debugFailures;
 		}
 
-		/** @return Number of login failures before automatic lock-out. */
+		/**
+		 * {@return Number of login failures before automatic lock-out}
+		 */
 		@Positive
 		public int getMaxLoginFailures() {
 			return maxLoginFailures;
@@ -1059,7 +1131,9 @@ public class SpallocProperties {
 			this.maxLoginFailures = maxLoginFailures;
 		}
 
-		/** @return Length of time that automatic lock-out lasts. */
+		/**
+		 * {@return Length of time that automatic lock-out lasts}
+		 */
 		@NotNull
 		public Duration getAccountLockDuration() {
 			return accountLockDuration;
@@ -1070,7 +1144,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * How often do we look for users to end their lock-out?
+		 * How often do we look for users to end their lock-out.
 		 *
 		 * @return How often do we look for users to end their lock-out?
 		 */
@@ -1111,35 +1185,6 @@ public class SpallocProperties {
 		 */
 		private boolean enable;
 
-		/**
-		 * The root path of the OpenID 2 Discovery domain. Referred to elsewhere
-		 * in the configuration file.
-		 */
-		private String domain;
-
-		/**
-		 * The scopes desired. Referred to elsewhere in the configuration file.
-		 */
-		private Set<String> scopes;
-
-		/**
-		 * The application installation identity. Required for allowing people
-		 * to use HBP/EBRAINS identities.
-		 */
-		private String id;
-
-		/**
-		 * The application installation secret. Required for allowing people to
-		 * use HBP/EBRAINS identities.
-		 */
-		private String secret;
-
-		/** Location of the OpenID Opaque Token Introspection service. */
-		private String introspection;
-
-		/** Location of the OpenID User Info service. */
-		private String userinfo;
-
 		/** Prefix for user names originating from OpenID auto-registration. */
 		private String usernamePrefix;
 
@@ -1152,30 +1197,15 @@ public class SpallocProperties {
 		/** How to unlock the truststore. */
 		private String truststorePassword;
 
+		/** Map of introspection URIs for different issuers. */
+		private Map<String, IntrospectionProperties> introspectionUris;
+
 		/**
+		 * Constructs OpenID-related security properties.
+		 *
 		 * @param enable
 		 *            Whether to enable OIDC authentication. Required for
 		 *            allowing people to use HBP/EBRAINS identities.
-		 * @param domain
-		 *            The root path of the OpenID 2 Discovery domain. Referred
-		 *            to elsewhere in the configuration file.
-		 * @param scopes
-		 *            The scopes desired. Referred to elsewhere in the
-		 *            configuration file.
-		 * @param id
-		 *            The application installation identity. Required for
-		 *            allowing people to use HBP/EBRAINS identities.
-		 * @param secret
-		 *            The application installation secret. Required for allowing
-		 *            people to use HBP/EBRAINS identities.
-		 * @param introspection
-		 *            Location of the OpenID Opaque Token Introspection service.
-		 *            Resolved with respect to {@code domain} (if that is given
-		 *            and non-empty).
-		 * @param userinfo
-		 *            Location of the OpenID User Info service. Resolved with
-		 *            respect to {@code domain} (if that is given and
-		 *            non-empty).
 		 * @param usernamePrefix
 		 *            Prefix for user names originating from OpenID
 		 *            auto-registration.
@@ -1185,37 +1215,24 @@ public class SpallocProperties {
 		 *            Where the truststore is.
 		 * @param truststorePassword
 		 *            How to unlock the truststore.
+		 * @param introspectionUris
+		 * 		      Map of introspection URIs for different issuers.
 		 */
+		@SuppressWarnings("checkstyle:ParameterNumber")
+		@ConstructorBinding
 		public OpenIDProperties(@DefaultValue("false") boolean enable,
-				@DefaultValue("") String domain, //
-				Set<String> scopes, //
-				@DefaultValue("") String id, //
-				@DefaultValue("") String secret,
-				@DefaultValue("/") String introspection,
-				@DefaultValue("/") String userinfo,
 				@DefaultValue("openid.") String usernamePrefix,
 				@DefaultValue("PKCS12") String truststoreType,
-				@DefaultValue("classpath:/truststore.p12") //
+				@DefaultValue("classpath:/truststore.p12")
 				Resource truststorePath,
-				@DefaultValue("") String truststorePassword) {
+				@DefaultValue("") String truststorePassword,
+				Map<String, IntrospectionProperties> introspectionUris) {
 			this.enable = enable;
-			this.domain = domain;
-			this.setScopes(scopes != null ? scopes : Set.of());
-			this.id = id;
-			this.secret = secret;
-			this.introspection = resolve(domain, introspection);
-			this.userinfo = resolve(domain, userinfo);
 			this.usernamePrefix = usernamePrefix;
 			this.truststoreType = truststoreType;
 			this.truststorePath = truststorePath;
 			this.truststorePassword = truststorePassword;
-		}
-
-		private static String resolve(String base, String ref) {
-			if (base == null || base.isEmpty()) {
-				return null;
-			}
-			return URI.create(base).resolve(ref).toString();
+			this.introspectionUris = introspectionUris;
 		}
 
 		/**
@@ -1233,52 +1250,6 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * The application installation identity. Required for allowing people
-		 * to use HBP/EBRAINS identities.
-		 *
-		 * @return The application installation identity.
-		 */
-		public String getId() {
-			return id == null ? null : id.strip();
-		}
-
-		void setId(String id) {
-			this.id = id;
-		}
-
-		/**
-		 * The application installation secret. Required for allowing people to
-		 * use HBP/EBRAINS identities.
-		 *
-		 * @return The application installation secret.
-		 */
-		public String getSecret() {
-			return secret == null ? null : secret.strip();
-		}
-
-		void setSecret(String secret) {
-			this.secret = secret;
-		}
-
-		/**
-		 * Location of the OpenID Opaque Token Introspection service.
-		 *
-		 * @return The Introspection location.
-		 */
-		public String getIntrospection() {
-			return introspection;
-		}
-
-		/**
-		 * Location of the OpenID User Information service.
-		 *
-		 * @return The Userinfo location.
-		 */
-		public String getUserinfo() {
-			return userinfo;
-		}
-
-		/**
 		 * Prefix for user names originating from OpenID auto-registration. Not
 		 * a good idea to modify this frequently!
 		 *
@@ -1292,35 +1263,6 @@ public class SpallocProperties {
 
 		void setUsernamePrefix(String usernamePrefix) {
 			this.usernamePrefix = usernamePrefix;
-		}
-
-		/**
-		 * The root path of the OpenID 2 Discovery domain. Referred to elsewhere
-		 * in the configuration file.
-		 *
-		 * @return The root path of the OpenID 2 Discovery domain.
-		 */
-		@NotNull
-		public String getDomain() {
-			return domain;
-		}
-
-		void setDomain(String domain) {
-			this.domain = domain;
-		}
-
-		/**
-		 * The scopes desired. Referred to elsewhere in the configuration file.
-		 *
-		 * @return The OpenID scopes.
-		 */
-		@NotEmpty
-		public Set<String> getScopes() {
-			return scopes;
-		}
-
-		void setScopes(Set<String> scopes) {
-			this.scopes = scopes;
 		}
 
 		/**
@@ -1367,12 +1309,102 @@ public class SpallocProperties {
 			this.truststorePassword = truststorePassword;
 		}
 
-		@Keep
-		@AssertTrue(
-				message = "id and secret must be given if OpenID is enabled")
-		private boolean isValid() {
-			return !enable || (nonNull(id) && !id.isBlank()
-					&& nonNull(secret) && !secret.isBlank());
+		/**
+		 * Map of introspection URIs for different issuers.
+		 *
+		 * @return map of introspection URIs for different issuers
+		 */
+		public Map<String, IntrospectionProperties> getIntrospectionUris() {
+			return introspectionUris;
+		}
+
+		void setIntrospectionUris(
+				Map<String, IntrospectionProperties> introspectionUris) {
+			this.introspectionUris = introspectionUris;
+		}
+	}
+
+	/**
+	 * The introspection properties.
+	 */
+	public static class IntrospectionProperties {
+		/** The introspection URI. */
+		private String uri;
+
+		/** The introspection type. */
+		private IntrospectionType type;
+
+		/** The property name to use for the username. */
+		private String usernameProperty;
+
+		/** The property name to use for the token. */
+		private String tokenParameter;
+
+		/**
+		 * Constructs the introspection properties.
+		 *
+		 * @param uri
+		 *            The introspection URI.
+		 * @param type
+		 *            The introspection type.
+		 * @param usernameProperty
+		 *            The property name to use for the username.
+		 * @param tokenParameter
+		 * 		      The property name to use for the token.
+		 */
+		@ConstructorBinding
+		public IntrospectionProperties(@DefaultValue("") String uri,
+				@DefaultValue("spring") IntrospectionType type,
+				@DefaultValue("username") String usernameProperty,
+				@DefaultValue("") String tokenParameter) {
+			this.uri = uri;
+			this.type = type;
+			this.usernameProperty = usernameProperty;
+			this.tokenParameter = tokenParameter;
+		}
+
+		/**
+		 * {@return The introspection URI}
+		 */
+		public String getUri() {
+			return uri;
+		}
+
+		void setUri(String uri) {
+			this.uri = uri;
+		}
+
+		/**
+		 * {@return The introspection type}
+		 */
+		public IntrospectionType getType() {
+			return type;
+		}
+
+		void setType(IntrospectionType type) {
+			this.type = type;
+		}
+
+		/**
+		 * {@return The property name to use for the username}
+		 */
+		public String getUsernameProperty() {
+			return usernameProperty;
+		}
+
+		void setUsernameProperty(String usernameProperty) {
+			this.usernameProperty = usernameProperty;
+		}
+
+		/**
+		 * {@return The property name to use for the token}
+		 */
+		public String getTokenParameter() {
+			return tokenParameter;
+		}
+
+		void setTokenParameter(String tokenParameter) {
+			this.tokenParameter = tokenParameter;
 		}
 	}
 
@@ -1415,6 +1447,8 @@ public class SpallocProperties {
 		private String nmpiPlatform;
 
 		/**
+		 * Constructs the Quota management properties.
+		 *
 		 * @param defaultQuota
 		 *            Default user quota in board-seconds.
 		 * @param defaultOrgQuota
@@ -1434,6 +1468,7 @@ public class SpallocProperties {
 		 *            The platform to use when creating session on the NMPI
 		 *            service.
 		 */
+		@ConstructorBinding
 		public QuotaProperties(@DefaultValue("100") int defaultQuota,
 				@DefaultValue("0") long defaultOrgQuota,
 				@DefaultValue("3600000") long defaultCollabQuota,
@@ -1493,8 +1528,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Cron expression that says when we consolidate job quotas into
-		 *         the main quota table.
+		 * {@return Cron expression that says when we consolidate job quotas
+		 *     into the main quota table}
 		 */
 		@NotBlank
 		public String getConsolidationSchedule() {
@@ -1506,8 +1541,11 @@ public class SpallocProperties {
 		}
 
 		/**
+		 * The URL of an NMPI server that deals with quota.
+		 *
+		 * May be blank, meaning there isn't one.
+		 *
 		 * @return The URL of an NMPI server that deals with quota.
-		 *         May be blank, meaning there isn't one.
 		 */
 		public String getNMPIUrl() {
 			return nmpiUrl;
@@ -1518,8 +1556,11 @@ public class SpallocProperties {
 		}
 
 		/**
+		 * The API Key to use to access the NMPI server.
+		 *
+		 * May be blank if @linkplain(#nmpiUrl) is blank.
+		 *
 		 * @return The API Key to use to access the NMPI server.
-		 *         May be blank if @linkplain(#nmpiUrl) is blank.
 		 */
 		public String getNMPIApiKey() {
 			return nmpiApiKey;
@@ -1530,7 +1571,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return The platform to look for on the NMPI server.
+		 * {@return The platform to look for on the NMPI server}
 		 */
 		public String getNMPIPlaform() {
 			return nmpiPlatform;
@@ -1574,7 +1615,12 @@ public class SpallocProperties {
 		/** Whether to use a dummy transceiver. Useful for testing only. */
 		private boolean dummy;
 
+		/** The time a board has to be off before it can be powered on. */
+		private Duration offWaitTime;
+
 		/**
+		 * Construct how Spalloc talks to BMPs on machines.
+		 *
 		 * @param period
 		 *            How long between when we send requests to the BMP control
 		 *            tasks.
@@ -1595,14 +1641,19 @@ public class SpallocProperties {
 		 * @param dummy
 		 *            Whether to use a dummy transceiver. Useful for testing
 		 *            only.
+		 * @param offWaitTime
+		 *            How long to wait between powering off and powering on
+		 *            a board.
 		 */
+		@ConstructorBinding
 		public TxrxProperties(@DefaultValue("10s") Duration period,
 				@DefaultValue("15s") Duration probeInterval,
 				@DefaultValue("2") int powerAttempts,
 				@DefaultValue("3") int fpgaAttempts,
 				@DefaultValue("false") boolean fpgaReload,
 				@DefaultValue("5") int buildAttempts,
-				@DefaultValue("false") boolean dummy) {
+				@DefaultValue("false") boolean dummy,
+				@DefaultValue("30s") Duration offWaitTime) {
 			this.period = period;
 			this.probeInterval = probeInterval;
 			this.powerAttempts = powerAttempts;
@@ -1610,6 +1661,7 @@ public class SpallocProperties {
 			this.fpgaReload = fpgaReload;
 			this.buildAttempts = buildAttempts;
 			this.dummy = dummy;
+			this.offWaitTime = offWaitTime;
 		}
 
 		/**
@@ -1627,10 +1679,21 @@ public class SpallocProperties {
 			this.period = period;
 		}
 
-		/** @return The basic wait time used by the BMP control tasks. */
+		/**
+		 * {@return The basic wait time used by the BMP control tasks}
+		 */
 		@NotNull
 		public Duration getProbeInterval() {
 			return probeInterval;
+		}
+
+		/**
+		 * {@return How long to wait between powering
+		 *     off and powering on a board.}
+		 */
+		@NotNull
+		public Duration getOffWaitTime() {
+			return offWaitTime;
 		}
 
 		void setProbeInterval(Duration probeInterval) {
@@ -1638,7 +1701,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Number of attempts that will be made to switch on a board.
+		 * {@return Number of attempts that will be made to switch on a board}
 		 */
 		@Positive
 		public int getPowerAttempts() {
@@ -1649,7 +1712,9 @@ public class SpallocProperties {
 			this.powerAttempts = powerAttempts;
 		}
 
-		/** @return Number of attempts that will be made to bring up an FPGA. */
+		/**
+		 * {@return Number of attempts that will be made to bring up an FPGA}
+		 */
 		@Positive
 		public int getFpgaAttempts() {
 			return fpgaAttempts;
@@ -1660,8 +1725,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Whether to reload the FPGA bitfiles when they don't come up
-		 *         correctly.
+		 * {@return Whether to reload the FPGA bitfiles when they don't come up
+		 *         correctly}
 		 */
 		public boolean isFpgaReload() {
 			return fpgaReload;
@@ -1720,6 +1785,9 @@ public class SpallocProperties {
 		private String password;
 
 		/**
+		 * Constructs the properties of a {@link DataSource},
+		 *     describing how to make a database connection.
+		 *
 		 * @param jdbcUrl
 		 *            URL for creating a connection.
 		 * @param username
@@ -1727,6 +1795,7 @@ public class SpallocProperties {
 		 * @param password
 		 *            Password for the connection.
 		 */
+		@ConstructorBinding
 		public DataSourceProperties(
 				@DefaultValue("jdbc:sqlite:/fix.me") String jdbcUrl,
 				@DefaultValue("sa") String username,
@@ -1736,7 +1805,9 @@ public class SpallocProperties {
 			this.password = password;
 		}
 
-		/** @return URL for creating a connection. */
+		/**
+		 * {@return URL for creating a connection}
+		 */
 		public String getJdbcUrl() {
 			return jdbcUrl;
 		}
@@ -1745,7 +1816,9 @@ public class SpallocProperties {
 			this.jdbcUrl = jdbcUrl;
 		}
 
-		/** @return User name for the connection. */
+		/**
+		 * {@return User name for the connection}
+		 */
 		public String getUsername() {
 			return username;
 		}
@@ -1754,7 +1827,9 @@ public class SpallocProperties {
 			this.username = username;
 		}
 
-		/** @return Password for the connection. */
+		/**
+		 * {@return Password for the connection}
+		 */
 		public String getPassword() {
 			return password;
 		}
@@ -1820,6 +1895,8 @@ public class SpallocProperties {
 		private boolean enableExpensiveTransactionDebugging;
 
 		/**
+		 * Constructs the additional database configuration.
+		 *
 		 * @param timeout
 		 *            How long to wait to get a database lock.
 		 * @param debugFailures
@@ -1853,6 +1930,7 @@ public class SpallocProperties {
 		 *            Whether to determine the caller when doing transaction
 		 *            logging.
 		 */
+		@ConstructorBinding
 		public DBProperties(@DefaultValue("1s") Duration timeout,
 				@DefaultValue("false") boolean debugFailures,
 				@DefaultValue("400") int analysisLimit,
@@ -1879,7 +1957,9 @@ public class SpallocProperties {
 					enableExpensiveTransactionDebugging;
 		}
 
-		/** @return How long to wait to get a database lock. */
+		/**
+		 * {@return How long to wait to get a database lock}
+		 */
 		@NotNull
 		public Duration getTimeout() {
 			return timeout;
@@ -1890,7 +1970,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Whether to send details of SQL-related exceptions to users.
+		 * {@return Whether to send details of SQL-related exceptions to users}
 		 */
 		public boolean isDebugFailures() {
 			return debugFailures;
@@ -1920,10 +2000,15 @@ public class SpallocProperties {
 		}
 
 		/**
+		 * Whether to collect and write query performance metrics
+		 *     to the log on termination.
+		 *
+		 * Note that this is checked both when recording performance
+		 * (on each database query) and when the log writes happen
+		 * (on termination).
+		 *
 		 * @return Whether to collect and write query performance metrics to the
-		 *         log on termination. Note that this is checked both when
-		 *         recording performance (on each database query) and when the
-		 *         log writes happen (on termination).
+		 *         log on termination.
 		 */
 		public final boolean isPerformanceLog() {
 			return performanceLog;
@@ -1934,9 +2019,12 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Whether, if the performance log is enabled, to also write the
-		 *         EXPLAIN of the code to the log on termination (for slow
-		 *         queries only).
+		 * Whether, if the performance log is enabled.
+		 *
+		 * To also write the EXPLAIN of the code to the log on termination
+		 * (for slow queries only)
+		 *
+		 *  @return Whether, if the performance log is enabled
 		 */
 		public final boolean isAutoExplain() {
 			return autoExplain;
@@ -1947,8 +2035,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Performance stats are not reported for queries with a max
-		 *         less than this, in microseconds.
+		 * {@return Performance stats are not reported for queries with a max
+		 *         less than this, in microseconds}
 		 */
 		@Positive
 		public final double getPerformanceThreshold() {
@@ -1959,7 +2047,9 @@ public class SpallocProperties {
 			this.performanceThreshold = threshold;
 		}
 
-		/** @return Number of times to try to take the lock in a transaction. */
+		/**
+		 * {@return Number of times to try to take the lock in a transaction}
+		 */
 		@Positive
 		public int getLockTries() {
 			return lockTries;
@@ -1969,7 +2059,9 @@ public class SpallocProperties {
 			this.lockTries = lockTries;
 		}
 
-		/** @return Delay after transaction failure before retrying. */
+		/**
+		 * {@return Delay after transaction failure before retrying}
+		 */
 		@NotNull
 		public Duration getLockFailedDelay() {
 			return lockFailedDelay;
@@ -1979,7 +2071,9 @@ public class SpallocProperties {
 			this.lockFailedDelay = value;
 		}
 
-		/** @return Time delay before we issue a warning on transaction end. */
+		/**
+		 * {@return Time delay before we issue a warning on transaction end}
+		 */
 		@NotNull
 		public Duration getLockNoteThreshold() {
 			return lockNoteThreshold;
@@ -1990,8 +2084,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Time delay before we issue a warning during the execution of
-		 *         a transaction.
+		 * {@return Time delay before we issue a warning during the execution of
+		 *         a transaction}
 		 */
 		@NotNull
 		public Duration getLockWarnThreshold() {
@@ -2003,8 +2097,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Whether to determine the caller when doing transaction
-		 *         logging.
+		 * {@return Whether to determine the caller when doing transaction
+		 *         logging}
 		 */
 		public boolean isEnableExpensiveTransactionDebugging() {
 			return enableExpensiveTransactionDebugging;
@@ -2069,6 +2163,8 @@ public class SpallocProperties {
 		private Duration defaultKeepalive;
 
 		/**
+		 * Constructs settings relating to the v1 spalloc configuration.
+		 *
 		 * @param enable
 		 *            Whether to turn the spalloc version 1 compatibility
 		 *            service interface on.
@@ -2105,6 +2201,7 @@ public class SpallocProperties {
 		 * @param defaultKeepalive
 		 *            The default value for the keepalive property of jobs.
 		 */
+		@ConstructorBinding
 		public CompatibilityProperties(@DefaultValue("false") boolean enable,
 				@DefaultValue("0") int threadPoolSize,
 				@DefaultValue("0.0.0.0") String host,
@@ -2128,8 +2225,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Whether to turn the spalloc version 1 compatibility service
-		 *         interface on.
+		 * {@return Whether to turn the spalloc version 1 compatibility service
+		 *         interface on}
 		 */
 		public boolean isEnable() {
 			return enable;
@@ -2140,8 +2237,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return The number of threads to use to service the v1 clients. 0
-		 *         means no limit (slightly dangerous).
+		 * {@return The number of threads to use to service the v1 clients. 0
+		 *         means no limit (slightly dangerous)}
 		 */
 		@PositiveOrZero
 		public int getThreadPoolSize() {
@@ -2153,8 +2250,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return What host address to run the spalloc v1 compatibility service
-		 *         on.
+		 * {@return What host address to run
+		 *     the spalloc v1 compatibility service on}
 		 */
 		@NotBlank
 		public String getHost() {
@@ -2166,7 +2263,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return What TCP port to run the spalloc v1 compatibility service on.
+		 * {@return What TCP port
+		 *     to run the spalloc v1 compatibility service on}
 		 */
 		@TCPPort(ephemeral = false)
 		public int getPort() {
@@ -2226,7 +2324,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return How long to wait for the executor to shut down, maximum.
+		 * {@return How long to wait for the executor to shut down, maximum}
 		 */
 		@NotNull
 		public Duration getShutdownTimeout() {
@@ -2255,9 +2353,9 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return How long to pass to the spalloc core to wait for timeouts
+		 * {@return How long to pass to the spalloc core to wait for timeouts
 		 *         relating to message notifications (i.e., due to machine or
-		 *         job status changes).
+		 *         job status changes)}
 		 */
 		@NotNull
 		public Duration getNotifyWaitTime() {
@@ -2269,7 +2367,7 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return The default value for the keepalive property of jobs.
+		 * {@return The default value for the keepalive property of jobs}
 		 */
 		@NotNull
 		public Duration getDefaultKeepalive() {
@@ -2300,6 +2398,8 @@ public class SpallocProperties {
 		private String localHost;
 
 		/**
+		 * Constructs the settings for the proxies.
+		 *
 		 * @param enable
 		 *            Whether to enable the UDP proxy subsystem.
 		 * @param logWriteCounts
@@ -2310,6 +2410,7 @@ public class SpallocProperties {
 		 *            they're not being bound to a specific board. If empty,
 		 *            that type of socket will be disabled.
 		 */
+		@ConstructorBinding
 		public ProxyProperties(@DefaultValue("true") boolean enable,
 				@DefaultValue("false") boolean logWriteCounts,
 				@DefaultValue("") String localHost) {
@@ -2318,7 +2419,9 @@ public class SpallocProperties {
 			this.localHost = localHost;
 		}
 
-		/** @return Whether to enable the UDP proxy subsystem. */
+		/**
+		 * {@return Whether to enable the UDP proxy subsystem}
+		 */
 		public boolean isEnable() {
 			return enable;
 		}
@@ -2328,8 +2431,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return Whether to log the number of packets read and written on each
-		 *         channel.
+		 * {@return Whether to log the number of packets
+		 *     read and written on each channel}
 		 */
 		public boolean isLogWriteCounts() {
 			return logWriteCounts;
@@ -2340,9 +2443,12 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return The address for local proxied sockets to listen on if
-		 *         they're not being bound to a specific board. If empty, that
-		 *         type of socket will be disabled.
+		 * The address for local proxied sockets to listen on
+		 *     if they're not being bound to a specific board.
+		 *
+		 * If empty, that type of socket will be disabled.
+		 *
+		 * @return The address for local proxied sockets
 		 */
 		@NotNull
 		@IPAddress(emptyOK = true)
@@ -2365,17 +2471,20 @@ public class SpallocProperties {
 
 		/**
 		 * How many board serial numbers to read from a full machine at once
-		 * when synchronizing the overall state?
+		 * when synchronizing the overall state.
 		 */
 		private int serialReadBatchSize;
 
 		/**
 		 * How many blacklists to read from a full machine at once when
-		 * synchronizing the overall state?
+		 * synchronizing the overall state.
 		 */
 		private int blacklistReadBatchSize;
 
 		/**
+		 * Constructs the settings for control of the administrative state
+		 *     of a machine.
+		 *
 		 * @param blacklistPoll
 		 *            How long to wait between polls of the BMP controller.
 		 * @param blacklistTimeout
@@ -2387,6 +2496,7 @@ public class SpallocProperties {
 		 *            How many blacklists to read from a full machine at once
 		 *            when synchronizing the overall state?
 		 */
+		@ConstructorBinding
 		public StateControlProperties(
 				@DefaultValue("15s") Duration blacklistPoll,
 				@DefaultValue("60s") Duration blacklistTimeout,
@@ -2398,7 +2508,9 @@ public class SpallocProperties {
 			this.blacklistReadBatchSize = blacklistReadBatchSize;
 		}
 
-		/** @return How long to wait between polls of the BMP controller. */
+		/**
+		 * {@return How long to wait between polls of the BMP controller}
+		 */
 		@NotNull
 		public Duration getBlacklistPoll() {
 			return blacklistPoll;
@@ -2408,7 +2520,9 @@ public class SpallocProperties {
 			this.blacklistPoll = blacklistPoll;
 		}
 
-		/** @return How long to wait for a blacklist operation to complete. */
+		/**
+		 * {@return How long to wait for a blacklist operation to complete}
+		 */
 		@NotNull
 		public Duration getBlacklistTimeout() {
 			return blacklistTimeout;
@@ -2419,8 +2533,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return How many board serial numbers to read from a full machine at
-		 *         once when synchronizing the overall state?
+		 * {@return How many board serial numbers to read from a full machine at
+		 *         once when synchronizing the overall state}
 		 */
 		@Positive
 		public int getSerialReadBatchSize() {
@@ -2432,8 +2546,8 @@ public class SpallocProperties {
 		}
 
 		/**
-		 * @return How many blacklists to read from a full machine at once when
-		 *         synchronizing the overall state?
+		 * {@return How many blacklists to read from a full machine
+		 *     at once when synchronizing the overall state}
 		 */
 		@Positive
 		public int getBlacklistReadBatchSize() {

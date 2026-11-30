@@ -44,7 +44,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
+import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 import uk.ac.manchester.spinnaker.nmpi.model.job.JobManagerInterface;
 import uk.ac.manchester.spinnaker.nmpi.model.job.JobParameters;
@@ -81,10 +81,10 @@ public class JobProcessManager implements CommandLineRunner {
 	 *
 	 * @param args
 	 *            The command line arguments.
-	 * @throws IllegalArgumentException
-	 *            If an unrecognized argument is found.
 	 * @throws IOException
 	 *            If an authentication token can't be read.
+	 * @throws IllegalArgumentException
+	 *            If an unrecognized argument is found.
 	 */
 	public void run(String... args) throws IOException {
 		String serverUrl = null;
@@ -544,7 +544,7 @@ abstract class JobManagerLogWriter implements LogWriter {
 	private final StringBuilder cached = new StringBuilder();
 
 	/**
-	 * Does the log have anything in it?
+	 * Does the log have anything in it.
 	 *
 	 * @return Whether the log cache is non-empty.
 	 */

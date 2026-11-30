@@ -27,8 +27,8 @@ import static uk.ac.manchester.spinnaker.alloc.security.TrustLevel.USER;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
-import javax.ws.rs.BadRequestException;
+import jakarta.annotation.PostConstruct;
+import jakarta.ws.rs.BadRequestException;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +40,7 @@ import com.google.errorprone.annotations.RestrictedApi;
 
 import uk.ac.manchester.spinnaker.alloc.ForTestingOnly;
 import uk.ac.manchester.spinnaker.alloc.ServiceMasterControl;
+import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AuthProperties;
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.QuotaProperties;
 import uk.ac.manchester.spinnaker.alloc.db.DatabaseAPI.Connection;
 import uk.ac.manchester.spinnaker.alloc.db.DatabaseAPI.Query;
@@ -53,11 +54,10 @@ import uk.ac.manchester.spinnaker.alloc.nmpi.Project;
 import uk.ac.manchester.spinnaker.alloc.nmpi.ResourceUsage;
 import uk.ac.manchester.spinnaker.alloc.nmpi.SessionRequest;
 import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResourceUpdate;
+import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResponse;
 
 /**
  * Manages user quotas.
- *
- * @author Donal Fellows
  */
 @Service
 public class QuotaManager extends DatabaseAwareBean {
@@ -83,6 +83,9 @@ public class QuotaManager extends DatabaseAwareBean {
 
 	@Autowired
 	private QuotaProperties quotaProps;
+
+	@Autowired
+	private AuthProperties authProps;
 
 	/** The wrapped NMPI proxy, bound to the API key. */
 	private NMPI nmpi;
@@ -144,7 +147,7 @@ public class QuotaManager extends DatabaseAwareBean {
 
 	/**
 	 * Has the execution of a job remained within its group's resource
-	 * allocation at this point?
+	 * allocation at this point.
 	 *
 	 * @param jobId
 	 *            What job is consuming resources?
@@ -158,7 +161,7 @@ public class QuotaManager extends DatabaseAwareBean {
 
 	/**
 	 * Has the execution of a job exceeded its group's resource allocation at
-	 * this point?
+	 * this point.
 	 *
 	 * @param jobId
 	 *            What job is consuming resources?
@@ -208,8 +211,6 @@ public class QuotaManager extends DatabaseAwareBean {
 	/**
 	 * Describes the result of the {@link QuotaManager#addQuota(int,int)}
 	 * operation.
-	 *
-	 * @author Donal Fellows
 	 */
 	public static final class AdjustedQuota {
 		private final String name;
@@ -221,12 +222,16 @@ public class QuotaManager extends DatabaseAwareBean {
 			this.quota = row.getLong("quota");
 		}
 
-		/** @return The name of the group. */
+		/**
+		 * {@return The name of the group}
+		 */
 		public String getName() {
 			return name;
 		}
 
-		/** @return The new quota of the group. */
+		/**
+		 * {@return The new quota of the group}
+		 */
 		public Long getQuota() {
 			return quota;
 		}
@@ -308,11 +313,11 @@ public class QuotaManager extends DatabaseAwareBean {
 		}
 
 		private class Target {
-			final Object quotaUsed;
+			private final Object quotaUsed;
 
-			final int groupId;
+			private final int groupId;
 
-			final int jobId;
+			private final int jobId;
 
 			Target(Row row) {
 				quotaUsed = row.getObject("quota_used");
@@ -336,16 +341,21 @@ public class QuotaManager extends DatabaseAwareBean {
 	}
 
 	private QuotaInfo parseQuotaData(List<Project> projects) {
+		log.debug("Parsing {} projects", projects.size());
 		String units = null;
 		long total = 0;
 		for (var project : projects) {
+			log.debug("Project {} has {} quotas", project.getCollab(),
+					project.getQuotas().size());
 			for (var quota : project.getQuotas()) {
 				if (!quota.getPlatform().equals(quotaProps.getNMPIPlaform())) {
 					continue;
 				}
+				log.debug("Quota for {} = {} {} ({} used)", quota.getPlatform(),
+						quota.getLimit(), quota.getUnits(), quota.getUsage());
 				if (units == null) {
 					units = quota.getUnits();
-				} else if (units != quota.getUnits()) {
+				} else if (!units.equals(quota.getUnits())) {
 					throw new RuntimeException("Quotas have multiple units!");
 				}
 
@@ -366,7 +376,7 @@ public class QuotaManager extends DatabaseAwareBean {
 		return new QuotaInfo(total, units);
 	}
 
-	final Optional<String> mayCreateNMPISession(String collab) {
+	final Optional<String> checkQuota(String collab) {
 		// Read collab from NMPI; fail if not there
 		var projects = nmpi.getProjects(STATUS_ACCEPTED, collab);
 		var info = parseQuotaData(projects);
@@ -385,10 +395,21 @@ public class QuotaManager extends DatabaseAwareBean {
 		return Optional.empty();
 	}
 
-	void associateNMPISession(int jobId, String user, String collab,
-			String quotaUnits) {
-		var sessionId = nmpi.createSession(collab, user);
+	private String getNMPIUser(String user) {
+		var oidPrefix = authProps.getOpenid().getUsernamePrefix();
+		if (user.startsWith(oidPrefix)) {
+			return user.substring(oidPrefix.length());
+		}
+		return user;
+	}
 
+	final SessionResponse createSession(String collab, String user) {
+		var session = nmpi.createSession(collab, getNMPIUser(user));
+		checkQuota(collab);
+		return session;
+	}
+
+	void associateNMPISession(int jobId, int sessionId, String quotaUnits) {
 		// Associate NMPI session with Job in the database
 		try (var c = getConnection();
 				var setSession = c.update(SET_JOB_SESSION)) {
@@ -480,7 +501,7 @@ public class QuotaManager extends DatabaseAwareBean {
 		}
 
 		// This is now a collab so check there instead
-		var quotaUnits = mayCreateNMPISession(job.getCollab());
+		var quotaUnits = checkQuota(job.getCollab());
 		if (quotaUnits.isEmpty()) {
 			return Optional.empty();
 		}
@@ -512,11 +533,11 @@ public class QuotaManager extends DatabaseAwareBean {
 
 	/** Results of database queries. */
 	private static final class FinishInfo {
-		Optional<Long> quota;
+		private Optional<Long> quota;
 
-		Optional<Session> session;
+		private Optional<Session> session;
 
-		Optional<NMPIJob> job;
+		private Optional<NMPIJob> job;
 	}
 
 	private FinishInfo getFinishingInfo(int jobId) {
@@ -645,14 +666,14 @@ public class QuotaManager extends DatabaseAwareBean {
 	}
 
 	/**
+	 * Testing method, Do not use outside of tests.
+	 *
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	TestAPI getTestAPI() {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {
@@ -667,8 +688,6 @@ public class QuotaManager extends DatabaseAwareBean {
 /**
  * Wrapper round the proxy and its API key. Does a bit of wrapping and
  * unwrapping of arguments and results.
- *
- * @author Donal Fellows
  */
 final class NMPI {
 	private final NMPIv3API proxy;
@@ -697,12 +716,12 @@ final class NMPI {
 		return proxy.getProjects(apiKey, status, collab);
 	}
 
-	int createSession(String collab, String user) {
+	SessionResponse createSession(String collab, String user) {
 		var request = new SessionRequest();
 		request.setCollab(collab);
 		request.setHardwarePlatform(platform);
 		request.setUserId(user);
-		return proxy.createSession(apiKey, request).getId();
+		return proxy.createSession(apiKey, request);
 	}
 
 	void setSessionStatusAndResources(int sessionId, String status,

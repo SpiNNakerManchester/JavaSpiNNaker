@@ -20,13 +20,13 @@ import static java.util.Objects.nonNull;
 import java.time.Duration;
 import java.util.List;
 
-import javax.validation.Valid;
-import javax.validation.constraints.AssertFalse;
-import javax.validation.constraints.AssertTrue;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
-import javax.validation.constraints.PositiveOrZero;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertFalse;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.errorprone.annotations.Keep;
@@ -43,8 +43,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
 
 /**
  * A request to create a job.
- *
- * @author Donal Fellows
  */
 @SuppressWarnings("checkstyle:visibilitymodifier")
 public class CreateJobRequest {
@@ -237,7 +235,7 @@ public class CreateJobRequest {
 		}
 
 		/**
-		 * Does this represent a valid way of identifying a board?
+		 * Does this represent a valid way of identifying a board.
 		 *
 		 * @return Yes if at least one way of giving coordinates is valid.
 		 */

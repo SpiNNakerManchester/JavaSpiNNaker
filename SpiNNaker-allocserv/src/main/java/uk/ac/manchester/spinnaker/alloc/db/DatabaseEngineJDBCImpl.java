@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
@@ -129,7 +129,7 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
 			}
 			if (stmt.length() != 0) {
 				var statement = stmt.toString();
-				log.debug("Executing DDL Statement: {}", statement);
+				log.trace("Executing DDL Statement: {}", statement);
 				template.execute(statement);
 			}
 		}
@@ -162,8 +162,18 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
 		}
 
 		@Override
+		public Query query(SQL sql) {
+			return new QueryImpl(sql.getSQL(), connectionJdbcTemplate);
+		}
+
+		@Override
 		public Update update(String sql) {
 			return new UpdateImpl(sql, connectionJdbcTemplate);
+		}
+
+		@Override
+		public Update update(SQL sql) {
+			return new UpdateImpl(sql.getSQL(), connectionJdbcTemplate);
 		}
 
 		@Override
@@ -224,13 +234,20 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
 		public Query query(Resource sqlResource, boolean lockType) {
 			return query(sqlResource);
 		}
+
+		@Override
+		public Query query(SQL sql, boolean lockType) {
+			return query(sql);
+		}
 	}
 
 	private abstract class StatementImpl implements StatementCommon {
 		private final String originalSql;
 
+		/** The SQL statement with parameters replaced by. */
 		final String sql;
 
+		/** The JdbcTemplate to use for this statement. */
 		final JdbcTemplate jdbcTemplate;
 
 		StatementImpl(String sql, JdbcTemplate jdbcTemplate) {
@@ -356,10 +373,10 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
 	 * Simple reader that loads a complex SQL query from a file.
 	 *
 	 * @param resource
-	 *			The resource to load from
+	 *     The resource to load from
 	 * @return The content of the resource
 	 * @throws UncategorizedScriptException
-	 *			 If the resource can't be loaded.
+	 *     If the resource can't be loaded.
 	 */
 	private String readSQL(Resource resource) {
 		try (var is = resource.getInputStream()) {

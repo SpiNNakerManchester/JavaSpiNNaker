@@ -20,7 +20,6 @@ package uk.ac.manchester.spinnaker.alloc.compat;
  * into suitable classic spalloc error response messages by the service message
  * handling layer.
  *
- * @author Donal Fellows
  * @see ExceptionResponse
  */
 public final class TaskException extends Exception {

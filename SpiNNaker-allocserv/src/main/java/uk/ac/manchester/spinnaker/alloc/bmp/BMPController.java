@@ -26,7 +26,6 @@ import static uk.ac.manchester.spinnaker.alloc.bmp.NonBootOperation.READ_TEMP;
 import static uk.ac.manchester.spinnaker.alloc.bmp.NonBootOperation.WRITE_BL;
 import static uk.ac.manchester.spinnaker.alloc.model.JobState.DESTROYED;
 import static uk.ac.manchester.spinnaker.alloc.model.JobState.QUEUED;
-import static uk.ac.manchester.spinnaker.alloc.model.JobState.READY;
 
 import java.io.IOException;
 import java.lang.Thread.UncaughtExceptionHandler;
@@ -34,6 +33,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -41,13 +41,12 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jmx.export.annotation.ManagedResource;
-import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Service;
 
@@ -81,8 +80,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
 /**
  * Manages the BMPs of machines controlled by Spalloc.
- *
- * @author Donal Fellows
  */
 @Service("bmpController")
 @ManagedResource("Spalloc:type=BMPController,name=bmpController")
@@ -113,7 +110,20 @@ public class BMPController extends DatabaseAwareBean {
 	@Autowired
 	private AllocatorTask allocator;
 
-	private TaskScheduler scheduler;
+	private Object guard = new Object();
+
+	@GuardedBy("guard")
+	private ThreadPoolTaskScheduler scheduler;
+
+	@GuardedBy("guard")
+	private boolean emergencyStop = false;
+
+	/**
+	 * Synchronizer for power request access to the database (as otherwise
+	 * deadlocks can occur when multiple transactions try to update the boards
+	 * table).
+	 */
+	private Object powerDBSync = new Object();
 
 	/**
 	 * Map from BMP ID to worker task that handles it.
@@ -135,6 +145,8 @@ public class BMPController extends DatabaseAwareBean {
 	@GuardedBy("this")
 	private Throwable bmpProcessingException;
 
+	private boolean useDummyComms = false;
+
 	/**
 	 * An {@link UncaughtExceptionHandler}.
 	 *
@@ -152,58 +164,65 @@ public class BMPController extends DatabaseAwareBean {
 
 	@PostConstruct
 	private void init() {
-		// Set up scheduler
-		var sched = new ThreadPoolTaskScheduler();
-		scheduler = sched;
-		sched.setThreadGroupName("BMP");
+		useDummyComms = serviceControl.isUseDummyBMP();
+		synchronized (guard) {
+			// Set up scheduler
+			scheduler = new ThreadPoolTaskScheduler();
+			scheduler.setThreadGroupName("BMP");
 
-		controllerFactory = controllerFactoryBean::getObject;
-		allocator.setBMPController(this);
+			controllerFactory = controllerFactoryBean::getObject;
+			allocator.setBMPController(this);
 
-		// We do the making of workers later in tests
-		List<Worker> madeWorkers = null;
-		if (!serviceControl.isUseDummyBMP()) {
-			madeWorkers = makeWorkers();
-		}
+			// Set the pool size to match the number of workers
+			makeWorkers();
+			if (workers.size() > 1) {
+				scheduler.setPoolSize(workers.size());
+			}
 
-		// Set the pool size to match the number of workers
-		if (workers.size() > 1) {
-			sched.setPoolSize(workers.size());
-		}
+			// Launch the scheduler now it is all set up
+			scheduler.initialize();
 
-		// Launch the scheduler now it is all set up
-		sched.initialize();
-
-		// And now use the scheduler
-		if (madeWorkers != null) {
-			for (var worker : madeWorkers) {
-				scheduler.scheduleAtFixedRate(worker, allocProps.getPeriod());
+			// And now use the scheduler
+			for (var worker : workers.values()) {
+				scheduler.scheduleAtFixedRate(worker,
+						allocProps.getPeriod());
 			}
 		}
 	}
 
-	private List<Worker> makeWorkers() {
+	private void makeWorkers() {
 		// Make workers
 		try (var c = getConnection();
 				var getBmps = c.query(GET_ALL_BMPS);
 				var getBoards = c.query(GET_ALL_BMP_BOARDS)) {
-			return c.transaction(false, () -> getBmps.call(row -> {
+			var foundBmpIds = c.transaction(false, () -> getBmps.call(row -> {
 				var m = spallocCore.getMachine(row.getString("machine_name"),
 						true);
 				var coords = new BMPCoords(row.getInt("cabinet"),
 						row.getInt("frame"));
 				var boards = new HashMap<BMPBoard, String>();
 				var bmpId = row.getInt("bmp_id");
+				var worker = workers.get(bmpId);
+				if (worker != null) {
+					return bmpId;
+				}
 				getBoards.call(r -> {
 					boards.put(new BMPBoard(r.getInt("board_num")),
 							r.getString("address"));
 					return null;
 				}, bmpId);
-				var control = controllerFactory.create(m.get(), coords, boards);
-				var worker = new Worker(control, bmpId);
+				worker = new Worker(m.get(), coords, boards, bmpId);
 				workers.put(row.getInt("bmp_id"), worker);
-				return worker;
+				return bmpId;
 			}));
+
+			// Remove any workers for BMPs that no longer exist
+			var toRemove = new HashSet<>(workers.keySet());
+			toRemove.removeAll(foundBmpIds);
+			for (var bmpId : toRemove) {
+				log.info("Removing worker for BMP {}", bmpId);
+				workers.remove(bmpId).shutdown();
+			}
 		}
 	}
 
@@ -214,13 +233,42 @@ public class BMPController extends DatabaseAwareBean {
 	 *            A list of BMPs that have changed.
 	 */
 	public void triggerSearch(Collection<Integer> bmps) {
-		for (var b : bmps) {
-			var worker = workers.get(b);
-			if (worker != null) {
-				scheduler.schedule(() -> worker.run(), Instant.now());
-			} else {
-				log.error("Could not find worker for BMP {}", b);
+		synchronized (guard) {
+			if (emergencyStop) {
+				log.warn("Emergency stop; not triggering workers");
+				return;
 			}
+			for (var b : bmps) {
+				var worker = workers.get(b);
+				if (worker != null) {
+					scheduler.schedule(() -> worker.run(), Instant.now());
+				} else {
+					log.error("Could not find worker for BMP {}", b);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Stops execution immediately.
+	 */
+	public void emergencyStop() {
+		synchronized (guard) {
+			emergencyStop = true;
+			scheduler.shutdown();
+			for (var worker : workers.values()) {
+				try {
+					worker.getControl().powerOff(worker.boards.keySet());
+				} catch (Throwable e) {
+					log.warn("Error when stopping", e);
+				}
+			}
+			execute(conn -> {
+				try (var setAllOff = conn.update(SET_ALL_BOARDS_OFF)) {
+					setAllOff.call();
+				}
+				return null;
+			});
 		}
 	}
 
@@ -230,6 +278,10 @@ public class BMPController extends DatabaseAwareBean {
 	}
 
 	private abstract class Request {
+
+		/**
+		 * The BMP ID that this request is for.
+		 */
 		final int bmpId;
 
 		private int numTries = 0;
@@ -239,7 +291,7 @@ public class BMPController extends DatabaseAwareBean {
 		}
 
 		/**
-		 * @return Whether this request may be repeated.
+		 * {@return Whether this request may be repeated}
 		 */
 		boolean isRepeat() {
 			return numTries < props.getPowerAttempts();
@@ -399,8 +451,6 @@ public class BMPController extends DatabaseAwareBean {
 	 * <p>
 	 * This is the message that is sent from the main thread to the per-BMP
 	 * worker threads.
-	 *
-	 * @author Donal Fellows
 	 */
 	private final class PowerRequest extends Request {
 		private final List<BMPBoard> powerOnBoards = new ArrayList<>();
@@ -475,12 +525,12 @@ public class BMPController extends DatabaseAwareBean {
 		 *
 		 * @param controllers
 		 *            How to actually communicate with the machine
-		 * @throws ProcessException
-		 *             If the transceiver chokes
-		 * @throws InterruptedException
-		 *             If interrupted
 		 * @throws IOException
 		 *             If network I/O fails
+		 * @throws InterruptedException
+		 *             If interrupted
+		 * @throws ProcessException
+		 *             If the transceiver chokes
 		 */
 		void changeBoardPowerState(SpiNNakerControl controller)
 				throws ProcessException, InterruptedException, IOException {
@@ -553,12 +603,12 @@ public class BMPController extends DatabaseAwareBean {
 		 * @return Whether the state of boards or jobs has changed.
 		 */
 		private void failed() {
-			var resetJobAlloc = false;
 			try (var c = getConnection();
 					var deallocateBoards = c.update(DEALLOCATE_BMP_BOARDS_JOB);
 					var deleteChange = c.update(FINISHED_PENDING);
+					var errorChange = c.update(ERROR_PENDING);
 					var setBoardPowerOff = c.update(SET_BOARD_POWER_OFF)) {
-				resetJobAlloc = c.transaction(() -> {
+				c.transaction(() -> {
 					// We should mark the boards as off
 					int turnedOff =
 							powerOffBoards.stream().map(this::getBoardId)
@@ -569,27 +619,32 @@ public class BMPController extends DatabaseAwareBean {
 							powerOnBoards.stream().map(this::getBoardId)
 									.mapToInt(setBoardPowerOff::call).sum();
 
-					// Deallocate the boards on this bmp from the job;
-					// other boards can be deallocated elsewhere.
-					deallocateBoards.call(jobId, bmpId);
+					// If we are going to queued or destroyed, we can just
+					// ignore the error as we will reallocate anyway
+					int completed = 0;
+					if (to == DESTROYED || to == QUEUED) {
+						// Need to mark the boards as not allocated; slightly
+						// dodgy since they might still be on, but not a lot
+						// we can do about it!
+						deallocateBoards.call(jobId, bmpId);
+						completed = changeIds.stream().mapToInt(
+								deleteChange::call).sum();
+					} else {
 
-					// Delete change ids as they are done even if failed.
-					var completed = changeIds.stream().mapToInt(
-							deleteChange::call).sum();
+						// If we are going to READY, we must mark changes as
+						// failed to make sure we don't think we are done!
+						completed = changeIds.stream().mapToInt(
+								errorChange::call).sum();
+					}
 
 					log.debug(
 							"BMP ACTION FAILED on {} ({}:{}->{}) off:{} "
-							+ "completed:{}",
+							+ " completed {}",
 							bmpId, jobId, from, to, turnedOff, completed);
-
-					// If we were meant to be powering up, reset the allocation
-					// once done here.
-					return (to == READY && powerOffBoards.isEmpty());
 				});
 			}
-			if (resetJobAlloc) {
-				allocator.resetPowerOnFailure(jobId);
-			}
+			// Tell the allocator something has happened
+			allocator.updateJob(jobId, from, to);
 		}
 
 		/**
@@ -609,18 +664,21 @@ public class BMPController extends DatabaseAwareBean {
 			boolean ok = bmpAction(() -> {
 				changeBoardPowerState(controller);
 				// We want to ensure the lead board is alive
-				if (!serviceControl.isUseDummyBMP()) {
-					// Don't bother with pings when the dummy is enabled
-					controller.ping(powerOnBoards);
+				controller.ping(powerOnBoards);
+				synchronized (powerDBSync) {
+					done();
 				}
-				done();
 			}, e -> {
-				failed();
+				synchronized (powerDBSync) {
+					failed();
+				}
 				synchronized (BMPController.this) {
 					bmpProcessingException = e;
 				}
 			}, ppe -> {
-				badBoard(ppe);
+				synchronized (powerDBSync) {
+					badBoard(ppe);
+				}
 			});
 			return ok;
 		}
@@ -681,8 +739,6 @@ public class BMPController extends DatabaseAwareBean {
 	/**
 	 * A request to read or write information on a BMP. Includes blacklists,
 	 * serial numbers, temperature data, etc.
-	 *
-	 * @author Donal Fellows
 	 */
 	private final class BoardRequest extends Request {
 		private final NonBootOperation op;
@@ -864,6 +920,8 @@ public class BMPController extends DatabaseAwareBean {
 				epochs.machineChanged(machineId);
 			}, e -> {
 				failed(e);
+				epochs.blacklistChanged(boardId);
+				epochs.machineChanged(machineId);
 			}, ppe -> {
 				takeOutOfService(ppe);
 			});
@@ -874,10 +932,10 @@ public class BMPController extends DatabaseAwareBean {
 		 *
 		 * @param controller
 		 *            How to actually reach the BMP.
-		 * @throws InterruptedException
-		 *             If interrupted.
 		 * @throws IOException
 		 *             If the network is unhappy.
+		 * @throws InterruptedException
+		 *             If interrupted.
 		 * @throws ProcessException
 		 *             If the BMP rejects a message.
 		 */
@@ -908,15 +966,15 @@ public class BMPController extends DatabaseAwareBean {
 		 *
 		 * @param controller
 		 *            How to actually reach the BMP.
-		 * @throws InterruptedException
-		 *             If interrupted.
 		 * @throws IOException
 		 *             If the network is unhappy.
-		 * @throws ProcessException
-		 *             If the BMP rejects a message.
 		 * @throws IllegalStateException
 		 *             If the operation is applied to a board other than the one
 		 *             that it is expected to apply to.
+		 * @throws InterruptedException
+		 *             If interrupted.
+		 * @throws ProcessException
+		 *             If the BMP rejects a message.
 		 */
 		private void writeBlacklist(SpiNNakerControl controller)
 				throws InterruptedException, ProcessException, IOException {
@@ -939,10 +997,10 @@ public class BMPController extends DatabaseAwareBean {
 		 *
 		 * @param controller
 		 *            How to actually reach the BMP.
-		 * @throws InterruptedException
-		 *             If interrupted.
 		 * @throws IOException
 		 *             If the network is unhappy
+		 * @throws InterruptedException
+		 *             If interrupted.
 		 * @throws ProcessException
 		 *             If the BMP rejects a message.
 		 */
@@ -962,10 +1020,10 @@ public class BMPController extends DatabaseAwareBean {
 		 *
 		 * @param controller
 		 *            How to actually reach the BMP.
-		 * @throws InterruptedException
-		 *             If interrupted.
 		 * @throws IOException
 		 *             If the network is unhappy.
+		 * @throws InterruptedException
+		 *             If interrupted.
 		 * @throws ProcessException
 		 *             If the BMP rejects a message.
 		 */
@@ -988,21 +1046,23 @@ public class BMPController extends DatabaseAwareBean {
 	}
 
 	private class PowerChange {
-		final Integer changeId;
+		private final Integer changeId;
 
-		final int jobId;
+		private final int jobId;
 
-		final Integer boardId;
+		private final Integer boardId;
 
-		final Integer boardNum;
+		private final Integer boardNum;
 
-		final boolean power;
+		private final Instant powerOffTime;
 
-		final JobState from;
+		private final boolean power;
 
-		final JobState to;
+		private final JobState from;
 
-		final List<Direction> offLinks;
+		private final JobState to;
+
+		private final List<Direction> offLinks;
 
 		PowerChange(Row row) {
 			changeId = row.getInteger("change_id");
@@ -1015,6 +1075,11 @@ public class BMPController extends DatabaseAwareBean {
 			offLinks = List.of(Direction.values()).stream().filter(
 					link -> !row.getBoolean(link.columnName)).collect(
 							Collectors.toList());
+			Instant powerOff = row.getInstant("power_off_timestamp");
+			if (powerOff == null) {
+				powerOff = Instant.EPOCH;
+			}
+			powerOffTime = powerOff;
 		}
 
 		boolean isSameJob(PowerChange p) {
@@ -1027,17 +1092,43 @@ public class BMPController extends DatabaseAwareBean {
 
 	/** A worker of a given BMP. */
 	private final class Worker implements Runnable {
-		/** What are we controlling? */
-		private final SpiNNakerControl control;
+		/** What are we controlling. */
+		private SpiNNakerControl control;
 
-		/** Which boards are we looking at? */
+		private final SpallocAPI.Machine machine;
+
+		private final BMPCoords coords;
+
+		private final Map<BMPBoard, String> boards;
+
+		/** Which boards are we looking at. */
 		private final int bmpId;
 
-		Worker(SpiNNakerControl control, int bmpId) {
-			this.control = control;
+		Worker(SpallocAPI.Machine machine, BMPCoords coords,
+				Map<BMPBoard, String> boards, int bmpId) {
+			this.machine = machine;
+			this.coords = coords;
+			this.boards = boards;
 			this.bmpId = bmpId;
 
 			log.debug("Created worker for boards {}", bmpId);
+		}
+
+		private SpiNNakerControl getControl() {
+			if (control == null) {
+				if (useDummyComms) {
+					control = new SpiNNakerControlDummy();
+				} else {
+					try {
+						control = controllerFactory.create(machine, coords,
+								boards);
+					} catch (Exception e) {
+						log.error("Could not create control for BMP '{}'",
+								bmpId, e);
+					}
+				}
+			}
+			return control;
 		}
 
 		/**
@@ -1050,11 +1141,23 @@ public class BMPController extends DatabaseAwareBean {
 			try {
 				var changes = getRequestedOperations();
 				for (var change : changes) {
-					change.processRequest(control);
+					change.processRequest(getControl());
 				}
 			} catch (Exception e) {
 				log.error("unhandled exception for BMP '{}'", bmpId, e);
 			}
+		}
+
+		private boolean waitedLongEnough(PowerChange change) {
+			// Power off can be done any time
+			if (!change.power) {
+				return true;
+			}
+
+			// Power on should wait until a time after last off
+			Instant powerOnTime = change.powerOffTime.plus(
+					props.getOffWaitTime());
+			return powerOnTime.isBefore(Instant.now());
 		}
 
 		/**
@@ -1080,11 +1183,13 @@ public class BMPController extends DatabaseAwareBean {
 					while (!powerChanges.isEmpty()) {
 						var change = powerChanges.poll();
 						var jobChanges = new ArrayList<>(List.of(change));
+						var canDoNow = waitedLongEnough(change);
 						while (!powerChanges.isEmpty()
 								&& change.isSameJob(powerChanges.peek())) {
+							canDoNow &= waitedLongEnough(powerChanges.peek());
 							jobChanges.add(powerChanges.poll());
 						}
-						if (!jobChanges.isEmpty()) {
+						if (!jobChanges.isEmpty() && canDoNow) {
 							log.debug("Running job changes {}", jobChanges);
 							requests.add(new PowerRequest(bmpId, change.jobId,
 									change.from, change.to, jobChanges));
@@ -1114,6 +1219,13 @@ public class BMPController extends DatabaseAwareBean {
 			}
 			return requests;
 		}
+
+		private void shutdown() {
+			log.debug("Shutting down worker for BMP {}", bmpId);
+			if (control != null) {
+				control.close();
+			}
+		}
 	}
 
 	/**
@@ -1126,8 +1238,16 @@ public class BMPController extends DatabaseAwareBean {
 		/**
 		 * Ensure things are set up after a database change that updates the
 		 * BMPs in the system.
+		 *
+		 * @param useDummyComms Whether to use dummy communications in the test
 		 */
-		void prepare();
+		void prepare(boolean useDummyComms);
+
+		/**
+		 * Reset the transceivers stored in the workers after installing a new
+		 * transceiver.
+		 */
+		void resetTransceivers();
 
 		/**
 		 * The core of the scheduler.
@@ -1139,10 +1259,10 @@ public class BMPController extends DatabaseAwareBean {
 		 *            The BMPs to be updated.
 		 * @throws IOException
 		 *             If talking to the network fails
-		 * @throws SpinnmanException
-		 *             If a BMP sends an error back
 		 * @throws InterruptedException
 		 *             If the wait for workers to spawn fails.
+		 * @throws SpinnmanException
+		 *             If a BMP sends an error back
 		 */
 		void processRequests(long millis, Collection<Integer> bmps)
 				throws IOException, SpinnmanException, InterruptedException;
@@ -1155,10 +1275,10 @@ public class BMPController extends DatabaseAwareBean {
 		 *            scheduler. If zero (or less), only one run will be done.
 		 * @throws IOException
 		 *             If talking to the network fails
-		 * @throws SpinnmanException
-		 *             If a BMP sends an error back
 		 * @throws InterruptedException
 		 *             If the wait for workers to spawn fails.
+		 * @throws SpinnmanException
+		 *             If a BMP sends an error back
 		 */
 		void processRequests(long millis)
 				throws IOException, SpinnmanException, InterruptedException;
@@ -1174,22 +1294,36 @@ public class BMPController extends DatabaseAwareBean {
 		 * Clear the last BMP exception.
 		 */
 		void clearBmpException();
+
+		/**
+		 * Resume after emergency stop.
+		 */
+		void emergencyResume();
 	}
 
 	/**
+	 * Testing method, Do not use outside of tests.
+	 *
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	public final TestAPI getTestAPI() {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {
 			@Override
-			public void prepare() {
+			public void prepare(boolean useDummyCommsParam) {
+				useDummyComms = useDummyCommsParam;
+			}
+
+			@Override
+			public void resetTransceivers() {
+				for (var worker : workers.values()) {
+					worker.control = null;
+				}
+				// Recreate in case of new data
 				makeWorkers();
 			}
 
@@ -1226,6 +1360,15 @@ public class BMPController extends DatabaseAwareBean {
 				synchronized (BMPController.this) {
 					bmpProcessingException = null;
 				}
+			}
+
+			@Override
+			public void emergencyResume() {
+				synchronized (guard) {
+					emergencyStop = false;
+					workers.clear();
+				}
+				init();
 			}
 		};
 	}

@@ -36,8 +36,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadFactory;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.ObjectProvider;
@@ -59,8 +59,6 @@ import uk.ac.manchester.spinnaker.utils.ValueHolder;
  * Implementation of the old style Spalloc interface. Delegates handling a
  * single connection to a {@link V1CompatTask} instance (manufactured by Spring
  * as a {@linkplain Prototype prototype} bean).
- *
- * @author Donal Fellows
  */
 @Service("spalloc-v1-compatibility-service")
 @UsedInJavadocOnly(Prototype.class)
@@ -121,20 +119,22 @@ public class V1CompatService {
 		}
 
 		/**
-		 * @return The executor to use.
+		 * {@return The executor to use}
 		 */
 		protected final ExecutorService getExecutor() {
 			return requireNonNull(srv.executor);
 		}
 
 		/**
-		 * @return The JSON mapper to use if necessary.
+		 * {@return The JSON mapper to use if necessary}
 		 */
 		protected final ObjectMapper getJsonMapper() {
 			return requireNonNull(srv.mapper);
 		}
 
-		/** @return The relevant properties. */
+		/**
+		 * {@return The relevant properties}
+		 */
 		protected final CompatibilityProperties getProperties() {
 			return srv.mainProps.getCompat();
 		}
@@ -269,16 +269,14 @@ public class V1CompatService {
 	}
 
 	/**
-	 * Not a public API!
+	 * Not a public API.
 	 *
 	 * @return Test interface.
-	 * @deprecated Only for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	public TestAPI getTestApi() {
 		ForTestingOnly.Utils.checkForTestClassOnStack();
 		return new TestAPI() {

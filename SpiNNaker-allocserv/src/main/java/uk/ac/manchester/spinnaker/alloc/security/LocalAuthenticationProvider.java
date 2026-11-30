@@ -19,7 +19,7 @@ import static uk.ac.manchester.spinnaker.alloc.security.SecurityConfig.IS_ADMIN;
 
 import java.util.Collection;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -39,7 +39,6 @@ import uk.ac.manchester.spinnaker.alloc.ForTestingOnly;
  * @param <TestAPI>
  *            The type of the test interface. Not important for non-test
  *            purposes.
- * @author Donal Fellows
  */
 public interface LocalAuthenticationProvider<TestAPI>
 		extends AuthenticationProvider {
@@ -88,13 +87,13 @@ public interface LocalAuthenticationProvider<TestAPI>
 			Collection<GrantedAuthority> resultCollection);
 
 	/**
+	 * Testing method, other use not supported.
+	 *
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@ForTestingOnly
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	TestAPI getTestAPI();
 }

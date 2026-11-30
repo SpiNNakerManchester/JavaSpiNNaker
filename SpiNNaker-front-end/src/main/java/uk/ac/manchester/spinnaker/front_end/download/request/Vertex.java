@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import static com.fasterxml.jackson.annotation.JsonFormat.Shape.OBJECT;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -28,8 +28,6 @@ import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 
 /**
  * Vertex recording region information.
- *
- * @author Christian-B
  */
 @JsonFormat(shape = OBJECT)
 public class Vertex {
@@ -64,6 +62,10 @@ public class Vertex {
 	@NotNull
 	private final int[] recordedRegionIds;
 
+	/** The non-recording regions to download. */
+	@NotNull
+	private final DownloadRegion[] downloadRegions;
+
 	/**
 	 * Create a minimal vertex, possibly using an unmarshaller.
 	 *
@@ -75,16 +77,21 @@ public class Vertex {
 	 *            execution process.
 	 * @param recordedRegionIds
 	 *            The IDs of the regions doing recording.
+	 * @param downloadRegions
+	 *           The non-recording regions to download.
 	 */
 	public Vertex(@JsonProperty(value = "label", required = true) String label,
 			@JsonProperty(value = "recordingRegionBaseAddress", required = true)
 			long recordingRegionBaseAddress,
 			@JsonProperty(value = "recordedRegionIds", required = true)
-			int[] recordedRegionIds) {
+			int[] recordedRegionIds,
+			@JsonProperty(value = "downloadRegions", required = true)
+			DownloadRegion[] downloadRegions) {
 		this.label = label;
 		this.recordingRegionBaseAddress = recordingRegionBaseAddress;
 		this.recordedRegionIds = recordedRegionIds;
 		this.base = new MemoryLocation(recordingRegionBaseAddress);
+		this.downloadRegions = downloadRegions;
 	}
 
 	/**
@@ -118,9 +125,16 @@ public class Vertex {
 	}
 
 	/**
-	 * @return The label, as received from Python.
+	 * {@return The label, as received from Python}
 	 */
 	public String getLabel() {
 		return label;
+	}
+
+	/**
+	 * {@return The non-recording regions to download}
+	 */
+	public DownloadRegion[] getDownloadRegions() {
+		return downloadRegions;
 	}
 }

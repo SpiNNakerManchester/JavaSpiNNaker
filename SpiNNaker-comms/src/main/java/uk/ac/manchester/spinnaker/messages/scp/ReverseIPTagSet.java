@@ -29,8 +29,8 @@ import static uk.ac.manchester.spinnaker.messages.scp.SCPCommand.CMD_IPTAG;
 
 import java.nio.ByteBuffer;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import uk.ac.manchester.spinnaker.machine.HasChipLocation;
 import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
@@ -49,7 +49,10 @@ import uk.ac.manchester.spinnaker.utils.validation.UDPPort;
  * @see IPTagSet
  */
 public class ReverseIPTagSet extends SCPRequest<EmptyResponse> {
+
 	/**
+	 * Constructs a request to set a Reverse IP Tag based on the supplied data.
+	 *
 	 * @param chip
 	 *            The chip to set the tag on.
 	 * @param destination

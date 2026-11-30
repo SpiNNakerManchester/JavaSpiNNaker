@@ -21,7 +21,7 @@ limitations under the License.
 	<parent>
 		<groupId>uk.ac.manchester.spinnaker</groupId>
 		<artifactId>SpiNNaker</artifactId>
-		<version>7.1.0-SNAPSHOT</version>
+		<version>7.4.2</version>
 	</parent>
 	<artifactId>SpiNNaker-allocserv</artifactId>
 	<packaging>war</packaging>
@@ -81,9 +81,9 @@ limitations under the License.
 						<id>make-project-output-directory</id>
 						<phase>initialize</phase>
 						<configuration>
-							<tasks>
+							<target>
 								<mkdir dir="${project.build.directory}/generated-resources"/>
-							</tasks>
+							</target>
 						</configuration>
 						<goals>
 							<goal>run</goal>
@@ -166,30 +166,6 @@ limitations under the License.
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>uk.co.automatictester</groupId>
-				<artifactId>truststore-maven-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>generate-truststore</id>
-						<goals>
-							<goal>generate-truststore</goal>
-						</goals>
-						<phase>generate-resources</phase>
-						<configuration>
-							<truststoreFile>${truststore.file}</truststoreFile>
-							<truststorePassword>${truststore.pass}</truststorePassword>
-							<servers>
-								<server>${ebrains.wellknown.server}:443</server>
-								<!-- Skip things that are down -->
-								<!--
-								<server>${ebrains.wellknown.server.dev}:443</server>
-								-->
-							</servers>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<executions>
@@ -212,7 +188,6 @@ limitations under the License.
 				</executions>
 			</plugin>
 		</plugins>
-
 		<pluginManagement>
 			<plugins>
 				<plugin>
@@ -226,6 +201,7 @@ limitations under the License.
 								<version>${spring.boot.version}</version>
 							</annotationProcessorPath>
 						</annotationProcessorPaths>
+						<parameters>true</parameters>
 					</configuration>
 				</plugin>
 				<plugin>
@@ -274,13 +250,6 @@ limitations under the License.
 					<configuration>
 						<trustAllCertificates>true</trustAllCertificates>
 						<truststoreFormat>PKCS12</truststoreFormat>
-					</configuration>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.sling</groupId>
-					<artifactId>jspc-maven-plugin</artifactId>
-					<configuration>
-						<sourceDirectory>${project.basedir}/src/main/webapp/WEB-INF</sourceDirectory>
 					</configuration>
 				</plugin>
 			</plugins>
@@ -339,7 +308,7 @@ limitations under the License.
 	<dependencies>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
+			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -354,7 +323,12 @@ limitations under the License.
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-test</artifactId>
+			<artifactId>spring-boot-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-test-autoconfigure</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -377,7 +351,7 @@ limitations under the License.
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -388,16 +362,37 @@ limitations under the License.
 			<artifactId>spring-security-core</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-config</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-oauth2-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-restclient</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-jdbc</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>com.fasterxml.jackson.jaxrs</groupId>
-			<artifactId>jackson-jaxrs-json-provider</artifactId>
+			<groupId>com.fasterxml.jackson.jakarta.rs</groupId>
+			<artifactId>jackson-jakarta-rs-json-provider</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -411,8 +406,8 @@ limitations under the License.
 			</exclusions>
 		</dependency>
 		<dependency>
-			<groupId>javax</groupId>
-			<artifactId>javaee-api</artifactId>
+			<groupId>jakarta.platform</groupId>
+			<artifactId>jakarta.jakartaee-api</artifactId>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
@@ -460,16 +455,12 @@ limitations under the License.
 			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>jstl</artifactId>
+			<groupId>jakarta.servlet.jsp.jstl</groupId>
+			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-taglibs</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.github.livesense</groupId>
-			<artifactId>org.liveSense.scripting.jsp.taglib.jsonatg</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
@@ -501,10 +492,6 @@ limitations under the License.
 			<artifactId>spring-context</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.hobsoft.spring</groupId>
-			<artifactId>spring-rest-template-logger</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-slf4j2-impl</artifactId>
 			<scope>runtime</scope>
@@ -521,12 +508,17 @@ limitations under the License.
 		</dependency>
 		<dependency>
 			<groupId>org.testcontainers</groupId>
-			<artifactId>mysql</artifactId>
+			<artifactId>testcontainers-mysql</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.testcontainers</groupId>
 			<artifactId>testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -556,14 +548,48 @@ limitations under the License.
 				<plugins>
 					<plugin>
 						<!-- JSP syntax check via pre-compilation -->
-						<groupId>org.apache.sling</groupId>
-						<artifactId>jspc-maven-plugin</artifactId>
+						<groupId>org.eclipse.jetty</groupId>
+						<artifactId>jetty-jspc-maven-plugin</artifactId>
 						<executions>
 							<execution>
 								<goals>
 									<goal>jspc</goal>
 								</goals>
 								<phase>compile</phase>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+		<profile>
+			<id>generate-truststore</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>uk.co.automatictester</groupId>
+						<artifactId>truststore-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>generate-truststore</id>
+								<goals>
+									<goal>generate-truststore</goal>
+								</goals>
+								<phase>generate-resources</phase>
+								<configuration>
+									<truststoreFile>${truststore.file}</truststoreFile>
+									<truststorePassword>${truststore.pass}</truststorePassword>
+									<servers>
+										<server>${ebrains.wellknown.server}:443</server>
+										<!-- Skip things that are down -->
+										<!--
+										<server>${ebrains.wellknown.server.dev}:443</server>
+										-->
+									</servers>
+								</configuration>
 							</execution>
 						</executions>
 					</plugin>

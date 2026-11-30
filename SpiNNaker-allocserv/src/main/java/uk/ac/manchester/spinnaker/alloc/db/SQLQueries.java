@@ -15,8 +15,12 @@
  */
 package uk.ac.manchester.spinnaker.alloc.db;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 
 import uk.ac.manchester.spinnaker.alloc.admin.DirInfo;
 import uk.ac.manchester.spinnaker.alloc.admin.MachineDefinitionLoader;
@@ -40,8 +44,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
  * <p>
  * The schema they query against (defined in {@code spalloc.sql}) is: <br>
  * <img src="doc-files/schema.png" width="95%" alt="Database Schema">
- *
- * @author Donal Fellows
  */
 @SuppressWarnings("checkstyle:visibilitymodifier")
 // @formatter:off
@@ -53,6 +55,9 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 })
 // @formatter:on
 public abstract class SQLQueries {
+
+	private static final ResourceLoader CTX = new DefaultResourceLoader();
+
 	/** Get basic information about all machines. */
 	@Parameter("allow_out_of_service")
 	@ResultColumn("machine_id")
@@ -170,6 +175,17 @@ public abstract class SQLQueries {
 			"SELECT job_id, machine_id, job_state, keepalive_timestamp "
 					+ "FROM jobs WHERE job_state != 4 " // DESTROYED
 					+ "ORDER BY job_id DESC LIMIT :limit OFFSET :offset";
+
+	/** Select all live jobs. */
+	@ResultColumn("job_id")
+	protected static final String GET_ALL_LIVE_JOBS =
+			"SELECT job_id FROM jobs WHERE job_state != 4";
+
+	/** Destroy all live jobs. */
+	@Parameter("death_reason")
+	protected static final String DESTROY_ALL_LIVE_JOBS =
+			"UPDATE jobs SET job_state = 4, death_reason = :death_reason, "
+			+ "death_timestamp = UNIX_TIMESTAMP() WHERE job_state != 4";
 
 	/** Get basic information about a specific job. */
 	@Parameter("job_id")
@@ -660,9 +676,9 @@ public abstract class SQLQueries {
 					+ "WHERE board_id = :board_id";
 
 	/** Delete an allocation task. */
-	@Parameter("request_id")
+	@Parameter("job_id")
 	protected static final String DELETE_TASK =
-			"DELETE FROM job_request WHERE req_id = :request_id";
+			"DELETE FROM job_request WHERE job_id = :job_id";
 
 	/** Find a single free board. */
 	@Parameter("machine_id")
@@ -675,10 +691,19 @@ public abstract class SQLQueries {
 					+ "WHERE machine_id = :machine_id AND may_be_allocated "
 					+ "ORDER BY power_off_timestamp ASC LIMIT 1";
 
+	/** Check there is a single free board. */
+	@Parameter("machine_id")
+	@ResultColumn("c")
+	@SingleRowResult
+	protected static final String COUNT_FUNCTIONING_BOARDS =
+			"SELECT COUNT(*) as c FROM boards "
+					+ "WHERE machine_id = :machine_id AND "
+					+ "(functioning IS NULL or functioning != 0) "
+					+ "ORDER BY power_off_timestamp ASC LIMIT 1";
+
 	/**
 	 * Tell a job that it is allocated. Doesn't set the state.
 	 *
-	 * @see #SET_STATE_PENDING
 	 * @see AllocatorTask
 	 */
 	@Parameter("width")
@@ -690,7 +715,7 @@ public abstract class SQLQueries {
 	@Parameter("job_id")
 	protected static final String ALLOCATE_BOARDS_JOB = "UPDATE jobs SET "
 			+ "width = :width, height = :height, depth = :depth, "
-			+ "num_pending = 0, root_id = :board_id, "
+			+ "root_id = :board_id, "
 			+ "allocation_size = :num_boards, "
 			+ "allocation_timestamp = UNIX_TIMESTAMP(), "
 			+ "allocated_root = :allocated_board_id "
@@ -749,6 +774,13 @@ public abstract class SQLQueries {
 					+ "WHERE board_id = :board_id";
 
 	/**
+	 * Set all boards to off.
+	 */
+	protected static final String SET_ALL_BOARDS_OFF =
+			"UPDATE boards SET board_power = 0, "
+					+ "power_off_timestamp = UNIX_TIMESTAMP()";
+
+	/**
 	 * Find jobs that have expired their keepalive interval.
 	 *
 	 * @see AllocatorTask
@@ -761,27 +793,23 @@ public abstract class SQLQueries {
 					+ "UNIX_TIMESTAMP()";
 
 	/**
-	 * Set the state and number of pending changes for a job.
+	 * Set the state for a job.
 	 *
 	 * @see AllocatorTask
 	 */
 	@Parameter("job_state")
-	@Parameter("num_pending")
 	@Parameter("job_id")
 	protected static final String SET_STATE_PENDING =
-			"UPDATE jobs SET job_state = :job_state, "
-					+ "num_pending = :num_pending WHERE job_id = :job_id";
+			"UPDATE jobs SET job_state = :job_state WHERE job_id = :job_id";
 
 	/**
 	 * Set the state destroyed and number of pending changes for a job.
 	 *
 	 * @see AllocatorTask
 	 */
-	@Parameter("num_pending")
 	@Parameter("job_id")
 	protected static final String SET_STATE_DESTROYED =
 			"UPDATE jobs SET job_state = 4, "
-					+ "num_pending = :num_pending, "
 					+ "death_timestamp = UNIX_TIMESTAMP() "
 					+ "WHERE job_id = :job_id";
 
@@ -790,6 +818,10 @@ public abstract class SQLQueries {
 	protected static final String KILL_JOB_ALLOC_TASK =
 			"DELETE FROM job_request WHERE job_id = :job_id";
 
+	/** Delete all requests to allocate resources for a job. */
+	protected static final String KILL_ALL_JOB_ALLOC_TASK =
+			"DELETE FROM job_request";
+
 	/**
 	 * Delete a request to change the power of a board. Used once the change has
 	 * been completed.
@@ -797,6 +829,25 @@ public abstract class SQLQueries {
 	@Parameter("change_id")
 	protected static final String FINISHED_PENDING =
 			"DELETE FROM pending_changes WHERE change_id = :change_id";
+
+	/**
+	 * Delete a requests to change the power of a board. Used once the errors
+	 * have been handled.
+	 */
+	@Parameter("job_id")
+	@Parameter("from_state")
+	@Parameter("to_state")
+	protected static final String DELETE_PENDING =
+			"DELETE FROM pending_changes WHERE job_id = :job_id "
+			+ "AND from_state = :from_state AND to_state = :to_state";
+
+	/**
+	 * Set a request to change the power of a board to an error.
+	 */
+	@Parameter("change_id")
+	protected static final String ERROR_PENDING =
+			"UPDATE pending_changes SET is_error=1 "
+			+ "WHERE change_id = :change_id";
 
 	/**
 	 * Get descriptions of how to move from a board to its neighbours.
@@ -829,10 +880,12 @@ public abstract class SQLQueries {
 	@ResultColumn("to_state")
 	@ResultColumn("board_num")
 	@ResultColumn("bmp_id")
+	@ResultColumn("power_off_timestamp")
 	protected static final String GET_CHANGES =
 			"SELECT change_id, job_id, pending_changes.board_id, power, "
 					+ "fpga_n, fpga_s, fpga_e, fpga_w, fpga_se, fpga_nw, "
-					+ "from_state, to_state, board_num, bmp_id "
+					+ "from_state, to_state, board_num, bmp_id, "
+					+ "power_off_timestamp "
 					+ "FROM pending_changes JOIN boards USING (board_id) "
 					+ "WHERE bmp_id = :bmp_id "
 					+ "ORDER BY change_id";
@@ -844,8 +897,11 @@ public abstract class SQLQueries {
 	@Parameter("from_state")
 	@Parameter("to_state")
 	@ResultColumn("n_changes")
+	@ResultColumn("n_errors")
 	protected static final String COUNT_CHANGES_FOR_JOB =
-			"SELECT COUNT(change_id) as n_changes from pending_changes "
+			"SELECT COUNT(change_id) as n_changes, "
+					+ "COALESCE(SUM(is_error), 0) as n_errors "
+					+ "FROM pending_changes "
 					+ "WHERE job_id = :job_id AND from_state = :from_state "
 					+ "AND to_state = :to_state";
 
@@ -1808,6 +1864,21 @@ public abstract class SQLQueries {
 			"DELETE FROM old_board_allocations WHERE alloc_id = :alloc_id";
 
 	/**
+	 * Actually delete an NMPI job record. Only called by the data tombstone-r.
+	 */
+	@Parameter("nmpi_job_id")
+	protected static final String DELETE_NMPI_JOB =
+			"DELETE FROM job_nmpi_job WHERE nmpi_job_id = :nmpi_job_id";
+
+	/**
+	 * Actually delete an NMPI session record.
+	 * Only called by the data tombstone-r.
+	 */
+	@Parameter("session_id")
+	protected static final String DELETE_NMPI_SESSION =
+			"DELETE FROM job_nmpi_session WHERE session_id = :session_id";
+
+	/**
 	 * Read the blacklisted chips for a board.
 	 *
 	 * @see BlacklistStore
@@ -2049,7 +2120,7 @@ public abstract class SQLQueries {
 	 *
 	 * @see BMPController
 	 */
-	@Parameter("machine_id")
+	@Parameter("bmp_id")
 	@ResultColumn("op_id")
 	@ResultColumn("board_id")
 	@ResultColumn("bmp_serial_id")
@@ -2063,7 +2134,7 @@ public abstract class SQLQueries {
 					+ "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
 					+ "LEFT JOIN board_serial USING (board_id) "
 					+ "WHERE op = 3 AND NOT completed "
-					+ "AND boards.machine_id = :machine_id";
+					+ "AND boards.bmp_id = :bmp_id";
 
 	/**
 	 * Set the BMP and physical serial IDs based on the information actually
@@ -2196,7 +2267,6 @@ public abstract class SQLQueries {
 			"INSERT INTO blacklist_ops(board_id, op, completed) "
 					+ "VALUES(:board_id, 3, 0)";
 
-
 	/**
 	 * Read historical allocations to be written to the historical data DB.
 	 * Only allocations that are already completed will ever get read here.
@@ -2237,17 +2307,23 @@ public abstract class SQLQueries {
 	@ResultColumn("user_name")
 	@ResultColumn("group_id")
 	@ResultColumn("group_name")
+	@ResultColumn("nmpi_job_id")
+	@ResultColumn("nmpi_session_id")
 	protected static final String READ_HISTORICAL_JOBS =
 			"SELECT job_id, machine_id, owner, create_timestamp, "
 			+ "jobs.width as width, jobs.height as height, jobs.depth as depth,"
 			+ "allocated_root, keepalive_interval, keepalive_host, "
 			+ "death_reason, death_timestamp, original_request, "
 			+ "allocation_timestamp, allocation_size, "
-			+ "machine_name, user_name, group_id, group_name "
+			+ "machine_name, user_name, group_id, group_name, "
+			+ "job_nmpi_job.nmpi_job_id as nmpi_job_id, "
+			+ "job_nmpi_session.session_id as nmpi_session_id "
 			+ "FROM jobs "
 			+ "JOIN user_groups USING (group_id) "
 			+ "JOIN machines USING (machine_id) "
 			+ "JOIN user_info ON jobs.owner = user_info.user_id "
+			+ "LEFT JOIN job_nmpi_job USING (job_id) "
+			+ "LEFT JOIN job_nmpi_session USING (job_id) "
 			+ "WHERE death_timestamp + :grace_period < UNIX_TIMESTAMP()";
 
 	/**
@@ -2284,6 +2360,8 @@ public abstract class SQLQueries {
 	@Parameter("owner_name")
 	@Parameter("group_id")
 	@Parameter("group_name")
+	@Parameter("nmpi_job_id")
+	@Parameter("nmpi_session_id")
 	protected static final String WRITE_HISTORICAL_JOBS =
 			"INSERT IGNORE INTO jobs( "
 			+ "job_id, machine_id, owner, create_timestamp, "
@@ -2291,13 +2369,15 @@ public abstract class SQLQueries {
 			+ "keepalive_interval, keepalive_host, "
 			+ "death_reason, death_timestamp, "
 			+ "original_request, allocation_timestamp, allocation_size, "
-			+ "machine_name, owner_name, group_id, group_name) "
+			+ "machine_name, owner_name, group_id, group_name, "
+			+ "nmpi_job_id, nmpi_session_id) "
 			+ "VALUES(:job_id, :machine_id, :owner, :create_timestamp, "
 			+ ":width, :height, :depth, :root_id, "
 			+ ":keepalive_interval, :keepalive_host, "
 			+ ":death_reason, :death_timestamp, "
 			+ ":original_request, :allocation_timestamp, :allocation_size, "
-			+ ":machine_name, :owner_name, :group_id, :group_name)";
+			+ ":machine_name, :owner_name, :group_id, :group_name, "
+			+ ":nmpi_job_id, :nmpi_session_id)";
 
 	/**
 	 * Set the NMPI session for a Job.
@@ -2341,6 +2421,41 @@ public abstract class SQLQueries {
 			"SELECT nmpi_job_id, quota_units FROM job_nmpi_job "
 			+ "WHERE job_id=:job_id";
 
+	/**
+	 * Find an allocatable board with a specific board ID. (This will have been
+	 * previously converted from some other form of board coordinates.)
+	 *
+	 * @see AllocatorTask
+	 */
+	@Parameter("machine_id")
+	@Parameter("board_id")
+	@ResultColumn("x")
+	@ResultColumn("y")
+	@ResultColumn("z")
+	@SingleRowResult
+	protected static final String FIND_LOCATION =
+			"SELECT x, y, z FROM boards "
+			+ "WHERE boards.machine_id = :machine_id "
+			+ "AND boards.board_id = :board_id AND boards.may_be_allocated";
+
+	/**
+	 * Check a board with a specific board ID is allocatable. (This will have
+	 * been previously converted from some other form of board coordinates.)
+	 *
+	 * @see AllocatorTask
+	 */
+	@Parameter("machine_id")
+	@Parameter("board_id")
+	@ResultColumn("x")
+	@ResultColumn("y")
+	@ResultColumn("z")
+	@SingleRowResult
+	protected static final String CHECK_LOCATION =
+			"SELECT x, y, z FROM boards "
+			+ "WHERE boards.machine_id = :machine_id "
+			+ "AND boards.board_id = :board_id "
+			+ "AND (boards.functioning is NULL or boards.functioning != 0)";
+
 	// SQL loaded from files because it is too complicated otherwise!
 
 	/**
@@ -2359,8 +2474,30 @@ public abstract class SQLQueries {
 	@ResultColumn("y")
 	@ResultColumn("z")
 	@ResultColumn("available")
-	@Value("classpath:queries/find_rectangle.sql")
-	protected Resource findRectangle;
+	protected SQL findRectangle = new SQL(
+			CTX.getResource("classpath:queries/find_rectangle.sql"),
+			List.of("%usable"), List.of("boards.may_be_allocated"));
+
+	/**
+	 * Check that a rectangle of triads of boards that may be allocated. The
+	 * {@code max_dead_boards} gives the amount of allowance for non-allocatable
+	 * resources to be made within the rectangle.
+	 *
+	 * @see AllocatorTask
+	 */
+	@Parameter("width")
+	@Parameter("height")
+	@Parameter("machine_id")
+	@Parameter("max_dead_boards")
+	@ResultColumn("id")
+	@ResultColumn("x")
+	@ResultColumn("y")
+	@ResultColumn("z")
+	@ResultColumn("available")
+	protected SQL checkRectangle = new SQL(
+			CTX.getResource("classpath:queries/find_rectangle.sql"),
+			List.of("%usable"),
+			List.of("(boards.functioning is NULL or boards.functioning != 0)"));
 
 	/**
 	 * Find a rectangle of triads of boards rooted at a specific board that may
@@ -2380,23 +2517,36 @@ public abstract class SQLQueries {
 	@ResultColumn("z")
 	@ResultColumn("available")
 	@SingleRowResult
-	@Value("classpath:queries/find_rectangle_at.sql")
-	protected Resource findRectangleAt;
+	protected SQL findRectangleAt = new SQL(
+			CTX.getResource("classpath:queries/find_rectangle_at.sql"),
+			List.of("%usable", "%root_usable"),
+			List.of("bs.may_be_allocated",
+					"selected_root.may_be_allocated > 0"));
 
 	/**
-	 * Find an allocatable board with a specific board ID. (This will have been
-	 * previously converted from some other form of board coordinates.)
+	 * Find a rectangle of triads of boards rooted at a specific board that may
+	 * be allocated. The {@code max_dead_boards} gives the amount of allowance
+	 * for non-allocatable resources to be made within the rectangle.
 	 *
 	 * @see AllocatorTask
 	 */
-	@Parameter("machine_id")
 	@Parameter("board_id")
+	@Parameter("width")
+	@Parameter("height")
+	@Parameter("machine_id")
+	@Parameter("max_dead_boards")
+	@ResultColumn("id")
 	@ResultColumn("x")
 	@ResultColumn("y")
 	@ResultColumn("z")
+	@ResultColumn("available")
 	@SingleRowResult
-	@Value("classpath:queries/find_location.sql")
-	protected Resource findLocation;
+	protected SQL checkRectangleAt = new SQL(
+			CTX.getResource("classpath:queries/find_rectangle_at.sql"),
+			List.of("%usable", "%root_usable"),
+			List.of("(bs.functioning is NULL or bs.functioning != 0)",
+					"(selected_root.functioning is NULL or "
+					+ "selected_root.functioning != 0)"));
 
 	/** Create a request to change the power status of a board. */
 	@Parameter("job_id")

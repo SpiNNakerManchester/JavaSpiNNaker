@@ -18,10 +18,10 @@ package uk.ac.manchester.spinnaker.storage;
 import java.nio.ByteBuffer;
 import java.util.List;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
-import javax.validation.constraints.PositiveOrZero;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import uk.ac.manchester.spinnaker.machine.CoreLocation;
 import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
@@ -29,29 +29,8 @@ import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 
 /**
  * The interface supported by the storage system.
- *
- * @author Donal Fellows
  */
 public interface BufferManagerStorage extends ProxyAwareStorage {
-	/**
-	 * Retrieves some bytes from the database. The bytes represent the contents
-	 * of a DSE region of a particular SpiNNaker core.
-	 *
-	 * @param region
-	 *            The region descriptor.
-	 * @return The region contents.
-	 * @throws IllegalArgumentException
-	 *             If there's no such saved region.
-	 * @throws StorageException
-	 *             If anything goes wrong.
-	 * @throws UnsupportedOperationException
-	 *             This method is unsupported.
-	 * @deprecated Currently unsupported; underlying database structure absent
-	 */
-	@Deprecated
-	default byte[] getRegionContents(Region region) throws StorageException {
-		throw new UnsupportedOperationException();
-	}
 
 	/**
 	 * Retrieves some bytes from the database. The bytes represent the contents
@@ -65,7 +44,7 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
 	 * @throws StorageException
 	 *             If anything goes wrong.
 	 */
-	byte[] getRecordingRegionContents(Region region) throws StorageException;
+	byte[] getContents(Region region) throws StorageException;
 
 	/**
 	 * Removes some bytes from the database. The bytes represent the contents of
@@ -112,8 +91,6 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
 
 	/**
 	 * A region descriptor. Not expected to support useful notions of equality.
-	 *
-	 * @author Donal Fellows
 	 */
 	class Region {
 		private static final int INT_SIZE = 4;
@@ -127,43 +104,53 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
 
 		/**
 		 * What was the index of the region in the table of regions for the
-		 * core?
+		 * core.
 		 */
 		public final int regionIndex;
 
 		/**
-		 * Where should the data be downloaded from? <em>This is not necessarily
-		 * the start of the region.</em>
+		 * Where should the data be downloaded from.
+		 *
+		 * <em>This is not necessarily the start of the region.</em>
 		 */
 		@NotNull
 		public final MemoryLocation startAddress;
 
 		/**
-		 * How much data should be downloaded? <em>This is not necessarily the
-		 * size of the region.</em>
+		 * How much data should be downloaded.
+		 *
+		 * <em>This is not necessarily the size of the region</em>
 		 */
 		@Positive
 		public final int size;
 
 		/**
-		 * How much data was originally requested?
+		 * How much data was originally requested.
 		 */
 		@Positive
 		public final int realSize;
 
 		/**
 		 * How many extra bytes are being read at the start of the region in
-		 * order to get an aligned read?
+		 * order to get an aligned read.
 		 */
 		@PositiveOrZero
 		public final int initialIgnore;
 
 		/**
 		 * How many extra bytes are being read at the end of the region in order
-		 * to get an aligned read?
+		 * to get an aligned read.
 		 */
 		@PositiveOrZero
 		public final int finalIgnore;
+
+		/**
+		 * States is a recording region
+		 * True if this region is appended after every run/loop.
+		 * False is this region is overwritten aevery run.
+		 */
+		@NotNull
+		public final boolean isRecording;
 
 		/**
 		 * Create a region descriptor.
@@ -180,9 +167,14 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
 		 * @param size
 		 *            How much data should be downloaded? <em>This is not
 		 *            necessarily the size of the region.</em>
+		 * @param isRecording
+		 *            States is a recording region
+		 *            True if this region is appended after every run/loop.
+		 *            False is this region is overwritten aevery run.
+		 *
 		 */
 		public Region(HasCoreLocation core, int regionIndex,
-				MemoryLocation startLocation, int size) {
+				MemoryLocation startLocation, int size, boolean isRecording) {
 			this.core = core.asCoreLocation();
 			this.regionIndex = regionIndex;
 			realSize = size;
@@ -193,17 +185,23 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
 			finalIgnore = (INT_SIZE - (size % INT_SIZE)) % INT_SIZE;
 			size += finalIgnore;
 			this.size = size;
+			this.isRecording = isRecording;
 		}
 
 		/**
-		 * @return Whether this is an aligned buffer. Aligned buffers can be
-		 *         read with efficient reading techniques.
+		 * Whether this is an aligned buffer.
+		 *
+		 * Aligned buffers can be read with efficient reading techniques.
+		 *
+		 * @return Whether this is an aligned buffer
 		 */
 		public final boolean isAligned() {
 			return initialIgnore == 0 && finalIgnore == 0;
 		}
 
-		/** @return Whether this is a non-empty buffer. */
+		/**
+		 * {@return Whether this is a non-empty buffer}
+		 */
 		public final boolean isNonEmpty() {
 			return size > 0;
 		}
@@ -257,7 +255,7 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
 	}
 
 	/**
-	 * Adds some bytes to the database. The bytes represent part of the contents
+	 * Extract some bytes to the database. The bytes represent the contents
 	 * of a recording region of a particular SpiNNaker core.
 	 *
 	 * @param region
@@ -267,24 +265,34 @@ public interface BufferManagerStorage extends ProxyAwareStorage {
 	 * @throws StorageException
 	 *             If anything goes wrong.
 	 */
-	void appendRecordingContents(Region region, byte[] contents)
+	void addRecordingContents(Region region, byte[] contents)
 			throws StorageException;
 
 	/**
-	 * Adds some bytes to the database. The bytes represent part of the contents
+	 * Testing method.
+	 *
+	 * Other usage not supported!
+	 *
+	 * @throws StorageException
+	 *     If there is an error writing to the database.
+	 */
+	void insertMockExtraction() throws StorageException;
+
+	/**
+	 * Extract some bytes to the database. The bytes represent the contents
 	 * of a recording region of a particular SpiNNaker core.
 	 *
 	 * @param region
 	 *            The recording region that is being recorded.
 	 * @param contents
-	 *            The contents to append.
+	 *            The contents to extract.
 	 * @throws StorageException
 	 *             If anything goes wrong.
 	 */
-	default void appendRecordingContents(Region region, ByteBuffer contents)
+	default void addRecordingContents(Region region, ByteBuffer contents)
 			throws StorageException {
 		var ary = new byte[contents.remaining()];
 		contents.slice().get(ary);
-		appendRecordingContents(region, ary);
+		addRecordingContents(region, ary);
 	}
 }

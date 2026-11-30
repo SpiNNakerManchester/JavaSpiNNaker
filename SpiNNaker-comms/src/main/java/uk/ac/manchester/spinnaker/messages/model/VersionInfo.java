@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
 import uk.ac.manchester.spinnaker.messages.sdp.SDPLocation;
 
 /**
- * Decodes SC&amp;MP/SARK version information as returned by the SVER command.
+ * Decodes SCAMP/SARK version information as returned by the SVER command.
  */
 public final class VersionInfo {
 	/** The build date of the software, in seconds since 1st January 1970. */
@@ -85,6 +85,8 @@ public final class VersionInfo {
 	}
 
 	/**
+	 * Extracts the version info from the buffer.
+	 *
 	 * @param buffer
 	 *            buffer holding an SCP packet containing version information
 	 * @param isBMP

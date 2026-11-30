@@ -1,6 +1,6 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <html>
 <%--
 Copyright (c) 2021 The University of Manchester
@@ -9,7 +9,7 @@ Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
-    https://www.apache.org/licenses/LICENSE-2.0
+	https://www.apache.org/licenses/LICENSE-2.0
 
 Unless required by applicable law or agreed to in writing, software
 distributed under the License is distributed on an "AS IS" BASIS,
@@ -34,10 +34,34 @@ limitations under the License.
 <tr>
 	<th class="lineTitle">Job ID:</th>
 	<td>${ job.id }</td>
+
+	<!-- Column for the Process listings -->
+	<c:if test="${ job.width.present }">
+		<td rowspan="12" class="process_cell">
+			<p class="process_heading">Processes</p>
+			<p>Select a chip:
+				<spring:eval var="jobWidth" expression="job.width.get()" />
+				<spring:eval var="jobHeight" expression="job.height.get()" />
+				X: <select id="process_x">
+				<c:forEach var="x" begin="0" end="${ jobWidth }">
+					<option value="${ x }">${ x }</option>
+				</c:forEach>
+				</select>
+				Y: <select id="process_y">
+				<c:forEach var="y" begin="0" end="${ jobHeight }">
+					<option value="${ y }">${ y }</option>
+				</c:forEach>
+				</select>
+
+				<button onclick="loadProcessList('${ processUri }', 'process_list', 'process_x', 'process_y')">Get Processes</button>
+			</p>
+			<div id="process_list"></div>
+		</td>
+	</c:if>
 </tr>
 <tr>
 	<th class="lineTitle">Owner:</th>
-	<td>
+	<td id="owner">
 		<spring:eval htmlEscape="true"
 				expression="job.owner.orElse('[SHROUDED]')" />
 	</td>
@@ -68,19 +92,13 @@ limitations under the License.
 	<td id="keepAlive">${ job.keepAlive }</td>
 </tr>
 <tr>
-	<th class="lineTitle">Owner host:</th>
-	<td>
-		<spring:eval expression="job.ownerHost.orElse('[SHROUDED]')"
-				htmlEscape="true" />
-	</td>
-</tr>
-<tr>
 	<th class="lineTitle">Raw request:</th>
 	<td><details><summary><em>Click to show</em></summary>
 	<c:if test="${ not empty job.request }">
 		<pre id="rawRequest"><c:out escapeXml="true"
 				value="${ job.request }" /></pre>
 		<script defer="defer">
+			getJobOwner("rawRequest", "owner");
 			prettyJson("rawRequest");
 		</script>
 	</c:if>
@@ -142,7 +160,13 @@ limitations under the License.
 	<td>
 		<c:choose>
 			<c:when test="${ not empty job.boards }">
-				${ job.powered ? 'on' : 'off' }
+				<form method="POST" action="${ powerUri }">
+					<sec:csrfInput />
+					<c:if test="${ job.state == 'READY'}">
+						<input type="hidden" name="power" value="${ !job.powered }" />
+						${ job.powered ? 'on' : 'off' } <input type="submit" value="Toggle Power" />
+					</c:if>
+				</form>
 			</c:when>
 			<c:otherwise>Not currently allocated</c:otherwise>
 		</c:choose>

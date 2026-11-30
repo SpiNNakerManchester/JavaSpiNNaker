@@ -42,8 +42,6 @@ import uk.ac.manchester.spinnaker.machine.MachineDimensions;
 
 /**
  * Tests of queries. Ensures that the SQL and the schema remain synchronized.
- *
- * @author Donal Fellows
  */
 @SpringBootTest
 @TestInstance(PER_CLASS)
@@ -510,6 +508,18 @@ class DQLTest extends SimpleDBTestBase {
 	}
 
 	@Test
+	void countFunctioningBoards() {
+		try (var q = c.query(COUNT_FUNCTIONING_BOARDS)) {
+			c.transaction(() -> {
+				assertEquals(List.of("machine_id"), q.getParameters());
+				assertEquals(List.of("c"), q.getColumns());
+				assertEquals(0, q.call1(integer("c"), NO_MACHINE)
+						.orElseThrow());
+			});
+		}
+	}
+
+	@Test
 	void getBoardByCoords() {
 		try (var q = c.query(GET_BOARD_BY_COORDS)) {
 			c.transaction(() -> {
@@ -553,7 +563,7 @@ class DQLTest extends SimpleDBTestBase {
 				assertEquals(List.of("change_id", "job_id", "board_id", "power",
 						"fpga_n", "fpga_s", "fpga_e", "fpga_w", "fpga_se",
 						"fpga_nw", "from_state", "to_state",
-						"board_num", "bmp_id"),
+						"board_num", "bmp_id", "power_off_timestamp"),
 						q.getColumns());
 				assertEquals(empty(), q.call1(Row::toString, NO_JOB));
 			});
@@ -563,6 +573,20 @@ class DQLTest extends SimpleDBTestBase {
 	@Test
 	void findRectangle() {
 		try (var q = c.query(findRectangle)) {
+			c.transaction(() -> {
+				assertEquals(List.of("width", "height", "machine_id",
+						"max_dead_boards"), q.getParameters());
+				assertEquals(List.of("id", "x", "y", "z", "available"),
+						q.getColumns());
+				assertEquals(empty(),
+						q.call1(Row::toString, -1, -1, NO_MACHINE, 0));
+			});
+		}
+	}
+
+	@Test
+	void checkRectangle() {
+		try (var q = c.query(checkRectangle)) {
 			c.transaction(() -> {
 				assertEquals(List.of("width", "height", "machine_id",
 						"max_dead_boards"), q.getParameters());
@@ -589,8 +613,35 @@ class DQLTest extends SimpleDBTestBase {
 	}
 
 	@Test
+	void checkRectangleAt() {
+		try (var q = c.query(checkRectangleAt)) {
+			c.transaction(() -> {
+				assertEquals(List.of("board_id", "width", "height",
+						"machine_id", "max_dead_boards"), q.getParameters());
+				assertEquals(List.of("id", "x", "y", "z", "available"),
+						q.getColumns());
+				assertEquals(empty(), q.call1(Row::toString, NO_BOARD, -1, -1,
+						NO_MACHINE, 0));
+			});
+		}
+	}
+
+	@Test
 	void findLocation() {
-		try (var q = c.query(findLocation)) {
+		try (var q = c.query(FIND_LOCATION)) {
+			c.transaction(() -> {
+				assertEquals(List.of("machine_id", "board_id"),
+						q.getParameters());
+				assertEquals(List.of("x", "y", "z"), q.getColumns());
+				assertEquals(empty(),
+						q.call1(Row::toString, NO_MACHINE, NO_BOARD));
+			});
+		}
+	}
+
+	@Test
+	void checkLocation() {
+		try (var q = c.query(CHECK_LOCATION)) {
 			c.transaction(() -> {
 				assertEquals(List.of("machine_id", "board_id"),
 						q.getParameters());
@@ -1276,10 +1327,22 @@ class DQLTest extends SimpleDBTestBase {
 				assertEquals(List.of("job_id", "from_state", "to_state"),
 						q.getParameters());
 				assertEquals(
-						List.of("n_changes"),
+						List.of("n_changes", "n_errors"),
 						q.getColumns());
 				assertEquals(0, q.call1(integer("n_changes"), -1, 0, 0)
 						.orElseThrow());
+			});
+		}
+	}
+
+	@Test
+	void getAllLiveJobs() {
+		try (var q = c.query(GET_ALL_LIVE_JOBS)) {
+			c.transaction(() -> {
+				assertEquals(List.of(), q.getParameters());
+				assertEquals(List.of("job_id"),	q.getColumns());
+				// No jobs right now
+				assertEquals(empty(), q.call1(integer("job_id")));
 			});
 		}
 	}

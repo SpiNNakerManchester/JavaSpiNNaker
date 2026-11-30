@@ -53,7 +53,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.zip.CRC32;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,8 +74,6 @@ import uk.ac.manchester.spinnaker.transceiver.Transceiver;
 
 /**
  * Handles loading of firmware into a BMP or an FPGA.
- *
- * @author Donal Fellows
  */
 @Component
 @Prototype
@@ -158,6 +156,8 @@ public class FirmwareLoader {
 	private FirmwareDefinition firmware;
 
 	/**
+	 * Construct handler for loading of firmware.
+	 *
 	 * @param txrx
 	 *            How to talk to BMPs. The specific BMP to talk to must have
 	 *            been bound.
@@ -222,7 +222,7 @@ public class FirmwareLoader {
 	}
 
 	private static class FlashDataSector {
-		final ByteBuffer buf;
+		private final ByteBuffer buf;
 
 		FlashDataSector() {
 			buf = ByteBuffer.allocate(DATA_SECTOR_LENGTH);
@@ -300,8 +300,6 @@ public class FirmwareLoader {
 	/**
 	 * Instructions to set a register on one or more FPGAs. This is done not
 	 * just immediately, but also during BMP boot.
-	 *
-	 * @author Donal Fellows
 	 */
 	public static class RegisterSet {
 		private final FPGA fpga;
@@ -311,6 +309,9 @@ public class FirmwareLoader {
 		private final int value;
 
 		/**
+		 * Constructs the instructions to set a register
+		 *     with the default bank.
+		 *
 		 * @param fpga
 		 *            Which FPGA's registers to set
 		 * @param register
@@ -325,6 +326,9 @@ public class FirmwareLoader {
 		}
 
 		/**
+		 * Constructs the instructions to set a register
+		 *     with the specified bank.
+		 *
 		 * @param fpga
 		 *            Which FPGA's registers to set
 		 * @param register
@@ -500,10 +504,10 @@ public class FirmwareLoader {
 	 *            The registers to set.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If the communications were interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 * @throws UpdateFailedException
 	 *             If the flash data sector read back does not match what we
 	 *             wanted to write.
@@ -532,19 +536,19 @@ public class FirmwareLoader {
 	 *            Which slot to install the bitfile in.
 	 * @param chip
 	 *            Which chip or chips are to load the bitfile.
+	 * @throws CRCFailedException
+	 *             If the written bitfile fails its CRC check.
 	 * @throws IOException
 	 *             If anything goes wrong with networking.
+	 * @throws InterruptedException
+	 *             If the communications were interrupted.
 	 * @throws ProcessException
 	 *             If SpiNNaker rejects a message.
 	 * @throws TooLargeException
 	 *             If the bitfile is too large for the BMP's buffer.
-	 * @throws CRCFailedException
-	 *             If the written bitfile fails its CRC check.
 	 * @throws UpdateFailedException
 	 *             If the flash data sector read back does not match what we
 	 *             wanted to write.
-	 * @throws InterruptedException
-	 *             If the communications were interrupted.
 	 */
 	public void setupBitfile(String handle, int slot, FPGA chip)
 			throws IOException, ProcessException, InterruptedException {
@@ -586,14 +590,14 @@ public class FirmwareLoader {
 	 *
 	 * @param postDelay
 	 *            Whether to do the long delay after the FPGA boot/check
+	 * @throws FirmwareLoaderException
+	 *             If something goes wrong.
+	 * @throws IOException
+	 *             If the network fails or the packaged bitfiles are unreadable
 	 * @throws InterruptedException
 	 *             If interrupted while sleeping
 	 * @throws ProcessException
 	 *             If a BMP rejects a message
-	 * @throws IOException
-	 *             If the network fails or the packaged bitfiles are unreadable
-	 * @throws FirmwareLoaderException
-	 *             If something goes wrong.
 	 */
 	public void bitLoad(boolean postDelay)
 			throws InterruptedException, ProcessException, IOException {
@@ -649,7 +653,6 @@ enum DataSectorTypes {
 	/** Chunk describes some registers to set. */
 	REGISTER(4),
 	/** Chunk is not recognised. */
-	@Deprecated
 	UNKNOWN(-1);
 
 	/** The value of the chunk's type code. */

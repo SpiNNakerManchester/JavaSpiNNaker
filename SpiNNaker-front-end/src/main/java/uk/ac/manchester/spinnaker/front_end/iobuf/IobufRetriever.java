@@ -40,14 +40,15 @@ import uk.ac.manchester.spinnaker.machine.CoreSubsets;
 import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
 import uk.ac.manchester.spinnaker.machine.Machine;
 import uk.ac.manchester.spinnaker.messages.model.IOBuffer;
+import uk.ac.manchester.spinnaker.storage.ProxyAwareStorage;
+import uk.ac.manchester.spinnaker.storage.StorageException;
 import uk.ac.manchester.spinnaker.transceiver.ProcessException;
+import uk.ac.manchester.spinnaker.transceiver.SpinnmanException;
 import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 import uk.ac.manchester.spinnaker.utils.DefaultMap;
 
 /**
  * Retrieves and processes IOBUFs.
- *
- * @author Donal Fellows
  */
 public class IobufRetriever extends BoardLocalSupport implements AutoCloseable {
 	private static final Logger log = getLogger(IobufRetriever.class);
@@ -64,22 +65,34 @@ public class IobufRetriever extends BoardLocalSupport implements AutoCloseable {
 
 	private final BasicExecutor executor;
 
+	private final TransceiverInterface txrx;
+
 	/**
 	 * Create a IOBUF retriever.
 	 *
-	 * @param transceiver
-	 *            How to talk to the machine.
+	 * @param db
+	 *            Where to get information about the proxy from.
 	 * @param machine
 	 *            Description of the machine being talked to.
 	 * @param parallelSize
 	 *            How many tasks to do at once (at most).
+	 * @throws IOException
+	 *            If we can't discover the machine details due to I/O problems
+	 * @throws InterruptedException
+	 *            If communications are interrupted.
+	 * @throws SpinnmanException
+	 *            If the there is an error creating a transceiver.
+	 * @throws StorageException
+	 *           If the database access fails.
 	 */
 	@MustBeClosed
 	@SuppressWarnings("MustBeClosed")
-	public IobufRetriever(TransceiverInterface transceiver, Machine machine,
-			int parallelSize) {
-		super(transceiver, machine);
+	public IobufRetriever(ProxyAwareStorage db, Machine machine,
+			int parallelSize) throws IOException, StorageException,
+			SpinnmanException, InterruptedException {
+		super(db, machine);
 		executor = new BasicExecutor(parallelSize);
+		txrx = getTransceiver();
 	}
 
 	@Override
@@ -101,13 +114,14 @@ public class IobufRetriever extends BoardLocalSupport implements AutoCloseable {
 	 *         messages is not determined.
 	 * @throws IOException
 	 *             If network IO fails or the mapping dictionary is absent.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 * @throws RuntimeException
 	 *             If an unexpected exception happens.
 	 */
+	// see https://github.com/SpiNNakerManchester/JavaSpiNNaker/issues/1218
 	public NotableMessages retrieveIobufContents(IobufRequest request,
 			File provenanceDir)
 			throws IOException, ProcessException, InterruptedException {
@@ -151,13 +165,14 @@ public class IobufRetriever extends BoardLocalSupport implements AutoCloseable {
 	 *         messages is not determined.
 	 * @throws IOException
 	 *             If network IO fails or the mapping dictionary is absent.
-	 * @throws ProcessException
-	 *             If SpiNNaker rejects a message.
 	 * @throws InterruptedException
 	 *             If communications are interrupted.
+	 * @throws ProcessException
+	 *             If SpiNNaker rejects a message.
 	 * @throws RuntimeException
 	 *             If an unexpected exception happens.
 	 */
+	// see https://github.com/SpiNNakerManchester/JavaSpiNNaker/issues/1218
 	public NotableMessages retrieveIobufContents(CoreSubsets cores,
 			File binaryFile, File provenanceDir)
 			throws IOException, ProcessException, InterruptedException {

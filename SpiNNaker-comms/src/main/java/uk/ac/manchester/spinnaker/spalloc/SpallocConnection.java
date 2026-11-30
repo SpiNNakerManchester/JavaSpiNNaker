@@ -57,11 +57,11 @@ import uk.ac.manchester.spinnaker.spalloc.messages.ReturnResponse;
  * The basic communications layer of the spalloc client. This client assumes
  * that the protocol is line-oriented, but does not assume anything about the
  * formatting of the contents of the lines.
- *
- * @author Donal Fellows
  */
 public abstract class SpallocConnection implements Closeable {
 	private static final Logger log = getLogger(SpallocConnection.class);
+
+	private static final int MS_PER_SECOND = 1000;
 
 	/**
 	 * The hostname and port of the spalloc server.
@@ -119,11 +119,11 @@ public abstract class SpallocConnection implements Closeable {
 	/**
 	 * Context adapter. Allows this code to be used like this:
 	 *
-	 * <pre>
+	 * {@snippet :
 	 * try (var c = client.withConnection()) {
 	 *     ...
 	 * }
-	 * </pre>
+	 * }
 	 *
 	 * @return the auto-closeable context.
 	 * @throws IOException
@@ -181,7 +181,8 @@ public abstract class SpallocConnection implements Closeable {
 
 		if (connectNeeded) {
 			sock.setSoTimeout(timeout != null ? timeout : 0);
-			if (!doConnect(sock)) {
+			if (!doConnect(sock,
+					timeout != null ? timeout * MS_PER_SECOND : 0)) {
 				closeThreadConnection(key);
 				return null;
 			}
@@ -189,10 +190,10 @@ public abstract class SpallocConnection implements Closeable {
 		return sock;
 	}
 
-	private boolean doConnect(Socket sock) throws IOException {
+	private boolean doConnect(Socket sock, int timeout) throws IOException {
 		boolean success = false;
 		try {
-			sock.connect(addr);
+			sock.connect(addr, timeout);
 			success = true;
 		} catch (IOException e) {
 			if (!e.getMessage().contains("EISCONN")) {
@@ -299,14 +300,14 @@ public abstract class SpallocConnection implements Closeable {
 	 *            The number of milliseconds to wait before timing out or
 	 *            {@code null} if this function should try again forever.
 	 * @return The unpacked response from the line received.
-	 * @throws SpallocProtocolTimeoutException
-	 *             If a timeout occurs.
-	 * @throws SpallocProtocolException
-	 *             If the socket gets an empty response.
 	 * @throws IOException
 	 *             If the socket is unusable or becomes disconnected.
 	 * @throws InterruptedException
 	 *             If interrupted, eventually
+	 * @throws SpallocProtocolException
+	 *             If the socket gets an empty response.
+	 * @throws SpallocProtocolTimeoutException
+	 *             If a timeout occurs.
 	 */
 	protected Response receiveResponse(Integer timeout)
 			throws SpallocProtocolTimeoutException, IOException,
@@ -329,10 +330,10 @@ public abstract class SpallocConnection implements Closeable {
 	 * @param timeout
 	 *            The number of milliseconds to wait before timing out or
 	 *            {@code null} if this function should try again forever.
-	 * @throws SpallocProtocolTimeoutException
-	 *             If a timeout occurs.
 	 * @throws IOException
 	 *             If the socket is unusable or becomes disconnected.
+	 * @throws SpallocProtocolTimeoutException
+	 *             If a timeout occurs.
 	 */
 	protected void sendCommand(Command<?> command, Integer timeout)
 			throws SpallocProtocolTimeoutException, IOException {
@@ -397,14 +398,14 @@ public abstract class SpallocConnection implements Closeable {
 	 *            The number of milliseconds to wait before timing out or
 	 *            {@code null} if this function should wait forever.
 	 * @return The result string returned by the server.
-	 * @throws SpallocServerException
-	 *             If the server sends an error.
-	 * @throws SpallocProtocolTimeoutException
-	 *             If a timeout occurs.
-	 * @throws SpallocProtocolException
-	 *             If the connection is unavailable or is closed.
 	 * @throws InterruptedException
 	 *             If interrupted, eventually
+	 * @throws SpallocProtocolException
+	 *             If the connection is unavailable or is closed.
+	 * @throws SpallocProtocolTimeoutException
+	 *             If a timeout occurs.
+	 * @throws SpallocServerException
+	 *             If the server sends an error.
 	 */
 	protected String call(Command<?> command, Integer timeout)
 			throws SpallocServerException, SpallocProtocolTimeoutException,

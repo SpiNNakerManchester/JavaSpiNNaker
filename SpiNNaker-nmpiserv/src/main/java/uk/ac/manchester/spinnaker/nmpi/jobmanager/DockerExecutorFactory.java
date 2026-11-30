@@ -26,8 +26,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.ws.rs.NotFoundException;
+import jakarta.annotation.PostConstruct;
+import jakarta.ws.rs.NotFoundException;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
@@ -67,6 +67,9 @@ public class DockerExecutorFactory implements JobExecuterFactory {
 	/** The maximum number of VMs to create. */
 	@Value("${docker.maxVms}")
 	private int maxNVirtualMachines;
+
+	@Value("${docker.networkName:}")
+	private String networkName;
 
 	/** The current number of VMs. */
 	private int nVirtualMachines = 0;
@@ -173,7 +176,7 @@ public class DockerExecutorFactory implements JobExecuterFactory {
 		public void startExecuter() {
 			logger.info("Starting docker with image {}", image);
 			var response = dockerApi.create(
-					new DockerCreateRequest(image, args));
+					new DockerCreateRequest(image, args, networkName));
 			id = response.getId();
 			logger.info("Created docker container {}, warnings: {}", id);
 			dockerApi.start(id);

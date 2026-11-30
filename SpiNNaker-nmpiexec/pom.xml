@@ -13,7 +13,7 @@
 	<parent>
 		<groupId>uk.ac.manchester.spinnaker</groupId>
 		<artifactId>SpiNNaker</artifactId>
-		<version>7.1.0-SNAPSHOT</version>
+		<version>7.4.2</version>
 	</parent>
 	<artifactId>SpiNNaker-nmpiexec</artifactId>
 	<name>SpiNNaker NMPI Service Remote Executor</name>
@@ -53,8 +53,8 @@
 			<artifactId>SpiNNaker-utils</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.ini4j</groupId>
-			<artifactId>ini4j</artifactId>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-configuration2</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.eclipse.jgit</groupId>
@@ -67,8 +67,8 @@
 			</exclusions>
 		</dependency>
 		<dependency>
-			<groupId>org.rauschig</groupId>
-			<artifactId>jarchivelib</artifactId>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-compress</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>commons-io</groupId>
