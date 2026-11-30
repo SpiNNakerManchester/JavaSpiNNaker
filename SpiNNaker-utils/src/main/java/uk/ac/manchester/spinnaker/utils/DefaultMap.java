@@ -107,14 +107,6 @@ public class DefaultMap<K, V> extends HashMap<K, V> {
     }
 
     /**
-     * A marker used only to differentiate a constructor.
-     */
-    private static final class Marker {
-        // Nothing interesting
-        private static final Marker INSTANCE = new Marker();
-    }
-
-    /**
      * Create a new map.
      *
      * @param <K>
@@ -284,5 +276,13 @@ public class DefaultMap<K, V> extends HashMap<K, V> {
          * @return the value to store
          */
         V createValue(K key);
+    }
+
+    /**
+     * A marker used only to differentiate a constructor.
+     */
+    private static final class Marker {
+        // Nothing interesting
+        private static final Marker INSTANCE = new Marker();
     }
 }
