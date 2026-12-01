@@ -98,7 +98,7 @@ limitations under the License.
         <!-- module name="InnerTypeLast"/ TODO -->
         <!-- module name="InterfaceIsType"/ TODO -->
         <!-- module name="MutableException"/ TODO -->
-        <!-- module name="OneTopLevelClass"/ -->
+        <module name="OneTopLevelClass"/>
         <module name="SealedShouldHavePermitsList"/>
         <!-- module name="ThrowsCount"/ TODO -->
         <module name="VisibilityModifier">
