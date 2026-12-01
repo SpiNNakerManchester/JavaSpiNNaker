@@ -915,7 +915,7 @@ public class BMPController extends DatabaseAwareBean {
                         break;
                     default:
                         throw new IllegalArgumentException();
-                    }
+                }
                 epochs.blacklistChanged(boardId);
                 epochs.machineChanged(machineId);
             }, e -> {

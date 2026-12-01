@@ -434,7 +434,7 @@ public class FirmwareLoader {
                 default:
                     // Ignore the chunk
                     break;
-                }
+            }
         }
     }
 

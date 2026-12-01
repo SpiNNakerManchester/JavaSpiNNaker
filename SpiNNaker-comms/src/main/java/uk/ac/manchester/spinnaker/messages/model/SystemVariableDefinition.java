@@ -333,7 +333,7 @@ public enum SystemVariableDefinition {
                 // CHECKSTYLE:OFF
                 throw new Error("unreachable?");
                 // CHECKSTYLE:ON
-            }
+        }
     }
 
     /**

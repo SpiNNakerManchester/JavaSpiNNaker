@@ -154,7 +154,7 @@ public class ProxyCore implements AutoCloseable {
             default:
                 log.warn("unexpected proxy opcode: {}", opcode);
                 throw new IllegalArgumentException("bad opcode");
-            }
+        }
     }
 
     /**

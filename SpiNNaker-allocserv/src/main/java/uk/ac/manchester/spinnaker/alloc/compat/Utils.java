@@ -229,7 +229,7 @@ abstract class Utils {
                 return State.DESTROYED;
             default:
                 return State.UNKNOWN;
-            }
+        }
     }
 
     /**

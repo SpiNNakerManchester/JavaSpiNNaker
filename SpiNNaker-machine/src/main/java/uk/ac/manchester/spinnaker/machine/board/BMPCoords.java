@@ -178,7 +178,7 @@ public final class BMPCoords implements Comparable<BMPCoords> {
                         break;
                     default:
                         unknownProperty(name);
-                    }
+                }
             }
             if (c == null || f == null) {
                 missingProperty("c", c, "f", f);

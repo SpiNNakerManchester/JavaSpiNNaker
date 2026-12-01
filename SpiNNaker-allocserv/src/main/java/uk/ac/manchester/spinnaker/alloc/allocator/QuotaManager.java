@@ -370,7 +370,7 @@ public class QuotaManager extends DatabaseAwareBean {
                     default:
                         throw new RuntimeException(
                                 "Unknown Quota units: " + quota.getUnits());
-                    }
+                }
             }
         }
         return new QuotaInfo(total, units);

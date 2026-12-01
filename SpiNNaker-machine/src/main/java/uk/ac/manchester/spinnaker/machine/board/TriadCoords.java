@@ -135,7 +135,7 @@ public final class TriadCoords implements Comparable<TriadCoords> {
             case 0:
             default:
                 break;
-            }
+        }
         return new ChipLocation(rootX, rootY);
     }
 
@@ -205,7 +205,7 @@ public final class TriadCoords implements Comparable<TriadCoords> {
                         break;
                     default:
                         unknownProperty(name);
-                    }
+                }
             }
             if (x == null || y == null || z == null) {
                 missingProperty("x", x, "y", y, "z", z);

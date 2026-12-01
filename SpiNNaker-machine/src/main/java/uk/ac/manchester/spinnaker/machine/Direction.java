@@ -90,7 +90,7 @@ public enum Direction {
                 return NORTHEAST;
             default:
                 return NORTH;
-            }
+        }
     }
 
     /**

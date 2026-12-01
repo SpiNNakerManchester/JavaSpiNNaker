@@ -257,11 +257,11 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
              * something better, but no...
              */
             switch (e.getMessage()) {
-            case "Connection reset":
-            case "Connection timed out (Read failed)":
-                return Optional.empty();
-            default:
-                throw e;
+                case "Connection reset":
+                case "Connection timed out (Read failed)":
+                    return Optional.empty();
+                default:
+                    throw e;
             }
         }
         if (currentThread().isInterrupted()) {
@@ -437,46 +437,46 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
         var args = cmd.getArgs();
         var kwargs = cmd.getKwargs();
         switch (cmd.getCommand()) {
-        case "create_job":
-            return callCreateJob(cmd);
-        case "destroy_job":
-            return callDestroyJob(cmd);
-        case "get_board_at_position":
-            return callGetBoardAtPosition(cmd);
-        case "get_board_position":
-            return callGetBoardPosition(cmd);
-        case "get_job_machine_info":
-            return callGetJobMachineInfo(cmd);
-        case "get_job_state":
-            return callGetJobState(cmd);
-        case "job_keepalive":
-            return callGetJobKeepalive(cmd);
-        case "list_jobs":
-            return requireNonNull(listJobs());
-        case "list_machines":
-            return requireNonNull(listMachines());
-        case "no_notify_job":
-            return callNotifyJob(cmd);
-        case "no_notify_machine":
-            return callNoNotifyMachine(cmd);
-        case "notify_job":
-            return callNoNotifyjob(cmd);
-        case "notify_machine":
-            return callNotifyMachine(cmd);
-        case "power_off_job_boards":
-            return callPowerOffJobBoards(cmd);
-        case "power_on_job_boards":
-            return callPowerOnJobBoards(cmd);
-        case "version":
-            return requireNonNull(version());
-        case "where_is":
-            return callWhereIs(cmd);
-        case "report_problem":
-            return callReportProblem(cmd);
-        case "login":
-            throw new Oops("upgrading security is not supported");
-        default:
-            throw new Oops("unknown command: " + cmd.getCommand());
+            case "create_job":
+                return callCreateJob(cmd);
+            case "destroy_job":
+                return callDestroyJob(cmd);
+            case "get_board_at_position":
+                return callGetBoardAtPosition(cmd);
+            case "get_board_position":
+                return callGetBoardPosition(cmd);
+            case "get_job_machine_info":
+                return callGetJobMachineInfo(cmd);
+            case "get_job_state":
+                return callGetJobState(cmd);
+            case "job_keepalive":
+                return callGetJobKeepalive(cmd);
+            case "list_jobs":
+                return requireNonNull(listJobs());
+            case "list_machines":
+                return requireNonNull(listMachines());
+            case "no_notify_job":
+                return callNotifyJob(cmd);
+            case "no_notify_machine":
+                return callNoNotifyMachine(cmd);
+            case "notify_job":
+                return callNoNotifyjob(cmd);
+            case "notify_machine":
+                return callNotifyMachine(cmd);
+            case "power_off_job_boards":
+                return callPowerOffJobBoards(cmd);
+            case "power_on_job_boards":
+                return callPowerOnJobBoards(cmd);
+            case "version":
+                return requireNonNull(version());
+            case "where_is":
+                return callWhereIs(cmd);
+            case "report_problem":
+                return callReportProblem(cmd);
+            case "login":
+                throw new Oops("upgrading security is not supported");
+            default:
+                throw new Oops("unknown command: " + cmd.getCommand());
         }
     }
 

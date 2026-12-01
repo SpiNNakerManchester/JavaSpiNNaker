@@ -183,7 +183,7 @@ public final class PhysicalCoords implements Comparable<PhysicalCoords> {
                         break;
                     default:
                         unknownProperty(name);
-                    }
+                }
             }
             if (c == null || f == null || b == null) {
                 missingProperty("c", c, "f", f, "b", b);
