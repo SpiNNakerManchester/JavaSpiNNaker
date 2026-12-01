@@ -96,27 +96,27 @@ public class JobProcessManager implements CommandLineRunner {
 
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
-            case "--serverUrl" :
-                serverUrl = args[++i];
-                break;
-            case "--executerId" :
-                executerId = args[++i];
-                break;
-            case "--deleteOnExit" :
-                deleteOnExit = true;
-                break;
-            case "--local" :
-                isLocal = true;
-                break;
-            case "--liveUploadOutput" :
-                liveUploadOutput = true;
-                break;
-            case "--requestMachine" :
-                requestMachine = true;
-                break;
-            default :
-                throw new IllegalArgumentException(
-                        "unknown option: " + args[i]);
+                case "--serverUrl" :
+                    serverUrl = args[++i];
+                    break;
+                case "--executerId" :
+                    executerId = args[++i];
+                    break;
+                case "--deleteOnExit" :
+                    deleteOnExit = true;
+                    break;
+                case "--local" :
+                    isLocal = true;
+                    break;
+                case "--liveUploadOutput" :
+                    liveUploadOutput = true;
+                    break;
+                case "--requestMachine" :
+                    requestMachine = true;
+                    break;
+                default :
+                    throw new IllegalArgumentException(
+                            "unknown option: " + args[i]);
             }
         }
 
@@ -451,28 +451,28 @@ class JobProcessRunner {
         }
 
         switch (status) {
-        case Error :
-            final var error = process.getError();
-            var message = error.getMessage();
-            if (isNull(message)) {
-                message = "No Error Message";
-            }
-            jobManager.setJobError(projectId, job.getId(), message, log,
-                    workingDirectory.getAbsolutePath(), outputsAsStrings,
-                    new RemoteStackTrace(error));
-            break;
-        case Finished :
-            jobManager.setJobFinished(projectId, job.getId(), log,
-                    workingDirectory.getAbsolutePath(), outputsAsStrings);
+            case Error :
+                final var error = process.getError();
+                var message = error.getMessage();
+                if (isNull(message)) {
+                    message = "No Error Message";
+                }
+                jobManager.setJobError(projectId, job.getId(), message, log,
+                        workingDirectory.getAbsolutePath(), outputsAsStrings,
+                        new RemoteStackTrace(error));
+                break;
+            case Finished :
+                jobManager.setJobFinished(projectId, job.getId(), log,
+                        workingDirectory.getAbsolutePath(), outputsAsStrings);
 
-            // Clean up
-            process.cleanup();
-            if (deleteOnExit) {
-                deleteQuietly(workingDirectory);
-            }
-            break;
-        default :
-            throw new IllegalStateException("Unknown status returned!");
+                // Clean up
+                process.cleanup();
+                if (deleteOnExit) {
+                    deleteQuietly(workingDirectory);
+                }
+                break;
+            default :
+                throw new IllegalStateException("Unknown status returned!");
         }
     }
 }

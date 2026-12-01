@@ -45,20 +45,20 @@ public enum FillDataType {
      */
     public void writeTo(int value, ByteBuffer buffer) {
         switch (this) {
-        case WORD:
-            buffer.putInt(value);
-            break;
-        case HALF_WORD:
-            buffer.putShort((short) value);
-            break;
-        case BYTE:
-            buffer.put((byte) value);
-            break;
-        default:
-            // unreachable
-            // CHECKSTYLE:OFF
-            throw new IllegalStateException();
-            // CHECKSTYLE:ON
+            case WORD:
+                buffer.putInt(value);
+                break;
+            case HALF_WORD:
+                buffer.putShort((short) value);
+                break;
+            case BYTE:
+                buffer.put((byte) value);
+                break;
+            default:
+                // unreachable
+                // CHECKSTYLE:OFF
+                throw new IllegalStateException();
+                // CHECKSTYLE:ON
         }
     }
 }

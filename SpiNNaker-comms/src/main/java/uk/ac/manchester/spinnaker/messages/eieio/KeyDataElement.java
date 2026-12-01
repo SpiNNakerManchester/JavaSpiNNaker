@@ -39,14 +39,14 @@ public class KeyDataElement implements AbstractDataElement {
                             + " payload");
         }
         switch (eieioType) {
-        case KEY_16_BIT:
-            buffer.putShort((short) key);
-            return;
-        case KEY_32_BIT:
-            buffer.putInt(key);
-            return;
-        default:
-            throw new IllegalArgumentException("Unknown type");
+            case KEY_16_BIT:
+                buffer.putShort((short) key);
+                return;
+            case KEY_32_BIT:
+                buffer.putInt(key);
+                return;
+            default:
+                throw new IllegalArgumentException("Unknown type");
         }
     }
 }

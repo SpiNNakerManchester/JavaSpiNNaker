@@ -169,21 +169,21 @@ public final class PhysicalCoords implements Comparable<PhysicalCoords> {
             String name;
             while ((name = getNextFieldName()) != null) {
                 switch (name) {
-                case "cabinet":
-                case "c":
-                    c = requireSetOnceInt(name, c);
-                    break;
-                case "frame":
-                case "f":
-                    f = requireSetOnceInt(name, f);
-                    break;
-                case "board":
-                case "b":
-                    b = requireSetOnceInt(name, b);
-                    break;
-                default:
-                    unknownProperty(name);
-                }
+                    case "cabinet":
+                    case "c":
+                        c = requireSetOnceInt(name, c);
+                        break;
+                    case "frame":
+                    case "f":
+                        f = requireSetOnceInt(name, f);
+                        break;
+                    case "board":
+                    case "b":
+                        b = requireSetOnceInt(name, b);
+                        break;
+                    default:
+                        unknownProperty(name);
+                    }
             }
             if (c == null || f == null || b == null) {
                 missingProperty("c", c, "f", f, "b", b);

@@ -219,17 +219,17 @@ abstract class Utils {
      */
     static State state(JobState state) {
         switch (state) {
-        case QUEUED:
-            return State.QUEUED;
-        case POWER:
-            return State.POWER;
-        case READY:
-            return State.READY;
-        case DESTROYED:
-            return State.DESTROYED;
-        default:
-            return State.UNKNOWN;
-        }
+            case QUEUED:
+                return State.QUEUED;
+            case POWER:
+                return State.POWER;
+            case READY:
+                return State.READY;
+            case DESTROYED:
+                return State.DESTROYED;
+            default:
+                return State.UNKNOWN;
+            }
     }
 
     /**

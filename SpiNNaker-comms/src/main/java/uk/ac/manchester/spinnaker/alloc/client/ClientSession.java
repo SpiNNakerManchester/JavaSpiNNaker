@@ -308,24 +308,24 @@ final class ClientSession implements Session {
             message.order(LITTLE_ENDIAN);
             int code = message.getInt();
             switch (ProxyProtocol.values()[code]) {
-            case OPEN:
-            case CLOSE:
-            case OPEN_U:
-                requireNonNull(replyHandlers.remove(message.getInt()),
-                        "uncorrelated response").complete(message);
-                break;
-            case MSG:
-                requireNonNull(channels.get(message.getInt()),
-                        "unrecognised channel").receive(message);
-                break;
-            case ERR:
-                requireNonNull(replyHandlers.remove(message.getInt()),
-                        "uncorrelated response")
-                        .completeExceptionally(manufactureException(message));
-                break;
-            // case MSG_TO: // Never sent
-            default:
-                log.error("unexpected message code: {}", code);
+                case OPEN:
+                case CLOSE:
+                case OPEN_U:
+                    requireNonNull(replyHandlers.remove(message.getInt()),
+                "uncorrelated response").complete(message);
+                    break;
+                case MSG:
+                    requireNonNull(channels.get(message.getInt()),
+                "unrecognised channel").receive(message);
+                    break;
+                case ERR:
+                    requireNonNull(replyHandlers.remove(message.getInt()),
+            "uncorrelated response").completeExceptionally(
+                    manufactureException(message));
+                    break;
+                // case MSG_TO: // Never sent
+                default:
+                    log.error("unexpected message code: {}", code);
             }
         }
 

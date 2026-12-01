@@ -76,14 +76,14 @@ public abstract class AbstractNotificationMessage
      */
     public static NotificationMessage build(ByteBuffer buffer) {
         switch (NotificationMessageCode.get(buffer.getShort(0) & MAX_COMMAND)) {
-        case DATABASE_CONFIRMATION:
-            return new DatabaseConfirmation(buffer);
-        case START_RESUME_NOTIFICATION:
-            return new StartResume(buffer);
-        case STOP_PAUSE_NOTIFICATION:
-            return new PauseStop(buffer);
-        default:
-            throw new UnsupportedOperationException();
+            case DATABASE_CONFIRMATION:
+                return new DatabaseConfirmation(buffer);
+            case START_RESUME_NOTIFICATION:
+                return new StartResume(buffer);
+            case STOP_PAUSE_NOTIFICATION:
+                return new PauseStop(buffer);
+            default:
+                throw new UnsupportedOperationException();
         }
     }
 }

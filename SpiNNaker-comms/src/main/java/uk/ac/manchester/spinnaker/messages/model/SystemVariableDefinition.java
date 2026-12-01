@@ -254,17 +254,17 @@ public enum SystemVariableDefinition {
         this.offset = offset;
         hasDefinedDefault = true;
         switch (type) {
-        case ADDRESS:
-            this.defAddr = new MemoryLocation(((Number) def).intValue());
-            this.def = 0;
-            break;
-        case BYTE_ARRAY:
-            this.defAddr = NULL;
-            this.def = 0;
-            break;
-        default:
-            this.defAddr = NULL;
-            this.def = ((Number) def).intValue();
+            case ADDRESS:
+                this.defAddr = new MemoryLocation(((Number) def).intValue());
+                this.def = 0;
+                break;
+            case BYTE_ARRAY:
+                this.defAddr = NULL;
+                this.def = 0;
+                break;
+            default:
+                this.defAddr = NULL;
+                this.def = ((Number) def).intValue();
         }
     }
 
@@ -279,12 +279,12 @@ public enum SystemVariableDefinition {
     // AssertionError not in signature because it should be unreachable
     public Object getDefault() {
         switch (type) {
-        case BYTE_ARRAY:
-            throw new AssertionError("unreachable location reached");
-        case ADDRESS:
-            return defAddr;
-        default:
-            return def;
+            case BYTE_ARRAY:
+                throw new AssertionError("unreachable location reached");
+            case ADDRESS:
+                return defAddr;
+            default:
+                return def;
         }
     }
 
@@ -311,29 +311,29 @@ public enum SystemVariableDefinition {
      */
     public void addToBuffer(Object value, ByteBuffer buffer) {
         switch (type) {
-        case BYTE:
-            buffer.put(((Number) value).byteValue());
-            return;
-        case SHORT:
-            buffer.putShort(((Number) value).shortValue());
-            return;
-        case INT:
-            buffer.putInt(((Number) value).intValue());
-            return;
-        case LONG:
-            buffer.putLong(((Number) value).longValue());
-            return;
-        case BYTE_ARRAY:
-            buffer.put((byte[]) value);
-            return;
-        case ADDRESS:
-            buffer.putInt(((MemoryLocation) value).address);
-            return;
-        default:
-            // CHECKSTYLE:OFF
-            throw new Error("unreachable?");
-            // CHECKSTYLE:ON
-        }
+            case BYTE:
+                buffer.put(((Number) value).byteValue());
+                return;
+            case SHORT:
+                buffer.putShort(((Number) value).shortValue());
+                return;
+            case INT:
+                buffer.putInt(((Number) value).intValue());
+                return;
+            case LONG:
+                buffer.putLong(((Number) value).longValue());
+                return;
+            case BYTE_ARRAY:
+                buffer.put((byte[]) value);
+                return;
+            case ADDRESS:
+                buffer.putInt(((MemoryLocation) value).address);
+                return;
+            default:
+                // CHECKSTYLE:OFF
+                throw new Error("unreachable?");
+                // CHECKSTYLE:ON
+            }
     }
 
     /**

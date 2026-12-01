@@ -42,32 +42,32 @@ public abstract class EIEIOMessageFactory {
             return new EIEIOCommandMessage(data);
         }
         switch ((EIEIOCommandID) command) {
-        case EVENT_PADDING:
-            // Fill in buffer area with padding
-            return new PaddingRequest();
-        case EVENT_STOP:
-            // End of all buffers, stop execution
-            return new EventStopRequest();
-        case STOP_SENDING_REQUESTS:
-            // Stop complaining that there is SDRAM free space for buffers
-            return new StopRequests();
-        case START_SENDING_REQUESTS:
-            // Start complaining that there is SDRAM free space for buffers
-            return new StartRequests();
-        case SPINNAKER_REQUEST_BUFFERS:
-            // SpiNNaker requesting new buffers for spike source population
-            return new SpinnakerRequestBuffers(data);
-        case HOST_SEND_SEQUENCED_DATA:
-            // Buffers being sent from host to SpiNNaker
-            return new HostSendSequencedData(data);
-        case SPINNAKER_REQUEST_READ_DATA:
-            // Buffers available to be read from a buffered out vertex
-            return new SpinnakerRequestReadData(data);
-        case HOST_DATA_READ:
-            // Host confirming data being read form SpiNNaker memory
-            return new HostDataRead(data);
-        default:
-            return new EIEIOCommandMessage(data);
+            case EVENT_PADDING:
+                // Fill in buffer area with padding
+                return new PaddingRequest();
+            case EVENT_STOP:
+                // End of all buffers, stop execution
+                return new EventStopRequest();
+            case STOP_SENDING_REQUESTS:
+                // Stop complaining that there is SDRAM free space for buffers
+                return new StopRequests();
+            case START_SENDING_REQUESTS:
+                // Start complaining that there is SDRAM free space for buffers
+                return new StartRequests();
+            case SPINNAKER_REQUEST_BUFFERS:
+                // SpiNNaker requesting new buffers for spike source population
+                return new SpinnakerRequestBuffers(data);
+            case HOST_SEND_SEQUENCED_DATA:
+                // Buffers being sent from host to SpiNNaker
+                return new HostSendSequencedData(data);
+            case SPINNAKER_REQUEST_READ_DATA:
+                // Buffers available to be read from a buffered out vertex
+                return new SpinnakerRequestReadData(data);
+            case HOST_DATA_READ:
+                // Host confirming data being read form SpiNNaker memory
+                return new HostDataRead(data);
+            default:
+                return new EIEIOCommandMessage(data);
         }
     }
 

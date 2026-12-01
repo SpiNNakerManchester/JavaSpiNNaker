@@ -425,16 +425,16 @@ public class FirmwareLoader {
                     DATA_SECTOR_CHUNK_SIZE);
             byte type = chunk.get();
             switch (DataSectorTypes.get(type)) {
-            case REGISTER:
-                logRegisterSets(chunk);
-                break;
-            case BITFILE:
-                logFPGABootBitfile(chunk, i);
-                break;
-            default:
-                // Ignore the chunk
-                break;
-            }
+                case REGISTER:
+                    logRegisterSets(chunk);
+                    break;
+                case BITFILE:
+                    logFPGABootBitfile(chunk, i);
+                    break;
+                default:
+                    // Ignore the chunk
+                    break;
+                }
         }
     }
 

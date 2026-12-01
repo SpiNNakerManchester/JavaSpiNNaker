@@ -149,17 +149,17 @@ abstract class SQLiteConnectionManager<APIType extends DatabaseAPI> {
                 return;
             } catch (SQLiteException e) {
                 switch (e.getResultCode()) {
-                case SQLITE_BUSY:
-                case SQLITE_BUSY_RECOVERY:
-                case SQLITE_BUSY_SNAPSHOT:
-                case SQLITE_BUSY_TIMEOUT:
-                    if (log.isDebugEnabled()) {
-                        log.debug("database busy; trying to relock");
-                    }
-                    code = e.getResultCode();
-                    continue;
-                default:
-                    throw e;
+                    case SQLITE_BUSY:
+                    case SQLITE_BUSY_RECOVERY:
+                    case SQLITE_BUSY_SNAPSHOT:
+                    case SQLITE_BUSY_TIMEOUT:
+                        if (log.isDebugEnabled()) {
+                            log.debug("database busy; trying to relock");
+                        }
+                        code = e.getResultCode();
+                        continue;
+                    default:
+                        throw e;
                 }
             }
         }

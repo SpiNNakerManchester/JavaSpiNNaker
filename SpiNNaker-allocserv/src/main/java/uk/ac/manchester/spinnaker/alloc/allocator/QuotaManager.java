@@ -360,17 +360,17 @@ public class QuotaManager extends DatabaseAwareBean {
                 }
 
                 switch (quota.getUnits()) {
-                case BOARD_SECONDS:
-                    total += (long) (quota.getLimit() - quota.getUsage());
-                    break;
-                case CORE_HOURS:
-                    total += toBoardSeconds(quota.getLimit())
-                            - toBoardSeconds(quota.getUsage());
-                    break;
-                default:
-                    throw new RuntimeException(
-                            "Unknown Quota units: " + quota.getUnits());
-                }
+                    case BOARD_SECONDS:
+                        total += (long) (quota.getLimit() - quota.getUsage());
+                        break;
+                    case CORE_HOURS:
+                        total += toBoardSeconds(quota.getLimit())
+                                - toBoardSeconds(quota.getUsage());
+                        break;
+                    default:
+                        throw new RuntimeException(
+                                "Unknown Quota units: " + quota.getUnits());
+                    }
             }
         }
         return new QuotaInfo(total, units);

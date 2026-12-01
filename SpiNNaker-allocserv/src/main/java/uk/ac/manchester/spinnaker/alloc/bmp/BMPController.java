@@ -901,21 +901,21 @@ public class BMPController extends DatabaseAwareBean {
                 throws InterruptedException {
             return bmpAction(() -> {
                 switch (op) {
-                case WRITE_BL:
-                    writeBlacklist(controller);
-                    break;
-                case READ_BL:
-                    readBlacklist(controller);
-                    break;
-                case GET_SERIAL:
-                    readSerial(controller);
-                    break;
-                case READ_TEMP:
-                    readTemps(controller);
-                    break;
-                default:
-                    throw new IllegalArgumentException();
-                }
+                    case WRITE_BL:
+                        writeBlacklist(controller);
+                        break;
+                    case READ_BL:
+                        readBlacklist(controller);
+                        break;
+                    case GET_SERIAL:
+                        readSerial(controller);
+                        break;
+                    case READ_TEMP:
+                        readTemps(controller);
+                        break;
+                    default:
+                        throw new IllegalArgumentException();
+                    }
                 epochs.blacklistChanged(boardId);
                 epochs.machineChanged(machineId);
             }, e -> {
