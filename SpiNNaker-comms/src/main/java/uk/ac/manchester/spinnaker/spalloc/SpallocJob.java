@@ -886,7 +886,8 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
                     // Now in the ready state!
                     return;
                 case QUEUED:
-                    log.info("job:{} has been queued by the spalloc server", id);
+                    log.info("job:{} has been queued by the spalloc server",
+                            id);
                     break;
                 case POWER:
                     log.info("waiting for board power commands to "
