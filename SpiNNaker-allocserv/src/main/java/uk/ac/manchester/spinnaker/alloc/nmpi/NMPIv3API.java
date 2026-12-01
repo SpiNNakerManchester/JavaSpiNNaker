@@ -15,9 +15,11 @@
  */
 package uk.ac.manchester.spinnaker.alloc.nmpi;
 
-import static tools.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
-
 import java.util.List;
+
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -28,11 +30,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
-
-import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
-
-import tools.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 /**
  * The REST API for the NMPI Service.
@@ -129,9 +126,10 @@ public interface NMPIv3API {
 	 * @return A proxy of the API.
 	 */
 	static NMPIv3API createClient(String url) {
-		var mapper = new ObjectMapper();
-		mapper.setPropertyNamingStrategy(SNAKE_CASE);
-		return JAXRSClientFactory.create(url, NMPIv3API.class,
-				List.of(new JacksonJsonProvider()));
+		var builder = RestClient.builder().baseUrl(url);
+		var restClient = builder.build();
+		var adapter = RestClientAdapter.create(restClient);
+		var factory = HttpServiceProxyFactory.builderFor(adapter).build();
+		return factory.createClient(NMPIv3API.class);
 	}
 }

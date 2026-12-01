@@ -16,7 +16,7 @@
 package uk.ac.manchester.spinnaker.alloc.compat;
 
 import static tools.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
-import static tools.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS;
+import static tools.jackson.databind.cfg.DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS;
 import static uk.ac.manchester.spinnaker.machine.ChipLocation.ZERO_ZERO;
 
 import java.io.IOException;

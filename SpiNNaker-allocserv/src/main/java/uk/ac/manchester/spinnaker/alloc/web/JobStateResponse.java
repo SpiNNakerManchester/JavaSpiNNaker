@@ -22,7 +22,6 @@ import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.JOB_
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.JOB_MACHINE;
 import static uk.ac.manchester.spinnaker.alloc.web.WebServiceComponentNames.JOB_MACHINE_POWER;
 
-import java.io.IOException;
 import java.net.URI;
 import java.time.Instant;
 
@@ -99,7 +98,7 @@ public class JobStateResponse {
 				return null;
 			}
 			return mapper.readValue(data.orElseThrow(), CreateJobRequest.class);
-		} catch (IOException | DataAccessException e) {
+		} catch (DataAccessException e) {
 			// Non-critical; this can be just dropped if it doesn't work
 			return null;
 		}

@@ -42,7 +42,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Service;
 
-import tools.jackson.core.JsonProcessingException;
 import tools.jackson.databind.json.JsonMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -226,7 +225,7 @@ public class SpallocServiceImpl extends BackgroundSupport
 	 *             If there is an error converting the request into bytes.
 	 */
 	private SpallocAPI.Job createJob(CreateJobRequest req,
-			CreateDescriptor crds) throws JsonProcessingException {
+			CreateDescriptor crds) {
 		if (!isNull(req.group)) {
 			return core.createJobInGroup(trim(req.owner), trim(req.group), crds,
 					req.machineName, req.tags, req.keepaliveInterval,

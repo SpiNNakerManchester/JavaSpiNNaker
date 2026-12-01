@@ -50,8 +50,7 @@ import jakarta.validation.constraints.Positive;
 
 import org.slf4j.Logger;
 
-import tools.jackson.core.JsonParseException;
-import tools.jackson.databind.JsonMappingException;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.exc.MismatchedInputException;
 import com.google.errorprone.annotations.concurrent.GuardedBy;
 
@@ -223,7 +222,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
 		}
 		try {
 			return getJsonMapper().readValue(msg, Command.class);
-		} catch (IOException e) {
+		} catch (JacksonException e) {
 			log.error("unexpected failure parsing JSON", e);
 			return null;
 		}
@@ -395,10 +394,6 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
 			return !currentThread().isInterrupted();
 		} catch (MismatchedInputException e) {
 			log.error("Error on message reception: {}", e.getMessage());
-			writeException(e);
-			return true;
-		} catch (JsonMappingException | JsonParseException e) {
-			log.error("Error on message reception", e);
 			writeException(e);
 			return true;
 		}

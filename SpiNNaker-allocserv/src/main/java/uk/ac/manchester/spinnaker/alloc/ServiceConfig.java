@@ -16,25 +16,18 @@
 package uk.ac.manchester.spinnaker.alloc;
 
 import static tools.jackson.databind.PropertyNamingStrategies.KEBAB_CASE;
-import static tools.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS;
+import static tools.jackson.databind.cfg.DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS;
 import static java.lang.System.setProperty;
 import static jakarta.ws.rs.core.MediaType.TEXT_PLAIN;
 import static jakarta.ws.rs.core.Response.status;
 import static jakarta.ws.rs.core.Response.Status.BAD_REQUEST;
-import static org.apache.cxf.message.Message.PROTOCOL_HEADERS;
-import static org.apache.cxf.phase.Phase.RECEIVE;
-import static org.apache.cxf.transport.http.AbstractHTTPDestination.HTTP_REQUEST;
 import static org.slf4j.LoggerFactory.getLogger;
 import static org.springframework.beans.factory.config.BeanDefinition.ROLE_APPLICATION;
 import static org.springframework.beans.factory.config.BeanDefinition.ROLE_INFRASTRUCTURE;
 import static org.springframework.beans.factory.config.BeanDefinition.ROLE_SUPPORT;
 
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Executor;
-
 import jakarta.annotation.PostConstruct;
-import jakarta.servlet.ServletRequest;
 import javax.sql.DataSource;
 import jakarta.validation.ValidationException;
 import jakarta.ws.rs.ApplicationPath;
@@ -43,29 +36,17 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
-import org.apache.cxf.bus.spring.SpringBus;
-import org.apache.cxf.endpoint.Server;
-import org.apache.cxf.interceptor.Fault;
-import org.apache.cxf.jaxrs.JAXRSServerFactoryBean;
-import org.apache.cxf.jaxrs.openapi.OpenApiFeature;
-import org.apache.cxf.jaxrs.spring.JaxRsConfig;
-import org.apache.cxf.jaxrs.swagger.ui.SwaggerUiConfig;
-import org.apache.cxf.jaxrs.validation.JAXRSBeanValidationInInterceptor;
-import org.apache.cxf.message.Message;
-import org.apache.cxf.phase.AbstractPhaseInterceptor;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.PropertySource;
@@ -81,9 +62,7 @@ import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.view.AbstractUrlBasedView;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AllocatorProperties;
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AuthProperties;
@@ -91,11 +70,8 @@ import uk.ac.manchester.spinnaker.alloc.SpallocProperties.HistoricalDataProperti
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.KeepaliveProperties;
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.QuotaProperties;
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.TxrxProperties;
-import uk.ac.manchester.spinnaker.alloc.admin.AdminAPI;
-import uk.ac.manchester.spinnaker.alloc.model.Prototype;
 import uk.ac.manchester.spinnaker.alloc.security.SecurityConfig;
 import uk.ac.manchester.spinnaker.alloc.web.MvcConfig;
-import uk.ac.manchester.spinnaker.alloc.web.SpallocServiceAPI;
 
 /**
  * Builds the Spring beans in the application that are not auto-detected. There
@@ -103,7 +79,7 @@ import uk.ac.manchester.spinnaker.alloc.web.SpallocServiceAPI;
  *
  * @see SecurityConfig
  */
-@Import({JaxRsConfig.class, MvcConfig.class, SecurityConfig.class})
+@Import({MvcConfig.class, SecurityConfig.class})
 @PropertySource("classpath:service.properties")
 @EnableScheduling
 @EnableAsync
@@ -214,106 +190,6 @@ public class ServiceConfig extends Application {
 				.propertyNamingStrategy(KEBAB_CASE).build();
 	}
 
-	/**
-	 * How we map between JSON and Java classes.
-	 *
-	 * @param mapper
-	 *            The core mapper.
-	 * @return A provider.
-	 */
-	@Bean("JSONProvider")
-	@Role(ROLE_INFRASTRUCTURE)
-	JacksonJsonProvider jsonProvider(ObjectMapper mapper) {
-		var provider = new JacksonJsonProvider();
-		provider.setMapper(mapper);
-		return provider;
-	}
-
-	/**
-	 * A factory for JAX-RS servers. This is a <em>prototype</em> bean; you get
-	 * a new instance each time.
-	 * <p>
-	 * You should call {@link JAXRSServerFactoryBean#setServiceBeans(List)
-	 * setServiceBeans(...)} on it, and then
-	 * {@link JAXRSServerFactoryBean#create() create()}. You might also need to
-	 * call {@link JAXRSServerFactoryBean#setAddress(String) setAddress(...)}.
-	 *
-	 * @param bus
-	 *            The CXF bus.
-	 * @param protocolCorrector
-	 *            How to correct the protocol
-	 * @param openApiFeature
-	 *            The Open API configuration
-	 * @return A factory instance
-	 */
-	@Bean
-	@Prototype
-	@Role(ROLE_INFRASTRUCTURE)
-	JAXRSServerFactoryBean rawFactory(SpringBus bus,
-			ProtocolUpgraderInterceptor protocolCorrector,
-			OpenApiFeature openApiFeature) {
-		var factory = new JAXRSServerFactoryBean();
-		factory.setStaticSubresourceResolution(true);
-		factory.setAddress("/");
-		factory.setBus(bus);
-		factory.setProviders(List.of(
-				ctx.getBeansWithAnnotation(Provider.class).values()));
-		factory.setFeatures(List.of(openApiFeature));
-		factory.setInInterceptors(List
-				.of(new JAXRSBeanValidationInInterceptor(), protocolCorrector));
-		return factory;
-	}
-
-	/**
-	 * Handles the upgrade of the CXF endpoint protocol to HTTPS when the
-	 * service is behind a reverse proxy like nginx which might be handling
-	 * SSL/TLS for us. In theory, CXF should do this itself; this is the kind of
-	 * obscure rubbish that frameworks are supposed to handle for us. In
-	 * practice, it doesn't. Yuck.
-	 */
-	@Component
-	@Role(ROLE_SUPPORT)
-	static class ProtocolUpgraderInterceptor
-			extends AbstractPhaseInterceptor<Message> {
-		ProtocolUpgraderInterceptor() {
-			super(RECEIVE);
-		}
-
-		private static final String FORWARDED_PROTOCOL = "x-forwarded-proto";
-
-		private static final String ENDPOINT_ADDRESS =
-				"org.apache.cxf.transport.endpoint.address";
-
-		@SuppressWarnings("unchecked")
-		private Map<String, List<String>> getHeaders(Message message) {
-			// If we've got one of these in the message, it's of this type
-			return (Map<String, List<String>>) message
-					.getOrDefault(PROTOCOL_HEADERS, Map.of());
-		}
-
-		@Override
-		public void handleMessage(Message message) throws Fault {
-			var headers = getHeaders(message);
-			if (headers.getOrDefault(FORWARDED_PROTOCOL, List.of())
-					.contains("https")) {
-				upgradeEndpointProtocol(
-						(ServletRequest) message.get(HTTP_REQUEST));
-			}
-		}
-
-		/**
-		 * Upgrade the endpoint address if necessary; it's dumb that it might
-		 * need it, but we're being careful.
-		 */
-		private void upgradeEndpointProtocol(ServletRequest request) {
-			var addr = (String) request.getAttribute(ENDPOINT_ADDRESS);
-			if (addr != null && addr.startsWith("http:")) {
-				request.setAttribute(ENDPOINT_ADDRESS,
-						addr.replace("http:", "https:"));
-			}
-		}
-	}
-
 	@Provider
 	@Component
 	@Role(ROLE_INFRASTRUCTURE)
@@ -324,40 +200,6 @@ public class ServiceConfig extends Application {
 			var message = exception.getMessage().replaceAll(".*:\\s*", "");
 			return status(BAD_REQUEST).type(TEXT_PLAIN).entity(message).build();
 		}
-	}
-
-	@Bean
-	OpenApiFeature openApiFeature() {
-		var openApiFeature = new OpenApiFeature();
-		openApiFeature.setSwaggerUiConfig(
-				new SwaggerUiConfig().url("openapi.json")
-				.queryConfigEnabled(false));
-		openApiFeature.setUseContextBasedConfig(true);
-		return openApiFeature;
-	}
-
-	/**
-	 * The JAX-RS interface. Note that this is only used when not in test mode.
-	 *
-	 * @param service
-	 *            The service implementation
-	 * @param adminService
-	 *            The admin service
-	 * @param executor
-	 *            The thread pool
-	 * @param factory
-	 *            A factory used to make servers.
-	 * @return The REST service core, configured.
-	 */
-	@Bean(destroyMethod = "destroy")
-	@ConditionalOnWebApplication
-	@DependsOn("JSONProvider")
-	Server jaxRsServer(SpallocServiceAPI service, AdminAPI adminService,
-			Executor executor, JAXRSServerFactoryBean factory) {
-		factory.setServiceBeans(List.of(service, adminService));
-		var s = factory.create();
-		s.getEndpoint().setExecutor(executor);
-		return s;
 	}
 
 	/**

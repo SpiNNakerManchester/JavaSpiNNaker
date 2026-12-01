@@ -48,8 +48,8 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import tools.jackson.core.JsonParseException;
-import tools.jackson.databind.JsonMappingException;
+
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonPOJOBuilder;
 import tools.jackson.databind.json.JsonMapper;
@@ -575,14 +575,11 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
 	 * @return The machines from that file. Not {@code null}.
 	 * @throws IOException
 	 *             If anything goes wrong with file access.
-	 * @throws JsonParseException
+	 * @throws JacksonException
 	 *             if underlying input contains invalid JSON content
-	 * @throws JsonMappingException
-	 *             if the input JSON structure does not match the structure of
-	 *             JSONified spalloc configuration
 	 */
 	public List<Machine> readMachineDefinitions(File file)
-			throws IOException, JsonParseException, JsonMappingException {
+			throws IOException, JacksonException {
 		var cfg = mapper.readValue(file, Configuration.class);
 		validate(cfg);
 		return cfg.getMachines();
@@ -597,14 +594,11 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
 	 * @return The machines from that stream.
 	 * @throws IOException
 	 *             If anything goes wrong with file access.
-	 * @throws JsonParseException
+	 * @throws JacksonException
 	 *             if underlying input contains invalid JSON content
-	 * @throws JsonMappingException
-	 *             if the input JSON structure does not match the structure of
-	 *             JSONified spalloc configuration
 	 */
 	public List<Machine> readMachineDefinitions(InputStream stream)
-			throws IOException, JsonParseException, JsonMappingException {
+			throws IOException, JacksonException {
 		var cfg = mapper.readValue(stream, Configuration.class);
 		validate(cfg);
 		return cfg.getMachines();
@@ -672,16 +666,13 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
 	 *
 	 * @param stream
 	 *            The JSON configuration file.
-	 * @throws JsonParseException
+	 * @throws JacksonException
 	 *             if underlying input contains invalid JSON content
-	 * @throws JsonMappingException
-	 *             if the input JSON structure does not match the structure of
-	 *             JSONified spalloc configuration
 	 * @throws IOException
 	 *             If the file can't be read
 	 */
 	public void loadMachineDefinitions(InputStream stream)
-			throws JsonParseException, JsonMappingException, IOException {
+			throws JacksonException, IOException {
 		var machines = readMachineDefinitions(stream);
 		try (var sql = new Updates()) {
 			for (var machine : machines) {

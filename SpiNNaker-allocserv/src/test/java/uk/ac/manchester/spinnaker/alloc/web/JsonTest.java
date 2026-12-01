@@ -16,7 +16,7 @@
 package uk.ac.manchester.spinnaker.alloc.web;
 
 import static tools.jackson.databind.PropertyNamingStrategies.KEBAB_CASE;
-import static tools.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS;
+import static tools.jackson.databind.cfg.DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
