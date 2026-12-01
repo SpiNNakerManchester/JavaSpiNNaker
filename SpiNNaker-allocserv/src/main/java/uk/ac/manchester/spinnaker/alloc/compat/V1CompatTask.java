@@ -450,7 +450,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
         case "get_job_state":
             return callGetJobState(cmd);
         case "job_keepalive":
-            return callGetJobKeepalive(Command cmd)
+            return callGetJobKeepalive(cmd);
         case "list_jobs":
             return requireNonNull(listJobs());
         case "list_machines":
@@ -478,7 +478,6 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
         default:
             throw new Oops("unknown command: " + cmd.getCommand());
         }
-        return null;
     }
 
     /**
@@ -517,7 +516,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
      * @return {@code null}.
      * @throws Exception If things go wrong
      */
-    private object callDestroyJob(Command cmd) throws Exception {
+    private Object callDestroyJob(Command cmd) throws Exception {
         var args = cmd.getArgs();
         var kwargs = cmd.getKwargs();
         destroyJob(parseDec(args, 0), (String) kwargs.get("reason"));
