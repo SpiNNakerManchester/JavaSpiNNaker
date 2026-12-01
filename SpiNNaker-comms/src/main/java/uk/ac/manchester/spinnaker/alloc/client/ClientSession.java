@@ -320,8 +320,8 @@ final class ClientSession implements Session {
                     break;
                 case ERR:
                     requireNonNull(replyHandlers.remove(message.getInt()),
-                "uncorrelated response").completeExceptionally(
-                        manufactureException(message));
+                            "uncorrelated response").completeExceptionally(
+                                    manufactureException(message));
                     break;
                 // case MSG_TO: // Never sent
                 default:
