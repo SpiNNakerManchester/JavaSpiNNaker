@@ -666,10 +666,11 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
 	 *
 	 * @param stream
 	 *            The JSON configuration file.
+	 * * @throws IOException
+	 *             If the file can't be read
 	 * @throws JacksonException
 	 *             if underlying input contains invalid JSON content
-	 * @throws IOException
-	 *             If the file can't be read
+	 
 	 */
 	public void loadMachineDefinitions(InputStream stream)
 			throws JacksonException, IOException {
@@ -848,12 +849,10 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
 	 * @param c
 	 *            How to talk to the DB.
 	 * @return The test interface.
-	 * @deprecated This interface is just for testing.
 	 * @hidden
 	 */
 	@RestrictedApi(explanation = "just for testing", link = "index.html",
 			allowedOnPath = ".*/src/test/java/.*")
-	@Deprecated
 	@ForTestingOnly
 	TestAPI getTestAPI(Connection c) {
 		ForTestingOnly.Utils.checkForTestClassOnStack();

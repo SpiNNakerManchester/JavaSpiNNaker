@@ -86,24 +86,42 @@ public class DockerCreateRequest {
 		this.cmd = cmd;
 	}
 
+	/**
+	 * {@return Network configuration based on the provided name.}
+	 */
 	@JsonProperty("NetworkingConfig")
 	public NetworkingConfig getNetworkingConfig() {
 		return networkingConfig;
 	}
 
+	/**
+	 * Networking Configuration based on an End point with this network name.
+	 */
 	public static final class NetworkingConfig {
 		private final EndpointsConfig endpointsConfig;
 
+		/**
+		 * Construct a Network configuration with an end point to the name.
+		 *
+		 * @param networkName
+		 *     Name of the end point
+		 */
 		public NetworkingConfig(final String networkName) {
 			this.endpointsConfig = new EndpointsConfig(networkName);
 		}
 
+		/**
+		 * {@return The end point configuration based on the network name}
+		 */
 		@JsonProperty("EndpointsConfig")
 		public EndpointsConfig getEndpointsConfig() {
 			return endpointsConfig;
 		}
 	}
 
+	/**
+	 * Description of the endpoint based on the network name.
+	 */
 	public static final class EndpointsConfig {
 		private final String networkID;
 
@@ -111,6 +129,9 @@ public class DockerCreateRequest {
 			this.networkID = networkName;
 		}
 
+		/**
+		 * {@return network ID to itself}
+		 */
 		@JsonAnyGetter
 		public Map<String, Object> getDynamicProperties() {
 			return Map.of(networkID, Map.of("NetworkID", networkID));
