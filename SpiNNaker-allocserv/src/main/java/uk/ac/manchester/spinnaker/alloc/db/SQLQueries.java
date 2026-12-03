@@ -2137,6 +2137,27 @@ public abstract class SQLQueries {
 					+ "AND boards.bmp_id = :bmp_id";
 
 	/**
+	 * Get the list of firmware reloads to do.
+	 *
+	 * @see BMPController
+	 */
+	@Parameter("bmp_id")
+	@ResultColumn("op_id")
+	@ResultColumn("board_id")
+	@ResultColumn("bmp_serial_id")
+	@ResultColumn("board_num")
+	@ResultColumn("cabinet")
+	@ResultColumn("frame")
+	@ResultColumn("machine_id")
+	protected static final String GET_FIRMWARE_RELOAD_REQS =
+			"SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
+					+ "cabinet, frame, boards.machine_id FROM blacklist_ops "
+					+ "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
+					+ "LEFT JOIN board_serial USING (board_id) "
+					+ "WHERE op = 4 AND NOT completed "
+					+ "AND boards.bmp_id = :bmp_id";
+
+	/**
 	 * Set the BMP and physical serial IDs based on the information actually
 	 * read off the machine. A bit of care is needed because we might not yet
 	 * have a row for that board.
@@ -2266,6 +2287,17 @@ public abstract class SQLQueries {
 	protected static final String CREATE_TEMP_READ_REQ =
 			"INSERT INTO blacklist_ops(board_id, op, completed) "
 					+ "VALUES(:board_id, 3, 0)";
+
+	/**
+	 * Insert a request to reload a board's firmware.
+	 *
+	 * @see MachineStateControl
+	 */
+	@Parameter("board_id")
+	@GeneratesID
+	protected static final String CREATE_FIRMWARE_RELOAD_REQ =
+			"INSERT INTO blacklist_ops(board_id, op, completed) "
+					+ "VALUES(:board_id, 4, 0)";
 
 	/**
 	 * Read historical allocations to be written to the historical data DB.
