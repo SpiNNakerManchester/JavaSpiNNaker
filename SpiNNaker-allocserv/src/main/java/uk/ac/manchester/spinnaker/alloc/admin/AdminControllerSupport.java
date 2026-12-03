@@ -204,7 +204,7 @@ interface AdminControllerSupport {
 	String BLACKLIST_URI = "blacklistControlUri";
 
 	/**
-	 * How to call {@link AdminController#reloadFirmware(int, int)}
+	 * How to call {@link AdminController#reloadFirmware(int, int)}.
 	 */
 	String FIRMWARE_URI = "firmwareControlUri";
 

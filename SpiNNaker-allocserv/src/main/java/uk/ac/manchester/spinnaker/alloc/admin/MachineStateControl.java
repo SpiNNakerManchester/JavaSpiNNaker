@@ -813,13 +813,14 @@ public class MachineStateControl extends DatabaseAwareBean {
 	 *
 	 * @param boardId
 	 *            Which board to reload the firmware of.
-	 * @return The board's temperature data.
+	 * @param bmpId
+	 * 		      The BMP that controls the board.
 	 * @throws DataAccessException
 	 *             If access to the DB fails.
-	 * @throws MachineStateException
-	 *             If the read fails.
 	 * @throws InterruptedException
 	 *             If interrupted.
+	 * @throws MachineStateException
+	 *             If the read fails.
 	 */
 	public void reloadFirmware(int boardId, int bmpId)
 			throws InterruptedException {
