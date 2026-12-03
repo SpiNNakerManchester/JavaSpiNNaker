@@ -26,25 +26,25 @@ import uk.ac.manchester.spinnaker.front_end.download.request.Vertex;
 
 public class TestPlacements {
 
-    @Test
-    public void testVertexJson() throws IOException {
-        var data = TestPlacements.class.getResourceAsStream("/vertex.json");
-        var fromJson = createMapper().readValue(data, Vertex.class);
-        assertEquals(1612972372, fromJson.getBaseAddress());
-    }
+	@Test
+	public void testVertexJson() throws IOException {
+		var data = TestPlacements.class.getResourceAsStream("/vertex.json");
+		var fromJson = createMapper().readValue(data, Vertex.class);
+		assertEquals(1612972372, fromJson.getBaseAddress());
+	}
 
-    @Test
-    public void testPlacementJson() throws IOException {
-        var data = TestPlacements.class.getResourceAsStream("/placement.json");
-        var fromJson = createMapper().readValue(data, Placement.class);
-        assertEquals(2, fromJson.getY());
-    }
+	@Test
+	public void testPlacementJson() throws IOException {
+		var data = TestPlacements.class.getResourceAsStream("/placement.json");
+		var fromJson = createMapper().readValue(data, Placement.class);
+		assertEquals(2, fromJson.getY());
+	}
 
-    @Test
-    public void testSimpleJson() throws IOException {
-        var data = TestPlacements.class.getResourceAsStream("/simple.json");
-        var fromJson = createMapper().readValue(data, Placement.LIST);
-        assertEquals(2, fromJson.size());
-    }
+	@Test
+	public void testSimpleJson() throws IOException {
+		var data = TestPlacements.class.getResourceAsStream("/simple.json");
+		var fromJson = createMapper().readValue(data, Placement.LIST);
+		assertEquals(2, fromJson.size());
+	}
 
 }

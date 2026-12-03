@@ -386,7 +386,7 @@ public class BoardRecord {
 	 * The reports associated with this board.
 	 *
 	 * The list is not modifiable.
-     *
+	 *
 	 * @return The reports
 	 */
 	public List<BoardIssueReport> getReports() {

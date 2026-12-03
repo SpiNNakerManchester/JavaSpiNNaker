@@ -110,7 +110,7 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
 
 	/**
 	 * {@return The number of elements in the packet}
-     */
+	 */
 	public int getNumElements() {
 		return header.getCount();
 	}

@@ -25,48 +25,48 @@ import uk.ac.manchester.spinnaker.machine.Machine;
 
 public class TestMachineBean {
 
-    @Test
-    public void testSpinn4() throws IOException {
-        var url = TestMachineBean.class.getResource("/spinn4.json");
-        var mapper = MapperFactory.createMapper();
-        try (var stream = url.openStream()) {
-            var fromJson = mapper.readValue(stream, MachineBean.class);
-            var machine = new Machine(fromJson);
-            assertNotNull(machine);
-        }
-    }
+	@Test
+	public void testSpinn4() throws IOException {
+		var url = TestMachineBean.class.getResource("/spinn4.json");
+		var mapper = MapperFactory.createMapper();
+		try (var stream = url.openStream()) {
+			var fromJson = mapper.readValue(stream, MachineBean.class);
+			var machine = new Machine(fromJson);
+			assertNotNull(machine);
+		}
+	}
 
-    @Test
-    public void testSpinn4Fiddle() throws IOException {
-        var url = TestMachineBean.class.getResource("/spinn4_fiddle.json");
-        var mapper = MapperFactory.createMapper();
-        try (var stream = url.openStream()) {
-            var fromJson = mapper.readValue(stream, MachineBean.class);
-            var machine = new Machine(fromJson);
-            assertNotNull(machine);
-        }
-    }
+	@Test
+	public void testSpinn4Fiddle() throws IOException {
+		var url = TestMachineBean.class.getResource("/spinn4_fiddle.json");
+		var mapper = MapperFactory.createMapper();
+		try (var stream = url.openStream()) {
+			var fromJson = mapper.readValue(stream, MachineBean.class);
+			var machine = new Machine(fromJson);
+			assertNotNull(machine);
+		}
+	}
 
-    @Test
-    public void testSevenEight() throws IOException {
-        var url = TestMachineBean.class.getResource("/test24_12.json");
-        var mapper = MapperFactory.createMapper();
-        try (var stream = url.openStream()) {
-            var fromJson = mapper.readValue(stream, MachineBean.class);
-            var machine = new Machine(fromJson);
-            assertEquals(24, machine.machineDimensions.height);
-            assertEquals(12, machine.machineDimensions.width);
-            assertNotNull(machine);
-        }
-    }
+	@Test
+	public void testSevenEight() throws IOException {
+		var url = TestMachineBean.class.getResource("/test24_12.json");
+		var mapper = MapperFactory.createMapper();
+		try (var stream = url.openStream()) {
+			var fromJson = mapper.readValue(stream, MachineBean.class);
+			var machine = new Machine(fromJson);
+			assertEquals(24, machine.machineDimensions.height);
+			assertEquals(12, machine.machineDimensions.width);
+			assertNotNull(machine);
+		}
+	}
 
-    public void testPop() throws IOException {
-        var url = TestMachineBean.class.getResource("/h40w16.json");
-        var mapper = MapperFactory.createMapper();
-        try (var stream = url.openStream()) {
-            var fromJson = mapper.readValue(stream, MachineBean.class);
-            var machine = new Machine(fromJson);
-            assertNotNull(machine);
-        }
-    }
+	public void testPop() throws IOException {
+		var url = TestMachineBean.class.getResource("/h40w16.json");
+		var mapper = MapperFactory.createMapper();
+		try (var stream = url.openStream()) {
+			var fromJson = mapper.readValue(stream, MachineBean.class);
+			var machine = new Machine(fromJson);
+			assertNotNull(machine);
+		}
+	}
 }

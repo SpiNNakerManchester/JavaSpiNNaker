@@ -91,9 +91,9 @@ public final class WhereIs {
 	 * The location of more information about the job allocated to the
 	 *         board with the chip.
 	 *
-     * {@code null} if none.
+	 * {@code null} if none.
 	 *
-   	 * @return The location of more information about the job allocated to the
+	 * @return The location of more information about the job allocated to the
 	 *         board with the chip.
 	 */
 	public URI getJobRef() {

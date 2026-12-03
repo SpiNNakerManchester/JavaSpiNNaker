@@ -65,7 +65,7 @@ abstract class SQL {
 
 	/**
 	 * For testing create an extraction record.
-     *
+	 *
 	 * Would normally be done by python.
 	 */
 	@ResultColumn("extraction_id")
