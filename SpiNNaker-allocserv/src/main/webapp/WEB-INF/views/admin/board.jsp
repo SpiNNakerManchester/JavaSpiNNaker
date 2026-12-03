@@ -159,6 +159,9 @@ limitations under the License.
 		<button id="saveBl" onclick="saveBlacklist('${ blacklistControlUri }', ${ board.id }, ${ board.bmpId }, 'blacklistDisplay', 'saveBl', 'loadBl', 'blacklistStatus')" class="warningbutton" disabled="true">Write New Blacklist</button>
 		<button id="loadBl" onclick="loadBlacklist('${ blacklistControlUri }', ${ board.id }, ${ board.bmpId }, 'blacklistDisplay', 'saveBl', 'loadBl', 'blacklistStatus')">Read Blacklist</button>
 		<br/>
+		<span id="firmwareStatus"></span><br/>
+		<button id="reloadFirmware" onclick="reloadFirmware('${ firmwareControlUri }', ${ board.id }, ${ board.bmpId }, 'firmwareStatus')" class="warningbutton">Reload Firmware</button>
+		<br/>
 	</c:when>
 	<c:otherwise>
 		<form:form method="POST" modelAttribute="board">

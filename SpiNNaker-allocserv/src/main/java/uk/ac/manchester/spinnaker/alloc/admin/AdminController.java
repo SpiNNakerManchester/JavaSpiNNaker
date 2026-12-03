@@ -104,6 +104,9 @@ public interface AdminController {
 	/** Path to temperature operations. */
 	String TEMPERATURE_PATH = "/boards/temperature";
 
+	/** Path to firmware operations. */
+	String FIRMWARE_PATH = "/boards/firmware";
+
 	/** Path to machine-instantiation operations. */
 	String MACHINE_PATH = "/machine";
 
@@ -458,6 +461,21 @@ public interface AdminController {
 	@GetMapping(value = TEMPERATURE_PATH)
 	@ResponseBody
 	BoardTemperatures getTemperatures(
+			@Valid @RequestParam("board_id") int boardId,
+			@Valid @RequestParam("bmp_id") int bmpId);
+
+	/**
+	 * Reload the firmware on a board.
+	 *
+	 * @param boardId
+	 *            Which board to reload the firmware of.
+	 * @param bmpId
+	 *            The BMP that controls the board.
+	 * @return the model and view in a future
+	 */
+	@GetMapping(value = FIRMWARE_PATH)
+	@ResponseBody
+	ResponseEntity<Void> reloadFirmware(
 			@Valid @RequestParam("board_id") int boardId,
 			@Valid @RequestParam("bmp_id") int bmpId);
 

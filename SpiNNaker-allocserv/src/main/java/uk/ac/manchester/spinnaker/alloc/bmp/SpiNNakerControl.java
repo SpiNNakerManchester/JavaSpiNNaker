@@ -158,6 +158,21 @@ public interface SpiNNakerControl {
 			throws ProcessException, InterruptedException, IOException;
 
 	/**
+	 * Reload the firmware on a given board.
+	 *
+	 * @param board
+	 *            The board to load the firmware on to.
+	 * @throws IOException
+	 *             If network I/O fails or we reach the limit on retries.
+	 * @throws InterruptedException
+	 *             If we're interrupted.
+	 * @throws ProcessException
+	 *             If a BMP sends a failure message.
+	 */
+	void reloadFirmware(BMPBoard board)
+			throws ProcessException, InterruptedException, IOException;
+
+	/**
 	 * Ping the given boards.
 	 *
 	 * @param boards
