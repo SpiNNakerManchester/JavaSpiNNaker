@@ -172,14 +172,19 @@ loadScripts(document, 'script');</script>
 <div class="block">Read the temperature data from the given board.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setLinkOff(uk.ac.manchester.spinnaker.alloc.bmp.Link)" class="member-name-link">setLinkOff</a><wbr>(<a href="Link.html" title="class in uk.ac.manchester.spinnaker.alloc.bmp">Link</a>&nbsp;link)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)" class="member-name-link">reloadFirmware</a><wbr>(uk.ac.manchester.spinnaker.machine.board.BMPBoard&nbsp;board)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Turns a link off.</div>
+<div class="block">Reload the firmware on a given board.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#writeBlacklist(uk.ac.manchester.spinnaker.machine.board.BMPBoard,uk.ac.manchester.spinnaker.messages.model.Blacklist)" class="member-name-link">writeBlacklist</a><wbr>(uk.ac.manchester.spinnaker.machine.board.BMPBoard&nbsp;board,
- <a href="https://github.com/SpiNNakerManchester/JavaSpiNNaker/tree/master/SpiNNaker-comms/apidocs/uk/ac/manchester/spinnaker/messages/model/Blacklist.html" title="class or interface in uk.ac.manchester.spinnaker.messages.model" class="external-link">Blacklist</a>&nbsp;blacklist)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setLinkOff(uk.ac.manchester.spinnaker.alloc.bmp.Link)" class="member-name-link">setLinkOff</a><wbr>(<a href="Link.html" title="class in uk.ac.manchester.spinnaker.alloc.bmp">Link</a>&nbsp;link)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Turns a link off.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#writeBlacklist(uk.ac.manchester.spinnaker.machine.board.BMPBoard,uk.ac.manchester.spinnaker.messages.model.Blacklist)" class="member-name-link">writeBlacklist</a><wbr>(uk.ac.manchester.spinnaker.machine.board.BMPBoard&nbsp;board,
+ <a href="https://github.com/SpiNNakerManchester/JavaSpiNNaker/tree/master/SpiNNaker-comms/apidocs/uk/ac/manchester/spinnaker/messages/model/Blacklist.html" title="class or interface in uk.ac.manchester.spinnaker.messages.model" class="external-link">Blacklist</a>&nbsp;blacklist)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Write a blacklist to the given board.</div>
 </div>
 </div>
@@ -328,6 +333,24 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>board</code> - The board to write the blacklist to.</dd>
 <dd><code>blacklist</code> - The blacklist to write.</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - If network I/O fails or we reach the limit on retries.</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - If we're interrupted.</dd>
+<dd><code><a href="https://github.com/SpiNNakerManchester/JavaSpiNNaker/tree/master/SpiNNaker-comms/apidocs/uk/ac/manchester/spinnaker/transceiver/ProcessException.html" title="class or interface in uk.ac.manchester.spinnaker.transceiver" class="external-link">ProcessException</a></code> - If a BMP sends a failure message.</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)">
+<h3>reloadFirmware</h3>
+<div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">reloadFirmware</span><wbr><span class="parameters">(uk.ac.manchester.spinnaker.machine.board.BMPBoard&nbsp;board)</span>
+             throws <span class="exceptions"><a href="https://github.com/SpiNNakerManchester/JavaSpiNNaker/tree/master/SpiNNaker-comms/apidocs/uk/ac/manchester/spinnaker/transceiver/ProcessException.html" title="class or interface in uk.ac.manchester.spinnaker.transceiver" class="external-link">ProcessException</a>,
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a>,
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Reload the firmware on a given board.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>board</code> - The board to load the firmware on to.</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - If network I/O fails or we reach the limit on retries.</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - If we're interrupted.</dd>

@@ -172,14 +172,19 @@ implements <a href="SpiNNakerControl.html" title="interface in uk.ac.manchester.
 <div class="block">Read the temperature data from the given board.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setLinkOff(uk.ac.manchester.spinnaker.alloc.bmp.Link)" class="member-name-link">setLinkOff</a><wbr>(<a href="Link.html" title="class in uk.ac.manchester.spinnaker.alloc.bmp">Link</a>&nbsp;link)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)" class="member-name-link">reloadFirmware</a><wbr>(<a href="../../machine/board/BMPBoard.html" title="class in uk.ac.manchester.spinnaker.machine.board">BMPBoard</a>&nbsp;board)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Turns a link off.</div>
+<div class="block">Reload the firmware on a given board.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#writeBlacklist(uk.ac.manchester.spinnaker.machine.board.BMPBoard,uk.ac.manchester.spinnaker.messages.model.Blacklist)" class="member-name-link">writeBlacklist</a><wbr>(<a href="../../machine/board/BMPBoard.html" title="class in uk.ac.manchester.spinnaker.machine.board">BMPBoard</a>&nbsp;board,
- <a href="../../messages/model/Blacklist.html" title="class in uk.ac.manchester.spinnaker.messages.model">Blacklist</a>&nbsp;blacklist)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setLinkOff(uk.ac.manchester.spinnaker.alloc.bmp.Link)" class="member-name-link">setLinkOff</a><wbr>(<a href="Link.html" title="class in uk.ac.manchester.spinnaker.alloc.bmp">Link</a>&nbsp;link)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Turns a link off.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#writeBlacklist(uk.ac.manchester.spinnaker.machine.board.BMPBoard,uk.ac.manchester.spinnaker.messages.model.Blacklist)" class="member-name-link">writeBlacklist</a><wbr>(<a href="../../machine/board/BMPBoard.html" title="class in uk.ac.manchester.spinnaker.machine.board">BMPBoard</a>&nbsp;board,
+ <a href="../../messages/model/Blacklist.html" title="class in uk.ac.manchester.spinnaker.messages.model">Blacklist</a>&nbsp;blacklist)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Write a blacklist to the given board.</div>
 </div>
 </div>
@@ -396,6 +401,27 @@ implements <a href="SpiNNakerControl.html" title="interface in uk.ac.manchester.
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="SpiNNakerControl.html#close()">close</a></code>&nbsp;in interface&nbsp;<code><a href="SpiNNakerControl.html" title="interface in uk.ac.manchester.spinnaker.alloc.bmp">SpiNNakerControl</a></code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)">
+<h3>reloadFirmware</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">reloadFirmware</span><wbr><span class="parameters">(<a href="../../machine/board/BMPBoard.html" title="class in uk.ac.manchester.spinnaker.machine.board">BMPBoard</a>&nbsp;board)</span>
+                    throws <span class="exceptions"><a href="../../transceiver/ProcessException.html" title="class in uk.ac.manchester.spinnaker.transceiver">ProcessException</a>,
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a>,
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="SpiNNakerControl.html#reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)">SpiNNakerControl</a></code></span></div>
+<div class="block">Reload the firmware on a given board.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="SpiNNakerControl.html#reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)">reloadFirmware</a></code>&nbsp;in interface&nbsp;<code><a href="SpiNNakerControl.html" title="interface in uk.ac.manchester.spinnaker.alloc.bmp">SpiNNakerControl</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>board</code> - The board to load the firmware on to.</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../../transceiver/ProcessException.html" title="class in uk.ac.manchester.spinnaker.transceiver">ProcessException</a></code> - If a BMP sends a failure message.</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/InterruptedException.html" title="class or interface in java.lang" class="external-link">InterruptedException</a></code> - If we're interrupted.</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - If network I/O fails or we reach the limit on retries.</dd>
 </dl>
 </section>
 </li>

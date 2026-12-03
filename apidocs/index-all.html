@@ -2830,6 +2830,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Insert a request to write a board's blacklist.</div>
 </dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html#CREATE_FIRMWARE_RELOAD_REQ" class="member-name-link">CREATE_FIRMWARE_RELOAD_REQ</a> - Static variable in class uk.ac.manchester.spinnaker.alloc.db.<a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html" title="class in uk.ac.manchester.spinnaker.alloc.db">SQLQueries</a></dt>
+<dd>
+<div class="block">Insert a request to reload a board's firmware.</div>
+</dd>
 <dt><a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html#CREATE_GROUP" class="member-name-link">CREATE_GROUP</a> - Static variable in class uk.ac.manchester.spinnaker.alloc.db.<a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html" title="class in uk.ac.manchester.spinnaker.alloc.db">SQLQueries</a></dt>
 <dd>
 <div class="block">Create a group record.</div>
@@ -5028,6 +5032,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Fire the event.</div>
 </dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/admin/AdminController.html#FIRMWARE_PATH" class="member-name-link">FIRMWARE_PATH</a> - Static variable in interface uk.ac.manchester.spinnaker.alloc.admin.<a href="uk/ac/manchester/spinnaker/alloc/admin/AdminController.html" title="interface in uk.ac.manchester.spinnaker.alloc.admin">AdminController</a></dt>
+<dd>
+<div class="block">Path to firmware operations.</div>
+</dd>
 <dt><a href="uk/ac/manchester/spinnaker/messages/model/FirmwareDescriptor.html" class="type-name-link" title="class in uk.ac.manchester.spinnaker.messages.model">FirmwareDescriptor</a> - Class in <a href="uk/ac/manchester/spinnaker/messages/model/package-summary.html">uk.ac.manchester.spinnaker.messages.model</a></dt>
 <dd>
 <div class="block">A firmware descriptor.</div>
@@ -5661,6 +5669,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html#GET_DEAD_BOARDS" class="member-name-link">GET_DEAD_BOARDS</a> - Static variable in class uk.ac.manchester.spinnaker.alloc.db.<a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html" title="class in uk.ac.manchester.spinnaker.alloc.db">SQLQueries</a></dt>
 <dd>
 <div class="block">Get the boards (and related info) of a machine that have been disabled.</div>
+</dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html#GET_FIRMWARE_RELOAD_REQS" class="member-name-link">GET_FIRMWARE_RELOAD_REQS</a> - Static variable in class uk.ac.manchester.spinnaker.alloc.db.<a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html" title="class in uk.ac.manchester.spinnaker.alloc.db">SQLQueries</a></dt>
+<dd>
+<div class="block">Get the list of firmware reloads to do.</div>
 </dd>
 <dt><a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html#GET_FUNCTIONING_FIELD" class="member-name-link">GET_FUNCTIONING_FIELD</a> - Static variable in class uk.ac.manchester.spinnaker.alloc.db.<a href="uk/ac/manchester/spinnaker/alloc/db/SQLQueries.html" title="class in uk.ac.manchester.spinnaker.alloc.db">SQLQueries</a></dt>
 <dd>
@@ -16674,6 +16686,26 @@ loadScripts(document, 'script');</script>
 <dt><a href="uk/ac/manchester/spinnaker/nmpi/machinemanager/SpallocJavaMachineManagerImpl.html#releaseMachine(uk.ac.manchester.spinnaker.nmpi.model.machine.SpinnakerMachine)" class="member-name-link">releaseMachine(SpinnakerMachine)</a> - Method in class uk.ac.manchester.spinnaker.nmpi.machinemanager.<a href="uk/ac/manchester/spinnaker/nmpi/machinemanager/SpallocJavaMachineManagerImpl.html" title="class in uk.ac.manchester.spinnaker.nmpi.machinemanager">SpallocJavaMachineManagerImpl</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="uk/ac/manchester/spinnaker/nmpi/machinemanager/SpallocMachineManagerImpl.html#releaseMachine(uk.ac.manchester.spinnaker.nmpi.model.machine.SpinnakerMachine)" class="member-name-link">releaseMachine(SpinnakerMachine)</a> - Method in class uk.ac.manchester.spinnaker.nmpi.machinemanager.<a href="uk/ac/manchester/spinnaker/nmpi/machinemanager/SpallocMachineManagerImpl.html" title="class in uk.ac.manchester.spinnaker.nmpi.machinemanager">SpallocMachineManagerImpl</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/bmp/NonBootOperation.html#RELOAD_FIRMWARE" class="member-name-link">RELOAD_FIRMWARE</a> - Enum constant in enum class uk.ac.manchester.spinnaker.alloc.bmp.<a href="uk/ac/manchester/spinnaker/alloc/bmp/NonBootOperation.html" title="enum class in uk.ac.manchester.spinnaker.alloc.bmp">NonBootOperation</a></dt>
+<dd>
+<div class="block">Reload firmware.</div>
+</dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/admin/AdminController.html#reloadFirmware(int,int)" class="member-name-link">reloadFirmware(int, int)</a> - Method in interface uk.ac.manchester.spinnaker.alloc.admin.<a href="uk/ac/manchester/spinnaker/alloc/admin/AdminController.html" title="interface in uk.ac.manchester.spinnaker.alloc.admin">AdminController</a></dt>
+<dd>
+<div class="block">Reload the firmware on a board.</div>
+</dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/admin/AdminControllerImpl.html#reloadFirmware(int,int)" class="member-name-link">reloadFirmware(int, int)</a> - Method in class uk.ac.manchester.spinnaker.alloc.admin.<a href="uk/ac/manchester/spinnaker/alloc/admin/AdminControllerImpl.html" title="class in uk.ac.manchester.spinnaker.alloc.admin">AdminControllerImpl</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/admin/MachineStateControl.html#reloadFirmware(int,int)" class="member-name-link">reloadFirmware(int, int)</a> - Method in class uk.ac.manchester.spinnaker.alloc.admin.<a href="uk/ac/manchester/spinnaker/alloc/admin/MachineStateControl.html" title="class in uk.ac.manchester.spinnaker.alloc.admin">MachineStateControl</a></dt>
+<dd>
+<div class="block">Given a board, reload its firmware.</div>
+</dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/bmp/SpiNNakerControl.html#reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)" class="member-name-link">reloadFirmware(BMPBoard)</a> - Method in interface uk.ac.manchester.spinnaker.alloc.bmp.<a href="uk/ac/manchester/spinnaker/alloc/bmp/SpiNNakerControl.html" title="interface in uk.ac.manchester.spinnaker.alloc.bmp">SpiNNakerControl</a></dt>
+<dd>
+<div class="block">Reload the firmware on a given board.</div>
+</dd>
+<dt><a href="uk/ac/manchester/spinnaker/alloc/bmp/SpiNNakerControlDummy.html#reloadFirmware(uk.ac.manchester.spinnaker.machine.board.BMPBoard)" class="member-name-link">reloadFirmware(BMPBoard)</a> - Method in class uk.ac.manchester.spinnaker.alloc.bmp.<a href="uk/ac/manchester/spinnaker/alloc/bmp/SpiNNakerControlDummy.html" title="class in uk.ac.manchester.spinnaker.alloc.bmp">SpiNNakerControlDummy</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="uk/ac/manchester/spinnaker/alloc/allocator/SpallocAPI.Job.html#rememberProxy(uk.ac.manchester.spinnaker.alloc.proxy.ProxyCore)" class="member-name-link">rememberProxy(ProxyCore)</a> - Method in interface uk.ac.manchester.spinnaker.alloc.allocator.<a href="uk/ac/manchester/spinnaker/alloc/allocator/SpallocAPI.Job.html" title="interface in uk.ac.manchester.spinnaker.alloc.allocator">SpallocAPI.Job</a></dt>
 <dd>
