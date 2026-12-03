@@ -825,8 +825,12 @@ public class MachineStateControl extends DatabaseAwareBean {
 			throws InterruptedException {
 		try (var op = new Op(CREATE_FIRMWARE_RELOAD_REQ, boardId)) {
 			bmpController.triggerSearch(List.of(bmpId));
-			op.getResult(__ -> Boolean.TRUE).orElseThrow(() ->
-					new MachineStateException("firmware reload timed out"));
+			op.completed();
+		} catch (DataAccessException e) {
+			throw new MachineStateException(
+					"failed to reload firmware on board " + boardId, e);
+		} catch (InterruptedException | MachineStateException e) {
+			throw e;
 		}
 	}
 
