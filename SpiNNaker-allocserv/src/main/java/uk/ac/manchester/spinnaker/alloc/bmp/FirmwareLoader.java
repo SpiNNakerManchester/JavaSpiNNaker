@@ -634,6 +634,15 @@ public class FirmwareLoader {
 		}
 	}
 
+	/**
+	 * Load the firmware into a BMP.
+	 *
+	 * @param args
+	 *            The command line arguments: the BMP's IP address and the
+	 *            board ID.
+	 * @throws Exception
+	 *             If anything goes wrong.
+	 */
 	public static void main(String[] args) throws Exception {
 		FirmwareDefinition firmware = new FirmwareDefinition();
 		firmware.setManifestLocation(
