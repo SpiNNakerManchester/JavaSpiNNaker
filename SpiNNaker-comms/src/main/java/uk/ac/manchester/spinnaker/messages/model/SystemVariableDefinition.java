@@ -498,7 +498,7 @@ public enum SystemVariableDefinition {
     /**
      * Just some constants for {@link SystemVariableDefinition}.
      */
-    private class SVDConstants {
+    private final class SVDConstants {
         private SVDConstants() {
         }
 
