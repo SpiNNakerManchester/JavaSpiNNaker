@@ -15,7 +15,6 @@
  */
 package uk.ac.manchester.spinnaker.transceiver;
 
-import static java.lang.Math.min;
 import static java.nio.ByteBuffer.allocate;
 import static uk.ac.manchester.spinnaker.messages.Constants.UDP_MESSAGE_MAX_SIZE;
 import static uk.ac.manchester.spinnaker.utils.ByteBufferUtils.read;
@@ -24,15 +23,11 @@ import static uk.ac.manchester.spinnaker.utils.ByteBufferUtils.slice;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
-import java.util.Iterator;
 
 import uk.ac.manchester.spinnaker.connections.BMPConnection;
 import uk.ac.manchester.spinnaker.connections.ConnectionSelector;
 import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 import uk.ac.manchester.spinnaker.machine.board.BMPBoard;
-import uk.ac.manchester.spinnaker.messages.Constants;
-import uk.ac.manchester.spinnaker.messages.bmp.BMPWriteMemory;
-import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 import uk.ac.manchester.spinnaker.utils.ValueHolder;
 
 /**

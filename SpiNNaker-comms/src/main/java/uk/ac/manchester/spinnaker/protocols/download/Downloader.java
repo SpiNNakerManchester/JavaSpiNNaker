@@ -16,7 +16,6 @@
 package uk.ac.manchester.spinnaker.protocols.download;
 
 import java.io.IOException;
-import static java.lang.String.format;
 import static java.lang.Thread.sleep;
 import java.nio.BufferOverflowException;
 import java.nio.ByteBuffer;
