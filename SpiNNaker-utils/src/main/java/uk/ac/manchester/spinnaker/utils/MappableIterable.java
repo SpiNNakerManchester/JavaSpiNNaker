@@ -35,8 +35,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-
-
 /**
  * Extends iterable with the ability to be mapped to different values.
  *
