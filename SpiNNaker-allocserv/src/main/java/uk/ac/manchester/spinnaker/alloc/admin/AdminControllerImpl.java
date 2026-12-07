@@ -33,6 +33,7 @@ import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.CREA
 import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.CREATE_USER_URI;
 import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.CREATE_USER_VIEW;
 import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.DEFINED_MACHINES_OBJ;
+import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.FIRMWARE_URI;
 import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.GROUPS_URI;
 import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.GROUP_DETAILS_VIEW;
 import static uk.ac.manchester.spinnaker.alloc.admin.AdminControllerSupport.GROUP_LIST_VIEW;
@@ -88,6 +89,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response.Status;
@@ -771,6 +773,16 @@ public class AdminControllerImpl extends DatabaseAwareBean
         }
     }
 
+    @Override
+    public ResponseEntity<Void> reloadFirmware(@Valid int boardId, int bmpId) {
+        try {
+            machineController.reloadFirmware(boardId, bmpId);
+        } catch (InterruptedException e) {
+            throw new WebApplicationException(e);
+        }
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
     /**
      * Add current blacklist data to model.
      *
@@ -790,6 +802,8 @@ public class AdminControllerImpl extends DatabaseAwareBean
         addBlacklist(model, bldata);
         addUrl(model, BLACKLIST_URI,
                 uri(admin().blacklistFetch(board.id, board.bmpId)));
+        addUrl(model, FIRMWARE_URI,
+                uri(admin().reloadFirmware(board.id, board.bmpId)));
     }
 
     /**

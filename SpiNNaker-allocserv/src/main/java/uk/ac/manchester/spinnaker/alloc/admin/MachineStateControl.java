@@ -809,6 +809,33 @@ public class MachineStateControl extends DatabaseAwareBean {
     }
 
     /**
+     * Given a board, reload its firmware.
+     *
+     * @param boardId
+     *            Which board to reload the firmware of.
+     * @param bmpId
+     *               The BMP that controls the board.
+     * @throws DataAccessException
+     *             If access to the DB fails.
+     * @throws InterruptedException
+     *             If interrupted.
+     * @throws MachineStateException
+     *             If the read fails.
+     */
+    public void reloadFirmware(int boardId, int bmpId)
+            throws InterruptedException {
+        try (var op = new Op(CREATE_FIRMWARE_RELOAD_REQ, boardId)) {
+            bmpController.triggerSearch(List.of(bmpId));
+            op.completed();
+        } catch (DataAccessException e) {
+            throw new MachineStateException(
+                    "failed to reload firmware on board " + boardId, e);
+        } catch (InterruptedException | MachineStateException e) {
+            throw e;
+        }
+    }
+
+    /**
      * Test whether a board's blacklist is believed to be synchronised to the
      * hardware.
      *
