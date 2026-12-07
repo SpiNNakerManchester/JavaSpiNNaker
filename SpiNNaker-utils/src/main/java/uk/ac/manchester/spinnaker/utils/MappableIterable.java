@@ -18,7 +18,7 @@ package uk.ac.manchester.spinnaker.utils;
 import static java.util.Collections.unmodifiableList;
 import static java.util.Collections.unmodifiableMap;
 import static java.util.Collections.unmodifiableSet;
-import static java.util.Objects.nonNull;
+
 import static uk.ac.manchester.spinnaker.utils.IteratorWrapper.wrap;
 
 import java.util.ArrayList;
@@ -29,12 +29,13 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+
+
 
 /**
  * Extends iterable with the ability to be mapped to different values.
@@ -377,54 +378,5 @@ public interface MappableIterable<T> extends Iterable<T> {
     }
 }
 
-/**
- * An interlocked generator that handles feeding values out of itself.
- *
- * @param <T>
- *            The type of values in the iterator.
- */
-abstract class IteratorSupport<T> implements Iterator<T> {
-    /**
-     * The current value.
-     */
-    private T value;
 
-    @Override
-    public boolean hasNext() {
-        if (nonNull(value)) {
-            return true;
-        }
-        value = generateNext();
-        return nonNull(value);
-    }
 
-    /**
-     * Generate the next value in the sequence, if there is one.
-     *
-     * @return The generated value, or {@code null} if there is no such value.
-     */
-    abstract T generateNext();
-
-    @Override
-    public T next() {
-        var val = value;
-        value = null;
-        if (nonNull(val)) {
-            return val;
-        }
-        throw new NoSuchElementException("no such element");
-    }
-}
-
-abstract class IteratorWrapper {
-    private IteratorWrapper() {
-    }
-
-    static <T, U> MappableIterable<U> wrap(MappableIterable<T> mapiter,
-            Function<Iterator<T>, Iterator<U>> mapper) {
-        return () -> {
-            var srcit = mapiter.iterator();
-            return mapper.apply(srcit);
-        };
-    }
-}
