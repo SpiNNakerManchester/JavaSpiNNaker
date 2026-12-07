@@ -28,14 +28,15 @@ public abstract class IteratorWrapper {
     /**
      * Wraps an Iterable with a Function.
      *
+     * @param <T> The type of the elements of the source iterable.
+     * @param <U> The type of the elements of the created iterable.
      * @param mapiter Iterable to wrap
      * @param mapper Function to wrap with
      * @return Iterable after function is applied
-     * @param <T> The type of the elements of the source iterable.
-     * @param <U> The type of the elements of the created iterable.
      */
-    public static <T, U> MappableIterable<U> wrap(MappableIterable<T> mapiter,
-                                           Function<Iterator<T>, Iterator<U>> mapper) {
+    public static <T, U> MappableIterable<U> wrap(
+            MappableIterable<T> mapiter,
+            Function<Iterator<T>, Iterator<U>> mapper) {
         return () -> {
             var srcit = mapiter.iterator();
             return mapper.apply(srcit);
