@@ -20,15 +20,12 @@ import static java.lang.annotation.ElementType.METHOD;
 import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.ElementType.TYPE_USE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
-import static java.util.Objects.isNull;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
 import jakarta.validation.Constraint;
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.Payload;
 
 /**
@@ -78,26 +75,3 @@ public @interface TagID {
     Class<? extends Payload>[] payload() default {};
 }
 
-class TagIDValidator implements ConstraintValidator<TagID, Integer> {
-    private static final int MAX_TAG = 7;
-
-    private static final int MAX_EPHEMERAL = 15;
-
-    private int min;
-
-    private int max;
-
-    @Override
-    public void initialize(TagID annotation) {
-        min = annotation.scamp() ? 0 : 1;
-        max = annotation.ephemeral() ? MAX_EPHEMERAL : MAX_TAG;
-    }
-
-    @Override
-    public boolean isValid(Integer value, ConstraintValidatorContext context) {
-        if (isNull(value)) {
-            return true;
-        }
-        return (value >= min) && (value <= max);
-    }
-}
