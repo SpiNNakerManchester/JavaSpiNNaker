@@ -80,44 +80,44 @@ import uk.ac.manchester.spinnaker.transceiver.Transceiver;
 @Component
 @Prototype
 public class FirmwareLoader {
-	private static final Logger log = getLogger(FirmwareLoader.class);
+    private static final Logger log = getLogger(FirmwareLoader.class);
 
-	private static final int FLASH_DATA_LENGTH = 4096;
+    private static final int FLASH_DATA_LENGTH = 4096;
 
-	private static final int CRC_OFFSET = FLASH_DATA_LENGTH - WORD_SIZE;
+    private static final int CRC_OFFSET = FLASH_DATA_LENGTH - WORD_SIZE;
 
-	private static final int CRC_BUFFER_LENGTH = 8192;
+    private static final int CRC_BUFFER_LENGTH = 8192;
 
-	private static final long CRC_MASK = 0xffffffffL;
+    private static final long CRC_MASK = 0xffffffffL;
 
-	private static final MemoryLocation FLASH_DATA_ADDRESS =
-			new MemoryLocation(0x1000);
+    private static final MemoryLocation FLASH_DATA_ADDRESS =
+            new MemoryLocation(0x1000);
 
-	private static final MemoryLocation BITFILE_BASE =
-			new MemoryLocation(0x200000);
+    private static final MemoryLocation BITFILE_BASE =
+            new MemoryLocation(0x200000);
 
-	private static final int BITFILE_MAX_SIZE = 0x180000;
+    private static final int BITFILE_MAX_SIZE = 0x180000;
 
-	private static final int DATA_SECTOR_CHUNK_SIZE = 128;
+    private static final int DATA_SECTOR_CHUNK_SIZE = 128;
 
-	private static final int NUM_DATA_SECTORS = 16;
+    private static final int NUM_DATA_SECTORS = 16;
 
-	private static final int FPGA_ID_MASK = 0b00000011;
+    private static final int FPGA_ID_MASK = 0b00000011;
 
-	private static final int CHIP_MASK = 0b111;
+    private static final int CHIP_MASK = 0b111;
 
-	/**
-	 * Location of FPGA register control instructions within the flash data
-	 * sector.
-	 */
-	private static final int REGISTER_DATA_SECTOR_LOCATION =
-			6 * DATA_SECTOR_CHUNK_SIZE;
+    /**
+     * Location of FPGA register control instructions within the flash data
+     * sector.
+     */
+    private static final int REGISTER_DATA_SECTOR_LOCATION =
+            6 * DATA_SECTOR_CHUNK_SIZE;
 
-	/**
-	 * Location of bitfile control instructions within the flash data sector.
-	 */
-	private static final int BITFILE_DATA_SECTOR_LOCATION =
-			DATA_SECTOR_CHUNK_SIZE;
+    /**
+     * Location of bitfile control instructions within the flash data sector.
+     */
+    private static final int BITFILE_DATA_SECTOR_LOCATION =
+    		DATA_SECTOR_CHUNK_SIZE;
 
 	private static final int DATA_SECTOR_LENGTH = 128;
 

@@ -92,9 +92,9 @@ public class SpiNNakerControlDummy implements SpiNNakerControl {
         // Do Nothing
     }
 
-	@Override
-	public void reloadFirmware(BMPBoard board)
-			throws ProcessException, InterruptedException, IOException {
+    @Override
+    public void reloadFirmware(BMPBoard board)
+        	throws ProcessException, InterruptedException, IOException {
 		// Do Nothing
 	}
 

@@ -43,57 +43,57 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
  */
 @UsedInJavadocOnly({ GroupType.class, BoardIssueReport.class })
 interface AdminControllerSupport {
-	// These are paths below src/main/webapp/WEB-INF/views
-	/** View: {@code admin/index.jsp}. */
-	ViewFactory MAIN_VIEW = new ViewFactory("admin/index");
+    // These are paths below src/main/webapp/WEB-INF/views
+    /** View: {@code admin/index.jsp}. */
+    ViewFactory MAIN_VIEW = new ViewFactory("admin/index");
 
-	/** View: {@code admin/listusers.jsp}. */
-	ViewFactory USER_LIST_VIEW = new ViewFactory("admin/listusers");
+    /** View: {@code admin/listusers.jsp}. */
+    ViewFactory USER_LIST_VIEW = new ViewFactory("admin/listusers");
 
-	/** View: {@code admin/userdetails.jsp}. */
-	ViewFactory USER_DETAILS_VIEW = new ViewFactory("admin/userdetails");
+    /** View: {@code admin/userdetails.jsp}. */
+    ViewFactory USER_DETAILS_VIEW = new ViewFactory("admin/userdetails");
 
-	/** View: {@code admin/createuser.jsp}. */
-	ViewFactory CREATE_USER_VIEW = new ViewFactory("admin/createuser");
+    /** View: {@code admin/createuser.jsp}. */
+    ViewFactory CREATE_USER_VIEW = new ViewFactory("admin/createuser");
 
-	/** View: {@code admin/listgroups.jsp}. */
-	ViewFactory GROUP_LIST_VIEW = new ViewFactory("admin/listgroups");
+    /** View: {@code admin/listgroups.jsp}. */
+    ViewFactory GROUP_LIST_VIEW = new ViewFactory("admin/listgroups");
 
-	/** View: {@code admin/groupdetails.jsp}. */
-	ViewFactory GROUP_DETAILS_VIEW = new ViewFactory("admin/groupdetails");
+    /** View: {@code admin/groupdetails.jsp}. */
+    ViewFactory GROUP_DETAILS_VIEW = new ViewFactory("admin/groupdetails");
 
-	/** View: {@code admin/creategroup.jsp}. */
-	ViewFactory CREATE_GROUP_VIEW = new ViewFactory("admin/creategroup");
+    /** View: {@code admin/creategroup.jsp}. */
+    ViewFactory CREATE_GROUP_VIEW = new ViewFactory("admin/creategroup");
 
-	/** View: {@code admin/board.jsp}. */
-	ViewFactory BOARD_VIEW = new ViewFactory("admin/board");
+    /** View: {@code admin/board.jsp}. */
+    ViewFactory BOARD_VIEW = new ViewFactory("admin/board");
 
-	/** View: {@code admin/temperature.jsp}. */
-	ViewFactory TEMP_VIEW = new ViewFactory("admin/temperature");
+    /** View: {@code admin/temperature.jsp}. */
+    ViewFactory TEMP_VIEW = new ViewFactory("admin/temperature");
 
-	/** View: {@code admin/machine.jsp}. */
-	ViewFactory MACHINE_VIEW = new ViewFactory("admin/machine");
+    /** View: {@code admin/machine.jsp}. */
+    ViewFactory MACHINE_VIEW = new ViewFactory("admin/machine");
 
-	/** User list in {@link #USER_LIST_VIEW}. All users. */
-	String USER_LIST_OBJ = "userlist";
+    /** User list in {@link #USER_LIST_VIEW}. All users. */
+    String USER_LIST_OBJ = "userlist";
 
-	/** User list in {@link #USER_LIST_VIEW}. Local users only. */
-	String LOCAL_USER_LIST_OBJ = "localusers";
+    /** User list in {@link #USER_LIST_VIEW}. Local users only. */
+    String LOCAL_USER_LIST_OBJ = "localusers";
 
-	/** User list in {@link #USER_LIST_VIEW}. OpenID users only. */
-	String OPENID_USER_LIST_OBJ = "openidusers";
+    /** User list in {@link #USER_LIST_VIEW}. OpenID users only. */
+    String OPENID_USER_LIST_OBJ = "openidusers";
 
-	/** User details in {@link #USER_DETAILS_VIEW}. */
-	String USER_OBJ = "user";
+    /** User details in {@link #USER_DETAILS_VIEW}. */
+    String USER_OBJ = "user";
 
-	/**
-	 * Group list (type: {@link GroupType#INTERNAL}) in
-	 * {@link #GROUP_LIST_VIEW}.
-	 */
-	String LOCAL_GROUP_LIST_OBJ = "localgroups";
+    /**
+     * Group list (type: {@link GroupType#INTERNAL}) in
+     * {@link #GROUP_LIST_VIEW}.
+     */
+    String LOCAL_GROUP_LIST_OBJ = "localgroups";
 
-	/**
-	 * Group list (type: {@link GroupType#ORGANISATION}) in
+    /**
+     * Group list (type: {@link GroupType#ORGANISATION}) in
 	 * {@link #GROUP_LIST_VIEW}.
 	 */
 	String ORG_GROUP_LIST_OBJ = "orggroups";

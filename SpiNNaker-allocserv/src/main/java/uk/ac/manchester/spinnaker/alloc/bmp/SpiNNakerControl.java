@@ -42,23 +42,23 @@ import uk.ac.manchester.spinnaker.transceiver.ProcessException;
  * transceiver.
  */
 public interface SpiNNakerControl {
-	/**
-	 * Switch on a collection of boards managed by a BMP on a machine and check
-	 * that they've come up correctly.
-	 * <p>
-	 * Note that this operation can take some time.
-	 *
-	 * @param boards
-	 *            The local-relative boards to switch on.
-	 * @throws IOException
-	 *             If network I/O fails or we reach the limit on retries.
-	 * @throws InterruptedException
-	 *             If we're interrupted.
-	 * @throws ProcessException
-	 *             If a BMP sends a failure message.
-	 */
-	void powerOnAndCheck(List<BMPBoard> boards)
-			throws ProcessException, InterruptedException, IOException;
+    /**
+     * Switch on a collection of boards managed by a BMP on a machine and check
+     * that they've come up correctly.
+     * <p>
+     * Note that this operation can take some time.
+     *
+     * @param boards
+     *            The local-relative boards to switch on.
+     * @throws IOException
+     *             If network I/O fails or we reach the limit on retries.
+     * @throws InterruptedException
+     *             If we're interrupted.
+     * @throws ProcessException
+     *             If a BMP sends a failure message.
+     */
+    void powerOnAndCheck(List<BMPBoard> boards)
+        	throws ProcessException, InterruptedException, IOException;
 
 	/**
 	 * Turns a link off. (We never need to explicitly switch a link on; that's

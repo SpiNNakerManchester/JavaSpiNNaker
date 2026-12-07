@@ -59,22 +59,22 @@ import uk.ac.manchester.spinnaker.messages.model.Blacklist;
 @RequestMapping(AdminController.BASE_PATH)
 @PreAuthorize(IS_ADMIN)
 public interface AdminController {
-	/** The base path of this interface within the MVC domain. */
-	String BASE_PATH = SystemController.ROOT_PATH + "/admin";
+    /** The base path of this interface within the MVC domain. */
+    String BASE_PATH = SystemController.ROOT_PATH + "/admin";
 
-	/** Path to all-users operations. */
-	String USERS_PATH = "/users";
+    /** Path to all-users operations. */
+    String USERS_PATH = "/users";
 
-	/** Path to user creation operations. */
-	String CREATE_USER_PATH = "/create-user";
+    /** Path to user creation operations. */
+    String CREATE_USER_PATH = "/create-user";
 
-	/** Path to single-user operations. */
-	String USER_PATH = USERS_PATH + "/{id}";
+    /** Path to single-user operations. */
+    String USER_PATH = USERS_PATH + "/{id}";
 
-	/** Path to single-user-deletion operation. */
-	String USER_DELETE_PATH = USER_PATH + "/delete";
+    /** Path to single-user-deletion operation. */
+    String USER_DELETE_PATH = USER_PATH + "/delete";
 
-	/** Path to all-groups operations. */
+    /** Path to all-groups operations. */
 	String GROUPS_PATH = "/groups";
 
 	/** Path to group creation operations. */

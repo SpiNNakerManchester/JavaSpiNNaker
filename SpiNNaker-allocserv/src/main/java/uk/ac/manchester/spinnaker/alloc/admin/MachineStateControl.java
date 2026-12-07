@@ -79,35 +79,35 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
  */
 @Service
 public class MachineStateControl extends DatabaseAwareBean {
-	private static final int SHORT_WAIT = 500;
+    private static final int SHORT_WAIT = 500;
 
-	private static final Logger log = getLogger(MachineStateControl.class);
+    private static final Logger log = getLogger(MachineStateControl.class);
 
-	@Autowired
-	private Epochs epochs;
+    @Autowired
+    private Epochs epochs;
 
-	@Autowired
-	private BlacklistStore blacklistStore;
+    @Autowired
+    private BlacklistStore blacklistStore;
 
-	/** Just for {@link #launchBackground()}. */
-	@Autowired
-	private TaskScheduler executor;
+    /** Just for {@link #launchBackground()}. */
+    @Autowired
+    private TaskScheduler executor;
 
-	/** Just for {@link #launchBackground()}. */
-	@Autowired
-	private SpallocProperties properties;
+    /** Just for {@link #launchBackground()}. */
+    @Autowired
+    private SpallocProperties properties;
 
-	@Autowired
-	private BMPController bmpController;
+    @Autowired
+    private BMPController bmpController;
 
-	private StateControlProperties props;
+    private StateControlProperties props;
 
-	/** Calls {@link #readAllBoardSerialNumbers()} after a delay. */
-	private ScheduledFuture<?> readAllTask;
+    /** Calls {@link #readAllBoardSerialNumbers()} after a delay. */
+    private ScheduledFuture<?> readAllTask;
 
-	@PostConstruct
-	private void launchBackground() {
-		props = properties.getStateControl();
+    @PostConstruct
+    private void launchBackground() {
+        props = properties.getStateControl();
 		// After a minute, start retrieving board serial numbers
 		readAllTask =
 				executor.schedule((Runnable) this::readAllBoardSerialNumbers,

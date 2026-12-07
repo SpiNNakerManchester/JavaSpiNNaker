@@ -135,49 +135,49 @@ import uk.ac.manchester.spinnaker.messages.model.Blacklist;
 @Controller("mvc.adminUI")
 @PreAuthorize(IS_ADMIN)
 public class AdminControllerImpl extends DatabaseAwareBean
-		implements AdminController {
-	private static final Logger log = getLogger(AdminControllerImpl.class);
+        implements AdminController {
+    private static final Logger log = getLogger(AdminControllerImpl.class);
 
-	/** One board-hour in board-seconds. */
-	private static final int BOARD_HOUR = 3600;
+    /** One board-hour in board-seconds. */
+    private static final int BOARD_HOUR = 3600;
 
-	/** Dummy map. */
-	private static final ModelMap NULL_MAP = null;
+    /** Dummy map. */
+    private static final ModelMap NULL_MAP = null;
 
-	/** Dummy user. */
-	private static final Principal NULL_USER = null;
+    /** Dummy user. */
+    private static final Principal NULL_USER = null;
 
-	/** Dummy attributes. */
-	private static final RedirectAttributes NULL_ATTR = null;
+    /** Dummy attributes. */
+    private static final RedirectAttributes NULL_ATTR = null;
 
-	@Autowired
-	private UserControl userManager;
+    @Autowired
+    private UserControl userManager;
 
-	@Autowired
-	private MachineStateControl machineController;
+    @Autowired
+    private MachineStateControl machineController;
 
-	@Autowired
-	private MachineDefinitionLoader machineDefiner;
+    @Autowired
+    private MachineDefinitionLoader machineDefiner;
 
-	@Autowired
-	private SpallocAPI spalloc;
+    @Autowired
+    private SpallocAPI spalloc;
 
-	@Autowired
-	private QuotaManager quotaManager;
+    @Autowired
+    private QuotaManager quotaManager;
 
-	@Autowired
-	private URLPathMaker urlMaker;
+    @Autowired
+    private URLPathMaker urlMaker;
 
-	private class MachineName {
-		private String name;
+    private class MachineName {
+        private String name;
 
-		private boolean inService;
+        private boolean inService;
 
-		MachineName(Row row) {
-			name = row.getString("machine_name");
-			inService = row.getBoolean("in_service");
-		}
-	}
+        MachineName(Row row) {
+            name = row.getString("machine_name");
+            inService = row.getBoolean("in_service");
+        }
+    }
 
 	private Map<String, Boolean> getMachineNames(boolean allowOutOfService) {
 		try (var conn = getConnection();
