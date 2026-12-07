@@ -66,8 +66,10 @@ public class OutputManagerImpl implements OutputManager {
 	/** Indicates that a file has been removed. */
 	private static final String PURGED_FILE = ".purged_";
 
-	/** Maximum length of a file path to avoid too much regular expression
-	 *  processing, and avoid a DOS attack. */
+	/**
+	 *  Maximum length of a file path to avoid too much regular expression
+	 *  processing, and avoid a DOS attack.
+	 */
 	private static final int MAX_FILE_PATH_LENGTH = 100000;
 
 	/** The directory to store files in. */
