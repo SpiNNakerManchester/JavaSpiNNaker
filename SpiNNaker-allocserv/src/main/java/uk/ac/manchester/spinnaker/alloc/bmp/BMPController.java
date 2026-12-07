@@ -766,628 +766,628 @@ public class BMPController extends DatabaseAwareBean {
             bmp = new BMPCoords(row.getInt("cabinet"), row.getInt("frame"));
             board = new BMPBoard(row.getInt("board_num"));
             if (op == WRITE_BL) {
-        		blacklist = row.getSerial("data", Blacklist.class);
-			} else {
-				blacklist = null;
-			}
-			bmpSerialId = row.getString("bmp_serial_id");
-			machineId = row.getInt("machine_id");
-		}
+                blacklist = row.getSerial("data", Blacklist.class);
+            } else {
+                blacklist = null;
+            }
+            bmpSerialId = row.getString("bmp_serial_id");
+            machineId = row.getInt("machine_id");
+        }
 
-		/** The serial number actually read from the board. */
-		private String readSerial;
+        /** The serial number actually read from the board. */
+        private String readSerial;
 
-		/**
-		 * Access the DB to store the serial number information that we
-		 * retrieved. A transaction should already be held.
-		 *
-		 * @param c
-		 *            How to access the DB
-		 * @return Whether we've changed anything
-		 */
-		private void recordSerialIds(Connection c) {
-			try (var setBoardSerialIds = c.update(SET_BOARD_SERIAL_IDS)) {
-				setBoardSerialIds.call(boardId, readSerial,
-						phySerMap.getPhysicalId(readSerial));
-			}
-		}
+        /**
+         * Access the DB to store the serial number information that we
+         * retrieved. A transaction should already be held.
+         *
+         * @param c
+         *            How to access the DB
+         * @return Whether we've changed anything
+         */
+        private void recordSerialIds(Connection c) {
+            try (var setBoardSerialIds = c.update(SET_BOARD_SERIAL_IDS)) {
+                setBoardSerialIds.call(boardId, readSerial,
+                        phySerMap.getPhysicalId(readSerial));
+            }
+        }
 
-		/**
-		 * Access the DB to mark the read request as successful and store the
-		 * blacklist that was read. A transaction should already be held.
-		 *
-		 * @param c
-		 *            How to access the DB
-		 * @param readBlacklist
-		 *            The blacklist that was read
-		 * @return Whether we've changed anything
-		 */
-		private void doneReadBlacklist(Connection c, Blacklist readBlacklist) {
-			try (var completed = c.update(COMPLETED_BOARD_INFO_READ)) {
-				log.debug("Completing blacklist read opId {}", opId);
-				completed.call(readBlacklist, opId);
-			}
-		}
+        /**
+         * Access the DB to mark the read request as successful and store the
+         * blacklist that was read. A transaction should already be held.
+         *
+         * @param c
+         *            How to access the DB
+         * @param readBlacklist
+         *            The blacklist that was read
+         * @return Whether we've changed anything
+         */
+        private void doneReadBlacklist(Connection c, Blacklist readBlacklist) {
+            try (var completed = c.update(COMPLETED_BOARD_INFO_READ)) {
+                log.debug("Completing blacklist read opId {}", opId);
+                completed.call(readBlacklist, opId);
+            }
+        }
 
-		/**
-		 * Access the DB to mark the write request as successful. A transaction
-		 * should already be held.
-		 *
-		 * @param c
-		 *            How to access the DB
-		 * @return Whether we've changed anything
-		 */
-		private void doneWriteBlacklist(Connection c) {
-			try (var completed = c.update(COMPLETED_BLACKLIST_WRITE)) {
-				completed.call(opId);
-			}
-		}
+        /**
+         * Access the DB to mark the write request as successful. A transaction
+         * should already be held.
+         *
+         * @param c
+         *            How to access the DB
+         * @return Whether we've changed anything
+         */
+        private void doneWriteBlacklist(Connection c) {
+            try (var completed = c.update(COMPLETED_BLACKLIST_WRITE)) {
+                completed.call(opId);
+            }
+        }
 
-		/**
-		 * Access the DB to mark the read request as successful; the actual
-		 * store of the serial data is elsewhere
-		 * ({@link #recordSerialIds(Connection)}). A transaction should already
-		 * be held.
-		 *
-		 * @param c
-		 *            How to access the DB
-		 * @return Whether we've changed anything
-		 */
-		private void doneReadSerial(Connection c) {
-			try (var completed = c.update(COMPLETED_GET_SERIAL_REQ)) {
-				completed.call(opId);
-			}
-		}
+        /**
+         * Access the DB to mark the read request as successful; the actual
+         * store of the serial data is elsewhere
+         * ({@link #recordSerialIds(Connection)}). A transaction should already
+         * be held.
+         *
+         * @param c
+         *            How to access the DB
+         * @return Whether we've changed anything
+         */
+        private void doneReadSerial(Connection c) {
+            try (var completed = c.update(COMPLETED_GET_SERIAL_REQ)) {
+                completed.call(opId);
+            }
+        }
 
-		/**
-		 * Access the DB to mark the read request as successful and store the
-		 * ADC info that was read. A transaction should be held.
-		 *
-		 * @param c
-		 *            The database connection.
-		 */
-		private void doneReadTemps(Connection c, ADCInfo adcInfo) {
-			try (var completed = c.update(COMPLETED_BOARD_INFO_READ)) {
-				log.debug("Completing temperature read opId {}", opId);
-				completed.call(adcInfo, opId);
-			}
-		}
+        /**
+         * Access the DB to mark the read request as successful and store the
+         * ADC info that was read. A transaction should be held.
+         *
+         * @param c
+         *            The database connection.
+         */
+        private void doneReadTemps(Connection c, ADCInfo adcInfo) {
+            try (var completed = c.update(COMPLETED_BOARD_INFO_READ)) {
+                log.debug("Completing temperature read opId {}", opId);
+                completed.call(adcInfo, opId);
+            }
+        }
 
-		/**
-		 * Access the DB to mark the request as failed and store the exception.
-		 *
-		 * @param exn
-		 *            The exception that caused the failure.
-		 * @return Whether we've changed anything
-		 */
-		private void failed(Exception exn) {
-			try (var c = getConnection();
-					var failed = c.update(FAILED_BLACKLIST_OP)) {
-				c.transaction(() -> failed.call(exn, opId));
-			}
-		}
+        /**
+         * Access the DB to mark the request as failed and store the exception.
+         *
+         * @param exn
+         *            The exception that caused the failure.
+         * @return Whether we've changed anything
+         */
+        private void failed(Exception exn) {
+            try (var c = getConnection();
+                    var failed = c.update(FAILED_BLACKLIST_OP)) {
+                c.transaction(() -> failed.call(exn, opId));
+            }
+        }
 
-		private static final String REPORT_MSG =
-				"board was not reachable when trying to access its blacklist: ";
+        private static final String REPORT_MSG =
+                "board was not reachable when trying to access its blacklist: ";
 
-		/**
-		 * Access the DB to mark a board as out of service.
-		 *
-		 * @param exn
-		 *            The exception that caused the failure.
-		 * @return Whether we've changed anything
-		 */
-		void takeOutOfService(Exception exn) {
-			try (var c = getConnection()) {
-				c.transaction(() -> {
-					addBoardReport(c, boardId, null, REPORT_MSG + exn);
-					markBoardAsDead(c, boardId, REPORT_MSG + exn);
-				});
-			}
-		}
+        /**
+         * Access the DB to mark a board as out of service.
+         *
+         * @param exn
+         *            The exception that caused the failure.
+         * @return Whether we've changed anything
+         */
+        void takeOutOfService(Exception exn) {
+            try (var c = getConnection()) {
+                c.transaction(() -> {
+                    addBoardReport(c, boardId, null, REPORT_MSG + exn);
+                    markBoardAsDead(c, boardId, REPORT_MSG + exn);
+                });
+            }
+        }
 
-		/**
-		 * Process an action to work with a blacklist or serial number. Runs on
-		 * a thread that may touch a BMP directly, but which may not touch the
-		 * database.
-		 *
-		 * @param controller
-		 *            How to actually reach the BMP.
-		 * @return Whether this action has "succeeded" and shouldn't be retried.
-		 * @throws InterruptedException
-		 *             If interrupted.
-		 */
-		@Override
-		boolean tryProcessRequest(SpiNNakerControl controller)
-				throws InterruptedException {
-			return bmpAction(() -> {
-				switch (op) {
-				case WRITE_BL:
-					writeBlacklist(controller);
-					break;
-				case READ_BL:
-					readBlacklist(controller);
-					break;
-				case GET_SERIAL:
-					readSerial(controller);
-					break;
-				case READ_TEMP:
-					readTemps(controller);
-					break;
-				case RELOAD_FIRMWARE:
-					reloadFirmware(controller);
-					break;
-				default:
-					throw new IllegalArgumentException();
-				}
-				epochs.blacklistChanged(boardId);
-				epochs.machineChanged(machineId);
-			}, e -> {
-				failed(e);
-				epochs.blacklistChanged(boardId);
-				epochs.machineChanged(machineId);
-			}, ppe -> {
-				takeOutOfService(ppe);
-			});
-		}
+        /**
+         * Process an action to work with a blacklist or serial number. Runs on
+         * a thread that may touch a BMP directly, but which may not touch the
+         * database.
+         *
+         * @param controller
+         *            How to actually reach the BMP.
+         * @return Whether this action has "succeeded" and shouldn't be retried.
+         * @throws InterruptedException
+         *             If interrupted.
+         */
+        @Override
+        boolean tryProcessRequest(SpiNNakerControl controller)
+                throws InterruptedException {
+            return bmpAction(() -> {
+                switch (op) {
+                case WRITE_BL:
+                    writeBlacklist(controller);
+                    break;
+                case READ_BL:
+                    readBlacklist(controller);
+                    break;
+                case GET_SERIAL:
+                    readSerial(controller);
+                    break;
+                case READ_TEMP:
+                    readTemps(controller);
+                    break;
+                case RELOAD_FIRMWARE:
+                    reloadFirmware(controller);
+                    break;
+                default:
+                    throw new IllegalArgumentException();
+                }
+                epochs.blacklistChanged(boardId);
+                epochs.machineChanged(machineId);
+            }, e -> {
+                failed(e);
+                epochs.blacklistChanged(boardId);
+                epochs.machineChanged(machineId);
+            }, ppe -> {
+                takeOutOfService(ppe);
+            });
+        }
 
-		/**
-		 * Process an action to read a blacklist.
-		 *
-		 * @param controller
-		 *            How to actually reach the BMP.
-		 * @throws IOException
-		 *             If the network is unhappy.
-		 * @throws InterruptedException
-		 *             If interrupted.
-		 * @throws ProcessException
-		 *             If the BMP rejects a message.
-		 */
-		private void readBlacklist(SpiNNakerControl controller)
-				throws InterruptedException, ProcessException, IOException {
-			readSerial = controller.readSerial(board);
-			if (bmpSerialId != null && !bmpSerialId.equals(readSerial)) {
-				/*
-				 * Doesn't match; WARN but keep going; hardware may just be
-				 * remapped behind our back.
-				 */
-				log.warn(
-						"blacklist read mismatch: expected serial ID '{}' "
-								+ "not equal to actual serial ID '{}'",
-						bmpSerialId, readSerial);
-			}
-			var readBlacklist = controller.readBlacklist(board);
-			try (var c = getConnection()) {
-				c.transaction(() -> {
-					recordSerialIds(c);
-					doneReadBlacklist(c, readBlacklist);
-				});
-			}
-		}
+        /**
+         * Process an action to read a blacklist.
+         *
+         * @param controller
+         *            How to actually reach the BMP.
+         * @throws IOException
+         *             If the network is unhappy.
+         * @throws InterruptedException
+         *             If interrupted.
+         * @throws ProcessException
+         *             If the BMP rejects a message.
+         */
+        private void readBlacklist(SpiNNakerControl controller)
+                throws InterruptedException, ProcessException, IOException {
+            readSerial = controller.readSerial(board);
+            if (bmpSerialId != null && !bmpSerialId.equals(readSerial)) {
+                /*
+                 * Doesn't match; WARN but keep going; hardware may just be
+                 * remapped behind our back.
+                 */
+                log.warn(
+                        "blacklist read mismatch: expected serial ID '{}' "
+                                + "not equal to actual serial ID '{}'",
+                        bmpSerialId, readSerial);
+            }
+            var readBlacklist = controller.readBlacklist(board);
+            try (var c = getConnection()) {
+                c.transaction(() -> {
+                    recordSerialIds(c);
+                    doneReadBlacklist(c, readBlacklist);
+                });
+            }
+        }
 
-		/**
-		 * Process an action to write a blacklist.
-		 *
-		 * @param controller
-		 *            How to actually reach the BMP.
-		 * @throws IOException
-		 *             If the network is unhappy.
-		 * @throws IllegalStateException
-		 *             If the operation is applied to a board other than the one
-		 *             that it is expected to apply to.
-		 * @throws InterruptedException
-		 *             If interrupted.
-		 * @throws ProcessException
-		 *             If the BMP rejects a message.
-		 */
-		private void writeBlacklist(SpiNNakerControl controller)
-				throws InterruptedException, ProcessException, IOException {
-			readSerial = controller.readSerial(board);
-			if (bmpSerialId != null && !bmpSerialId.equals(readSerial)) {
-				// Doesn't match, so REALLY unsafe to keep going!
-				throw new IllegalStateException(format(
-						"aborting blacklist write: expected serial ID '%s' "
-								+ "not equal to actual serial ID '%s'",
-						bmpSerialId, readSerial));
-			}
-			controller.writeBlacklist(board, requireNonNull(blacklist));
-			try (var c = getConnection()) {
-				c.transaction(() -> doneWriteBlacklist(c));
-			}
-		}
+        /**
+         * Process an action to write a blacklist.
+         *
+         * @param controller
+         *            How to actually reach the BMP.
+         * @throws IOException
+         *             If the network is unhappy.
+         * @throws IllegalStateException
+         *             If the operation is applied to a board other than the one
+         *             that it is expected to apply to.
+         * @throws InterruptedException
+         *             If interrupted.
+         * @throws ProcessException
+         *             If the BMP rejects a message.
+         */
+        private void writeBlacklist(SpiNNakerControl controller)
+                throws InterruptedException, ProcessException, IOException {
+            readSerial = controller.readSerial(board);
+            if (bmpSerialId != null && !bmpSerialId.equals(readSerial)) {
+                // Doesn't match, so REALLY unsafe to keep going!
+                throw new IllegalStateException(format(
+                        "aborting blacklist write: expected serial ID '%s' "
+                                + "not equal to actual serial ID '%s'",
+                        bmpSerialId, readSerial));
+            }
+            controller.writeBlacklist(board, requireNonNull(blacklist));
+            try (var c = getConnection()) {
+                c.transaction(() -> doneWriteBlacklist(c));
+            }
+        }
 
-		/**
-		 * Process an action to read the serial number from a BMP.
-		 *
-		 * @param controller
-		 *            How to actually reach the BMP.
-		 * @throws IOException
-		 *             If the network is unhappy
-		 * @throws InterruptedException
-		 *             If interrupted.
-		 * @throws ProcessException
-		 *             If the BMP rejects a message.
-		 */
-		private void readSerial(SpiNNakerControl controller)
-				throws InterruptedException, ProcessException, IOException {
-			readSerial = controller.readSerial(board);
-			try (var c = getConnection()) {
-				c.transaction(() -> {
-					recordSerialIds(c);
-					doneReadSerial(c);
-				});
-			}
-		}
+        /**
+         * Process an action to read the serial number from a BMP.
+         *
+         * @param controller
+         *            How to actually reach the BMP.
+         * @throws IOException
+         *             If the network is unhappy
+         * @throws InterruptedException
+         *             If interrupted.
+         * @throws ProcessException
+         *             If the BMP rejects a message.
+         */
+        private void readSerial(SpiNNakerControl controller)
+                throws InterruptedException, ProcessException, IOException {
+            readSerial = controller.readSerial(board);
+            try (var c = getConnection()) {
+                c.transaction(() -> {
+                    recordSerialIds(c);
+                    doneReadSerial(c);
+                });
+            }
+        }
 
-		/**
-		 * Process an action to read some temperature data.
-		 *
-		 * @param controller
-		 *            How to actually reach the BMP.
-		 * @throws IOException
-		 *             If the network is unhappy.
-		 * @throws InterruptedException
-		 *             If interrupted.
-		 * @throws ProcessException
-		 *             If the BMP rejects a message.
-		 */
-		private void readTemps(SpiNNakerControl controller)
-				throws InterruptedException, ProcessException, IOException {
-			var adcInfo = controller.readTemp(board);
-			try (var c = getConnection()) {
-				c.transaction(() -> doneReadTemps(c, adcInfo));
-			}
-		}
+        /**
+         * Process an action to read some temperature data.
+         *
+         * @param controller
+         *            How to actually reach the BMP.
+         * @throws IOException
+         *             If the network is unhappy.
+         * @throws InterruptedException
+         *             If interrupted.
+         * @throws ProcessException
+         *             If the BMP rejects a message.
+         */
+        private void readTemps(SpiNNakerControl controller)
+                throws InterruptedException, ProcessException, IOException {
+            var adcInfo = controller.readTemp(board);
+            try (var c = getConnection()) {
+                c.transaction(() -> doneReadTemps(c, adcInfo));
+            }
+        }
 
-		private void reloadFirmware(SpiNNakerControl controller)
-				throws InterruptedException, ProcessException, IOException {
-			log.info("Loading firmware on board {}, bmp {}", board, bmpId);
-			controller.reloadFirmware(board);
-			try (var c = getConnection()) {
-				c.transaction(() -> doneReadSerial(c));
-			}
-		}
+        private void reloadFirmware(SpiNNakerControl controller)
+                throws InterruptedException, ProcessException, IOException {
+            log.info("Loading firmware on board {}, bmp {}", board, bmpId);
+            controller.reloadFirmware(board);
+            try (var c = getConnection()) {
+                c.transaction(() -> doneReadSerial(c));
+            }
+        }
 
-		@Override
-		public String toString() {
-			var sb = new StringBuilder("BoardRequest(for ");
-			sb.append("bmp=").append(bmp);
-			sb.append(",board=").append(boardId);
-			sb.append(",op=").append(op);
-			return sb.append(")").toString();
-		}
-	}
+        @Override
+        public String toString() {
+            var sb = new StringBuilder("BoardRequest(for ");
+            sb.append("bmp=").append(bmp);
+            sb.append(",board=").append(boardId);
+            sb.append(",op=").append(op);
+            return sb.append(")").toString();
+        }
+    }
 
-	private class PowerChange {
-		private final Integer changeId;
+    private class PowerChange {
+        private final Integer changeId;
 
-		private final int jobId;
+        private final int jobId;
 
-		private final Integer boardId;
+        private final Integer boardId;
 
-		private final Integer boardNum;
+        private final Integer boardNum;
 
-		private final Instant powerOffTime;
+        private final Instant powerOffTime;
 
-		private final boolean power;
+        private final boolean power;
 
-		private final JobState from;
+        private final JobState from;
 
-		private final JobState to;
+        private final JobState to;
 
-		private final List<Direction> offLinks;
+        private final List<Direction> offLinks;
 
-		PowerChange(Row row) {
-			changeId = row.getInteger("change_id");
-			jobId = row.getInt("job_id");
-			boardId = row.getInteger("board_id");
-			boardNum = row.getInteger("board_num");
-			power = row.getBoolean("power");
-			from = row.getEnum("from_state", JobState.class);
-			to = row.getEnum("to_state", JobState.class);
-			offLinks = List.of(Direction.values()).stream().filter(
-					link -> !row.getBoolean(link.columnName)).collect(
-							Collectors.toList());
-			Instant powerOff = row.getInstant("power_off_timestamp");
-			if (powerOff == null) {
-				powerOff = Instant.EPOCH;
-			}
-			powerOffTime = powerOff;
-		}
+        PowerChange(Row row) {
+            changeId = row.getInteger("change_id");
+            jobId = row.getInt("job_id");
+            boardId = row.getInteger("board_id");
+            boardNum = row.getInteger("board_num");
+            power = row.getBoolean("power");
+            from = row.getEnum("from_state", JobState.class);
+            to = row.getEnum("to_state", JobState.class);
+            offLinks = List.of(Direction.values()).stream().filter(
+                    link -> !row.getBoolean(link.columnName)).collect(
+                            Collectors.toList());
+            Instant powerOff = row.getInstant("power_off_timestamp");
+            if (powerOff == null) {
+                powerOff = Instant.EPOCH;
+            }
+            powerOffTime = powerOff;
+        }
 
-		boolean isSameJob(PowerChange p) {
-			return p.jobId == jobId && p.from == from && p.to == to;
-		}
-	}
+        boolean isSameJob(PowerChange p) {
+            return p.jobId == jobId && p.from == from && p.to == to;
+        }
+    }
 
-	// ----------------------------------------------------------------
-	// WORKER IMPLEMENTATION
+    // ----------------------------------------------------------------
+    // WORKER IMPLEMENTATION
 
-	/** A worker of a given BMP. */
-	private final class Worker implements Runnable {
-		/** What are we controlling. */
-		private SpiNNakerControl control;
+    /** A worker of a given BMP. */
+    private final class Worker implements Runnable {
+        /** What are we controlling. */
+        private SpiNNakerControl control;
 
-		private final SpallocAPI.Machine machine;
+        private final SpallocAPI.Machine machine;
 
-		private final BMPCoords coords;
+        private final BMPCoords coords;
 
-		private final Map<BMPBoard, String> boards;
+        private final Map<BMPBoard, String> boards;
 
-		/** Which boards are we looking at. */
-		private final int bmpId;
+        /** Which boards are we looking at. */
+        private final int bmpId;
 
-		Worker(SpallocAPI.Machine machine, BMPCoords coords,
-				Map<BMPBoard, String> boards, int bmpId) {
-			this.machine = machine;
-			this.coords = coords;
-			this.boards = boards;
-			this.bmpId = bmpId;
+        Worker(SpallocAPI.Machine machine, BMPCoords coords,
+                Map<BMPBoard, String> boards, int bmpId) {
+            this.machine = machine;
+            this.coords = coords;
+            this.boards = boards;
+            this.bmpId = bmpId;
 
-			log.debug("Created worker for boards {}", bmpId);
-		}
+            log.debug("Created worker for boards {}", bmpId);
+        }
 
-		private SpiNNakerControl getControl() {
-			if (control == null) {
-				if (useDummyComms) {
-					control = new SpiNNakerControlDummy();
-				} else {
-					try {
-						control = controllerFactory.create(machine, coords,
-								boards);
-					} catch (Exception e) {
-						log.error("Could not create control for BMP '{}'",
-								bmpId, e);
-					}
-				}
-			}
-			return control;
-		}
+        private SpiNNakerControl getControl() {
+            if (control == null) {
+                if (useDummyComms) {
+                    control = new SpiNNakerControlDummy();
+                } else {
+                    try {
+                        control = controllerFactory.create(machine, coords,
+                                boards);
+                    } catch (Exception e) {
+                        log.error("Could not create control for BMP '{}'",
+                                bmpId, e);
+                    }
+                }
+            }
+            return control;
+        }
 
-		/**
-		 * Periodically call to update, or trigger externally.
-		 */
-		@Override
-		public synchronized void run() {
-			log.trace("Searching for changes on BMP {}", bmpId);
+        /**
+         * Periodically call to update, or trigger externally.
+         */
+        @Override
+        public synchronized void run() {
+            log.trace("Searching for changes on BMP {}", bmpId);
 
-			try {
-				var changes = getRequestedOperations();
-				for (var change : changes) {
-					change.processRequest(getControl());
-				}
-			} catch (Exception e) {
-				log.error("unhandled exception for BMP '{}'", bmpId, e);
-			}
-		}
+            try {
+                var changes = getRequestedOperations();
+                for (var change : changes) {
+                    change.processRequest(getControl());
+                }
+            } catch (Exception e) {
+                log.error("unhandled exception for BMP '{}'", bmpId, e);
+            }
+        }
 
-		private boolean waitedLongEnough(PowerChange change) {
-			// Power off can be done any time
-			if (!change.power) {
-				return true;
-			}
+        private boolean waitedLongEnough(PowerChange change) {
+            // Power off can be done any time
+            if (!change.power) {
+                return true;
+            }
 
-			// Power on should wait until a time after last off
-			Instant powerOnTime = change.powerOffTime.plus(
-					props.getOffWaitTime());
-			return powerOnTime.isBefore(Instant.now());
-		}
+            // Power on should wait until a time after last off
+            Instant powerOnTime = change.powerOffTime.plus(
+                    props.getOffWaitTime());
+            return powerOnTime.isBefore(Instant.now());
+        }
 
-		/**
-		 * Get the things that we want the worker to do. <em>Be very
-		 * careful!</em> Because this necessarily involves the database, this
-		 * must not touch the BMP handle as those operations take a long time
-		 * and we absolutely must not have a transaction open at the same time.
-		 *
-		 * @return List of operations to perform.
-		 */
-		private List<Request> getRequestedOperations() {
-			var requests = new ArrayList<Request>();
-			try (var c = getConnection();
-					var getPowerRequests = c.query(GET_CHANGES);
-					var getBlacklistReads = c.query(GET_BLACKLIST_READS);
-					var getBlacklistWrites = c.query(GET_BLACKLIST_WRITES);
-					var getReadSerialInfos = c.query(GET_SERIAL_INFO_REQS);
-					var getFirmwareReloads = c.query(GET_FIRMWARE_RELOAD_REQS);
-					var getReadTemps = c.query(GET_TEMP_INFO_REQS)) {
-				c.transaction(false, () -> {
-					// Batch power requests by job
-					var powerChanges = new LinkedList<>(
-							getPowerRequests.call(PowerChange::new, bmpId));
-					while (!powerChanges.isEmpty()) {
-						var change = powerChanges.poll();
-						var jobChanges = new ArrayList<>(List.of(change));
-						var canDoNow = waitedLongEnough(change);
-						while (!powerChanges.isEmpty()
-								&& change.isSameJob(powerChanges.peek())) {
-							canDoNow &= waitedLongEnough(powerChanges.peek());
-							jobChanges.add(powerChanges.poll());
-						}
-						if (!jobChanges.isEmpty() && canDoNow) {
-							log.debug("Running job changes {}", jobChanges);
-							requests.add(new PowerRequest(bmpId, change.jobId,
-									change.from, change.to, jobChanges));
-						}
-					}
+        /**
+         * Get the things that we want the worker to do. <em>Be very
+         * careful!</em> Because this necessarily involves the database, this
+         * must not touch the BMP handle as those operations take a long time
+         * and we absolutely must not have a transaction open at the same time.
+         *
+         * @return List of operations to perform.
+         */
+        private List<Request> getRequestedOperations() {
+            var requests = new ArrayList<Request>();
+            try (var c = getConnection();
+                    var getPowerRequests = c.query(GET_CHANGES);
+                    var getBlacklistReads = c.query(GET_BLACKLIST_READS);
+                    var getBlacklistWrites = c.query(GET_BLACKLIST_WRITES);
+                    var getReadSerialInfos = c.query(GET_SERIAL_INFO_REQS);
+                    var getFirmwareReloads = c.query(GET_FIRMWARE_RELOAD_REQS);
+                    var getReadTemps = c.query(GET_TEMP_INFO_REQS)) {
+                c.transaction(false, () -> {
+                    // Batch power requests by job
+                    var powerChanges = new LinkedList<>(
+                            getPowerRequests.call(PowerChange::new, bmpId));
+                    while (!powerChanges.isEmpty()) {
+                        var change = powerChanges.poll();
+                        var jobChanges = new ArrayList<>(List.of(change));
+                        var canDoNow = waitedLongEnough(change);
+                        while (!powerChanges.isEmpty()
+                                && change.isSameJob(powerChanges.peek())) {
+                            canDoNow &= waitedLongEnough(powerChanges.peek());
+                            jobChanges.add(powerChanges.poll());
+                        }
+                        if (!jobChanges.isEmpty() && canDoNow) {
+                            log.debug("Running job changes {}", jobChanges);
+                            requests.add(new PowerRequest(bmpId, change.jobId,
+                                    change.from, change.to, jobChanges));
+                        }
+                    }
 
-					// Leave these until quiet
-					if (requests.isEmpty()) {
-						requests.addAll(getBlacklistReads.call(
-								row -> new BoardRequest(bmpId, READ_BL, row),
-								bmpId));
-					}
-					if (requests.isEmpty()) {
-						requests.addAll(getBlacklistWrites.call(
-								row -> new BoardRequest(bmpId, WRITE_BL, row),
-								bmpId));
-						requests.addAll(getReadSerialInfos.call(
-								row -> new BoardRequest(bmpId, GET_SERIAL, row),
-								bmpId));
-						requests.addAll(getReadTemps.call(
-								row -> new BoardRequest(bmpId, READ_TEMP, row),
-								bmpId));
-						requests.addAll(getFirmwareReloads.call(
-								row -> new BoardRequest(
-										bmpId, RELOAD_FIRMWARE, row),
-								bmpId));
-					}
-				});
-			} catch (Exception e) {
-				log.error("unhandled exception for BMP '{}'", bmpId, e);
-			}
-			return requests;
-		}
+                    // Leave these until quiet
+                    if (requests.isEmpty()) {
+                        requests.addAll(getBlacklistReads.call(
+                                row -> new BoardRequest(bmpId, READ_BL, row),
+                                bmpId));
+                    }
+                    if (requests.isEmpty()) {
+                        requests.addAll(getBlacklistWrites.call(
+                                row -> new BoardRequest(bmpId, WRITE_BL, row),
+                                bmpId));
+                        requests.addAll(getReadSerialInfos.call(
+                                row -> new BoardRequest(bmpId, GET_SERIAL, row),
+                                bmpId));
+                        requests.addAll(getReadTemps.call(
+                                row -> new BoardRequest(bmpId, READ_TEMP, row),
+                                bmpId));
+                        requests.addAll(getFirmwareReloads.call(
+                                row -> new BoardRequest(
+                                        bmpId, RELOAD_FIRMWARE, row),
+                                bmpId));
+                    }
+                });
+            } catch (Exception e) {
+                log.error("unhandled exception for BMP '{}'", bmpId, e);
+            }
+            return requests;
+        }
 
-		private void shutdown() {
-			log.debug("Shutting down worker for BMP {}", bmpId);
-			if (control != null) {
-				control.close();
-			}
-		}
-	}
+        private void shutdown() {
+            log.debug("Shutting down worker for BMP {}", bmpId);
+            if (control != null) {
+                control.close();
+            }
+        }
+    }
 
-	/**
-	 * The testing interface.
-	 *
-	 * @hidden
-	 */
-	@ForTestingOnly
-	public interface TestAPI {
-		/**
-		 * Ensure things are set up after a database change that updates the
-		 * BMPs in the system.
-		 *
-		 * @param useDummyComms Whether to use dummy communications in the test
-		 */
-		void prepare(boolean useDummyComms);
+    /**
+     * The testing interface.
+     *
+     * @hidden
+     */
+    @ForTestingOnly
+    public interface TestAPI {
+        /**
+         * Ensure things are set up after a database change that updates the
+         * BMPs in the system.
+         *
+         * @param useDummyComms Whether to use dummy communications in the test
+         */
+        void prepare(boolean useDummyComms);
 
-		/**
-		 * Reset the transceivers stored in the workers after installing a new
-		 * transceiver.
-		 */
-		void resetTransceivers();
+        /**
+         * Reset the transceivers stored in the workers after installing a new
+         * transceiver.
+         */
+        void resetTransceivers();
 
-		/**
-		 * The core of the scheduler.
-		 *
-		 * @param millis
-		 *            How many milliseconds to sleep before doing a rerun of the
-		 *            scheduler. If zero (or less), only one run will be done.
-		 * @param bmps
-		 *            The BMPs to be updated.
-		 * @throws IOException
-		 *             If talking to the network fails
-		 * @throws InterruptedException
-		 *             If the wait for workers to spawn fails.
-		 * @throws SpinnmanException
-		 *             If a BMP sends an error back
-		 */
-		void processRequests(long millis, Collection<Integer> bmps)
-				throws IOException, SpinnmanException, InterruptedException;
+        /**
+         * The core of the scheduler.
+         *
+         * @param millis
+         *            How many milliseconds to sleep before doing a rerun of the
+         *            scheduler. If zero (or less), only one run will be done.
+         * @param bmps
+         *            The BMPs to be updated.
+         * @throws IOException
+         *             If talking to the network fails
+         * @throws InterruptedException
+         *             If the wait for workers to spawn fails.
+         * @throws SpinnmanException
+         *             If a BMP sends an error back
+         */
+        void processRequests(long millis, Collection<Integer> bmps)
+                throws IOException, SpinnmanException, InterruptedException;
 
-		/**
-		 * The core of the scheduler. Will process for all known BMPs.
-		 *
-		 * @param millis
-		 *            How many milliseconds to sleep before doing a rerun of the
-		 *            scheduler. If zero (or less), only one run will be done.
-		 * @throws IOException
-		 *             If talking to the network fails
-		 * @throws InterruptedException
-		 *             If the wait for workers to spawn fails.
-		 * @throws SpinnmanException
-		 *             If a BMP sends an error back
-		 */
-		void processRequests(long millis)
-				throws IOException, SpinnmanException, InterruptedException;
+        /**
+         * The core of the scheduler. Will process for all known BMPs.
+         *
+         * @param millis
+         *            How many milliseconds to sleep before doing a rerun of the
+         *            scheduler. If zero (or less), only one run will be done.
+         * @throws IOException
+         *             If talking to the network fails
+         * @throws InterruptedException
+         *             If the wait for workers to spawn fails.
+         * @throws SpinnmanException
+         *             If a BMP sends an error back
+         */
+        void processRequests(long millis)
+                throws IOException, SpinnmanException, InterruptedException;
 
-		/**
-		 * Get the last BMP exception.
-		 *
-		 * @return The exception.
-		 */
-		Throwable getBmpException();
+        /**
+         * Get the last BMP exception.
+         *
+         * @return The exception.
+         */
+        Throwable getBmpException();
 
-		/**
-		 * Clear the last BMP exception.
-		 */
-		void clearBmpException();
+        /**
+         * Clear the last BMP exception.
+         */
+        void clearBmpException();
 
-		/**
-		 * Resume after emergency stop.
-		 */
-		void emergencyResume();
-	}
+        /**
+         * Resume after emergency stop.
+         */
+        void emergencyResume();
+    }
 
-	/**
-	 * Testing method, Do not use outside of tests.
-	 *
-	 * @return The test interface.
-	 * @hidden
-	 */
-	@ForTestingOnly
-	@RestrictedApi(explanation = "just for testing", link = "index.html",
-			allowedOnPath = ".*/src/test/java/.*")
-	public final TestAPI getTestAPI() {
-		ForTestingOnly.Utils.checkForTestClassOnStack();
-		return new TestAPI() {
-			@Override
-			public void prepare(boolean useDummyCommsParam) {
-				useDummyComms = useDummyCommsParam;
-			}
+    /**
+     * Testing method, Do not use outside of tests.
+     *
+     * @return The test interface.
+     * @hidden
+     */
+    @ForTestingOnly
+    @RestrictedApi(explanation = "just for testing", link = "index.html",
+            allowedOnPath = ".*/src/test/java/.*")
+    public final TestAPI getTestAPI() {
+        ForTestingOnly.Utils.checkForTestClassOnStack();
+        return new TestAPI() {
+            @Override
+            public void prepare(boolean useDummyCommsParam) {
+                useDummyComms = useDummyCommsParam;
+            }
 
-			@Override
-			public void resetTransceivers() {
-				for (var worker : workers.values()) {
-					worker.control = null;
-				}
-				// Recreate in case of new data
-				makeWorkers();
-			}
+            @Override
+            public void resetTransceivers() {
+                for (var worker : workers.values()) {
+                    worker.control = null;
+                }
+                // Recreate in case of new data
+                makeWorkers();
+            }
 
-			@Override
-			public void processRequests(long millis, Collection<Integer> bmps)
-					throws IOException, SpinnmanException,
-					InterruptedException {
-				/*
-				 * Runs twice because it takes two cycles to fully process a
-				 * request.
-				 */
-				triggerSearch(bmps);
-				if (millis > 0) {
-					Thread.sleep(millis);
-					triggerSearch(bmps);
-				}
-			}
+            @Override
+            public void processRequests(long millis, Collection<Integer> bmps)
+                    throws IOException, SpinnmanException,
+                    InterruptedException {
+                /*
+                 * Runs twice because it takes two cycles to fully process a
+                 * request.
+                 */
+                triggerSearch(bmps);
+                if (millis > 0) {
+                    Thread.sleep(millis);
+                    triggerSearch(bmps);
+                }
+            }
 
-			@Override
-			public void processRequests(long millis) throws IOException,
-					SpinnmanException, InterruptedException {
-				processRequests(millis, workers.keySet());
-			}
+            @Override
+            public void processRequests(long millis) throws IOException,
+                    SpinnmanException, InterruptedException {
+                processRequests(millis, workers.keySet());
+            }
 
-			@Override
-			public Throwable getBmpException() {
-				synchronized (BMPController.this) {
-					return bmpProcessingException;
-				}
-			}
+            @Override
+            public Throwable getBmpException() {
+                synchronized (BMPController.this) {
+                    return bmpProcessingException;
+                }
+            }
 
-			@Override
-			public void clearBmpException() {
-				synchronized (BMPController.this) {
-					bmpProcessingException = null;
-				}
-			}
+            @Override
+            public void clearBmpException() {
+                synchronized (BMPController.this) {
+                    bmpProcessingException = null;
+                }
+            }
 
-			@Override
-			public void emergencyResume() {
-				synchronized (guard) {
-					emergencyStop = false;
-					workers.clear();
-				}
-				init();
-			}
-		};
-	}
+            @Override
+            public void emergencyResume() {
+                synchronized (guard) {
+                    emergencyStop = false;
+                    workers.clear();
+                }
+                init();
+            }
+        };
+    }
 }

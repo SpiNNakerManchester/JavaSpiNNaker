@@ -56,7 +56,7 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 // @formatter:on
 public abstract class SQLQueries {
 
-private static final ResourceLoader CTX = new DefaultResourceLoader();
+    private static final ResourceLoader CTX = new DefaultResourceLoader();
 
     /** Get basic information about all machines. */
     @Parameter("allow_out_of_service")
@@ -1596,1260 +1596,1260 @@ private static final ResourceLoader CTX = new DefaultResourceLoader();
     @SingleRowResult
     protected static final String IS_USER_LOCKED =
             "SELECT user_id, locked, disabled FROM user_info "
-    				+ "WHERE user_name = :username";
-
-	/**
-	 * Get the permissions and encrypted password for a user.
-	 *
-	 * @see LocalAuthProviderImpl
-	 */
-	@Parameter("user_id")
-	@ResultColumn("trust_level")
-	@ResultColumn("encrypted_password")
-	@ResultColumn("openid_subject")
-	@SingleRowResult
-	protected static final String GET_USER_AUTHORITIES =
-			"SELECT trust_level, encrypted_password, openid_subject "
-					+ "FROM user_info WHERE user_id = :user_id LIMIT 1";
-
-	/**
-	 * Note the login success.
-	 *
-	 * @see LocalAuthProviderImpl
-	 */
-	@Parameter("openid_subject")
-	@Parameter("user_id")
-	protected static final String MARK_LOGIN_SUCCESS = "UPDATE user_info SET "
-			+ "last_successful_login_timestamp = UNIX_TIMESTAMP(), "
-			+ "failure_count = 0, openid_subject = :openid_subject "
-			+ "WHERE user_id = :user_id";
-
-	/**
-	 * Note the login failure.
-	 *
-	 * @see LocalAuthProviderImpl
-	 */
-	@Parameter("failure_limit")
-	@Parameter("user_id")
-	protected static final String MARK_LOGIN_FAILURE =
-			"UPDATE user_info SET failure_count = failure_count + 1, "
-					+ "last_fail_timestamp = UNIX_TIMESTAMP(), "
-					+ "locked = (failure_count + 1 >= :failure_limit) "
-					+ "WHERE user_id = :user_id";
-
-	/**
-	 * Unlock accounts.
-	 *
-	 * @see LocalAuthProviderImpl
-	 */
-	@Parameter("lock_interval")
-	protected static final String UNLOCK_LOCKED_USERS =
-			"UPDATE user_info SET failure_count = 0, last_fail_timestamp = 0, "
-					+ "locked = 0 WHERE last_fail_timestamp + :lock_interval "
-					+ "< UNIX_TIMESTAMP() "
-					+ "AND locked";
-
-	/**
-	 * Delete a user.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("user_id")
-	protected static final String DELETE_USER =
-			"DELETE FROM user_info WHERE user_id = :user_id";
-
-	/**
-	 * Get the ID of a user. Used for safety checks.
-	 *
-	 * @see Spalloc
-	 * @see UserControl
-	 */
-	@Parameter("user_name")
-	@ResultColumn("user_id")
-	@SingleRowResult
-	protected static final String GET_USER_ID = "SELECT user_id FROM user_info "
-			+ "WHERE user_name = :user_name LIMIT 1";
-
-	/**
-	 * Set the amount a user is trusted.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("trust")
-	@Parameter("user_id")
-	protected static final String SET_USER_TRUST =
-			"UPDATE user_info SET trust_level = :trust "
-					+ "WHERE user_id = :user_id";
-
-	/**
-	 * Set whether a user is locked. Can be used to unlock a user early.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("locked")
-	@Parameter("user_id")
-	protected static final String SET_USER_LOCKED =
-			"UPDATE user_info SET locked = :locked WHERE user_id = :user_id";
-
-	/**
-	 * Set whether a user is administratively disabled.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("disabled")
-	@Parameter("user_id")
-	protected static final String SET_USER_DISABLED =
-			"UPDATE user_info SET disabled = :disabled "
-					+ "WHERE user_id = :user_id";
-
-	/**
-	 * Set a user's password. Passwords are either encrypted (with bcrypt) or
-	 * {@code null} to indicate that they should be using some other system
-	 * (OIDC?) to authenticate them.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("password")
-	@Parameter("user_id")
-	protected static final String SET_USER_PASS =
-			"UPDATE user_info SET encrypted_password = :password "
-					+ "WHERE user_id = :user_id";
-
-	/**
-	 * Set a user's name.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("user_name")
-	@Parameter("user_id")
-	protected static final String SET_USER_NAME =
-			"UPDATE user_info SET user_name = :user_name "
-					+ "WHERE user_id = :user_id";
-
-	/**
-	 * Get a list of all users.
-	 *
-	 * @see UserControl
-	 */
-	@ResultColumn("user_id")
-	@ResultColumn("user_name")
-	@ResultColumn("openid_subject")
-	protected static final String LIST_ALL_USERS =
-			"SELECT user_id, user_name, openid_subject FROM user_info";
-
-	/**
-	 * Get a list of all users.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("internal")
-	@ResultColumn("user_id")
-	@ResultColumn("user_name")
-	@ResultColumn("openid_subject")
-	protected static final String LIST_ALL_USERS_OF_TYPE =
-			"SELECT user_id, user_name, openid_subject FROM user_info "
-					+ "WHERE is_internal = :internal";
-
-	/**
-	 * Create a user. Passwords are either encrypted (with bcrypt) or
-	 * {@code null} to indicate that they should be using some other system to
-	 * authenticate them.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("user_name")
-	@Parameter("encoded_password")
-	@Parameter("trust_level")
-	@Parameter("disabled")
-	@Parameter("openid_subject")
-	@GeneratesID
-	protected static final String CREATE_USER =
-			"INSERT IGNORE INTO user_info(user_name, encrypted_password, "
-					+ "trust_level, disabled, openid_subject) "
-					+ "VALUES(:user_name, :encoded_password, :trust_level, "
-					+ ":disabled, :openid_subject)";
-
-	/**
-	 * Get a list of all groups.
-	 *
-	 * @see UserControl
-	 */
-	@ResultColumn("group_id")
-	@ResultColumn("group_name")
-	@ResultColumn("quota")
-	@ResultColumn("group_type")
-	protected static final String LIST_ALL_GROUPS =
-			"SELECT group_id, group_name, quota, group_type FROM user_groups";
-
-	/**
-	 * Get a list of all groups of a given type.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("type")
-	@ResultColumn("group_id")
-	@ResultColumn("group_name")
-	@ResultColumn("quota")
-	@ResultColumn("group_type")
-	protected static final String LIST_ALL_GROUPS_OF_TYPE =
-			"SELECT group_id, group_name, quota, group_type FROM user_groups "
-					+ "WHERE group_type = :type";
-
-	/**
-	 * Get a group by it's ID.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("group_id")
-	@ResultColumn("group_id")
-	@ResultColumn("group_name")
-	@ResultColumn("quota")
-	@ResultColumn("group_type")
-	@SingleRowResult
-	protected static final String GET_GROUP_BY_ID =
-			"SELECT group_id, group_name, quota, group_type FROM user_groups "
-					+ "WHERE group_id = :group_id LIMIT 1";
-
-	/**
-	 * Get a group by it's name.
-	 *
-	 * @see UserControl
-	 */
-	@Parameter("group_name")
-	@ResultColumn("group_id")
-	@ResultColumn("group_name")
-	@ResultColumn("quota")
-	@ResultColumn("group_type")
-	@SingleRowResult
-	protected static final String GET_GROUP_BY_NAME =
-			"SELECT group_id, group_name, quota, group_type FROM user_groups "
-					+ "WHERE group_name = :group_name LIMIT 1";
-
-	/**
-	 * Create a board issue report.
-	 *
-	 * @see Spalloc
-	 */
-	@Parameter("board_id")
-	@Parameter("job_id")
-	@Parameter("issue")
-	@Parameter("user_id")
-	@GeneratesID
-	protected static final String INSERT_BOARD_REPORT =
-			"INSERT INTO board_reports("
-					+ "board_id, job_id, reported_issue, reporter, "
-					+ "report_timestamp) "
-					+ "VALUES(:board_id, :job_id, :issue, :user_id, "
-					+ "UNIX_TIMESTAMP())";
-
-	/**
-	 * Actually delete a job record. Only called by the data tombstone-r. This
-	 * is the only thing that deletes jobs from the active database.
-	 *
-	 * @see AllocatorTask#tombstone()
-	 */
-	@Parameter("job_id")
-	protected static final String DELETE_JOB_RECORD =
-			"DELETE FROM jobs WHERE job_id = :job_id";
-
-	/**
-	 * Actually delete an allocation record. Only called by the data
-	 * tombstone-r. This and triggers are the only things that delete allocation
-	 * records from the active database.
-	 *
-	 * @see AllocatorTask#tombstone()
-	 */
-	@Parameter("alloc_id")
-	protected static final String DELETE_ALLOC_RECORD =
-			"DELETE FROM old_board_allocations WHERE alloc_id = :alloc_id";
-
-	/**
-	 * Actually delete an NMPI job record. Only called by the data tombstone-r.
-	 */
-	@Parameter("nmpi_job_id")
-	protected static final String DELETE_NMPI_JOB =
-			"DELETE FROM job_nmpi_job WHERE nmpi_job_id = :nmpi_job_id";
-
-	/**
-	 * Actually delete an NMPI session record.
-	 * Only called by the data tombstone-r.
-	 */
-	@Parameter("session_id")
-	protected static final String DELETE_NMPI_SESSION =
-			"DELETE FROM job_nmpi_session WHERE session_id = :session_id";
-
-	/**
-	 * Read the blacklisted chips for a board.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("notes")
-	protected static final String GET_BLACKLISTED_CHIPS =
-			"SELECT chip_x AS x, chip_y AS y, notes FROM blacklisted_chips "
-					+ "JOIN board_model_coords USING (coord_id) "
-					+ "WHERE board_id = :board_id";
-
-	/**
-	 * Read the blacklisted cores for a board.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("p")
-	@ResultColumn("notes")
-	protected static final String GET_BLACKLISTED_CORES =
-			"SELECT chip_x AS x, chip_y AS y, physical_core AS p, notes "
-					+ "FROM blacklisted_cores "
-					+ "JOIN board_model_coords USING (coord_id) "
-					+ "WHERE board_id = :board_id";
-
-	/**
-	 * Read the blacklisted links for a board.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("direction")
-	@ResultColumn("notes")
-	protected static final String GET_BLACKLISTED_LINKS =
-			"SELECT chip_x AS x, chip_y AS y, direction, notes "
-					+ "FROM blacklisted_links "
-					+ "JOIN board_model_coords USING (coord_id) "
-					+ "WHERE board_id = :board_id";
-
-	/**
-	 * Mark a board as having had its blacklist modified.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	protected static final String MARK_BOARD_BLACKLIST_CHANGED =
-			"UPDATE boards SET blacklist_set_timestamp = UNIX_TIMESTAMP() "
-					+ "WHERE board_id = :board_id";
-
-	/**
-	 * Mark a board as having had its blacklist synchronised with the hardware.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	protected static final String MARK_BOARD_BLACKLIST_SYNCHED =
-			"UPDATE boards SET blacklist_sync_timestamp = UNIX_TIMESTAMP() "
-					+ "WHERE board_id = :board_id";
-
-	/**
-	 * Asks whether the blacklist model for a board is believed to be
-	 * synchronised to the hardware.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	@ResultColumn("current")
-	@SingleRowResult
-	protected static final String IS_BOARD_BLACKLIST_CURRENT =
-			"SELECT blacklist_sync_timestamp >= blacklist_set_timestamp "
-					+ "AS current FROM boards WHERE board_id = :board_id "
-					+ "LIMIT 1";
-
-	/**
-	 * Add a chip on a board to that board's blacklist. Does not cause the
-	 * blacklist to be written to anywhere. The {@code x},{@code y} are
-	 * board-local coordinates.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	@Parameter("x")
-	@Parameter("y")
-	protected static final String ADD_BLACKLISTED_CHIP =
-			"INSERT INTO blacklisted_chips(board_id, coord_id, notes) "
-					+ "WITH args(board_id, x, y) AS (SELECT :board_id, :x, :y),"
-					+ "m(model) AS (SELECT board_model FROM machines "
-					+ "JOIN boards USING (machine_id) "
-					+ "JOIN args USING (board_id)) "
-					+ "SELECT args.board_id, coord_id, NULL "
-					+ "FROM board_model_coords JOIN m USING (model) JOIN args "
-					+ "WHERE chip_x = args.x AND chip_y = args.y";
-
-	/**
-	 * Add a core on a board to that board's blacklist. Does not cause the
-	 * blacklist to be written to anywhere. The {@code x},{@code y} are
-	 * board-local coordinates.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	@Parameter("x")
-	@Parameter("y")
-	@Parameter("p")
-	protected static final String ADD_BLACKLISTED_CORE =
-			"INSERT INTO blacklisted_cores("
-					+ "board_id, coord_id, physical_core, notes) "
-					+ "WITH args(board_id, x, y, p) AS "
-					+ "(SELECT :board_id, :x, :y, :p), "
-					+ "m(model) AS (SELECT board_model FROM machines "
-					+ "JOIN boards USING (machine_id) "
-					+ "JOIN args USING (board_id)) "
-					+ "SELECT args.board_id, coord_id, p, NULL "
-					+ "FROM board_model_coords JOIN m USING (model) JOIN args "
-					+ "WHERE chip_x = args.x AND chip_y = args.y";
-
-	/**
-	 * Add a link on a board to that board's blacklist. Does not cause the
-	 * blacklist to be written to anywhere. The {@code x},{@code y} are
-	 * board-local coordinates.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	@Parameter("x")
-	@Parameter("y")
-	@Parameter("direction")
-	protected static final String ADD_BLACKLISTED_LINK =
-			"INSERT INTO blacklisted_links("
-					+ "board_id, coord_id, direction, notes) "
-					+ "WITH args(board_id, x, y, dir) AS ("
-					+ "SELECT :board_id, :x, :y, :direction), "
-					+ "m(model) AS (SELECT board_model FROM machines "
-					+ "JOIN boards USING (machine_id) "
-					+ "JOIN args USING (board_id)) "
-					+ "SELECT args.board_id, coord_id, dir, NULL "
-					+ "FROM board_model_coords JOIN m USING (model) JOIN args "
-					+ "WHERE chip_x = args.x AND chip_y = args.y";
-
-	/**
-	 * Delete all blacklist entries for chips on a board.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	protected static final String CLEAR_BLACKLISTED_CHIPS =
-			"DELETE FROM blacklisted_chips WHERE board_id = :board_id";
-
-	/**
-	 * Delete all blacklist entries for cores on a board.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	protected static final String CLEAR_BLACKLISTED_CORES =
-			"DELETE FROM blacklisted_cores WHERE board_id = :board_id";
-
-	/**
-	 * Delete all blacklist entries for links on a board.
-	 *
-	 * @see BlacklistStore
-	 */
-	@Parameter("board_id")
-	protected static final String CLEAR_BLACKLISTED_LINKS =
-			"DELETE FROM blacklisted_links WHERE board_id = :board_id";
-
-	/**
-	 * Get the list of writes (to the machine) of blacklist data to perform.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("bmp_id")
-	@ResultColumn("op_id")
-	@ResultColumn("board_id")
-	@ResultColumn("bmp_serial_id")
-	@ResultColumn("board_num")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("machine_id")
-	protected static final String GET_BLACKLIST_WRITES =
-			"SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
-					+ "cabinet, frame, data, boards.machine_id "
-					+ "FROM blacklist_ops "
-					+ "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
-					+ "LEFT JOIN board_serial USING (board_id) "
-					+ "WHERE op = 1 AND NOT completed "
-					+ "AND boards.bmp_id = :bmp_id";
-
-	/**
-	 * Get the list of reads (from the machine) of blacklist data to perform.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("bmp_id")
-	@ResultColumn("op_id")
-	@ResultColumn("board_id")
-	@ResultColumn("bmp_serial_id")
-	@ResultColumn("board_num")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("machine_id")
-	protected static final String GET_BLACKLIST_READS =
-			"SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
-					+ "cabinet, frame, boards.machine_id FROM blacklist_ops "
-					+ "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
-					+ "LEFT JOIN board_serial USING (board_id) "
-					+ "WHERE op = 0 AND NOT completed "
-					+ "AND boards.bmp_id = :bmp_id";
-
-	/**
-	 * Get the list of reads (from the machine) of serial data to perform.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("bmp_id")
-	@ResultColumn("op_id")
-	@ResultColumn("board_id")
-	@ResultColumn("bmp_serial_id")
-	@ResultColumn("board_num")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("machine_id")
-	protected static final String GET_SERIAL_INFO_REQS =
-			"SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
-					+ "cabinet, frame, boards.machine_id FROM blacklist_ops "
-					+ "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
-					+ "LEFT JOIN board_serial USING (board_id) "
-					+ "WHERE op = 2 AND NOT completed "
-					+ "AND boards.bmp_id = :bmp_id";
-
-	/**
-	 * Get the list of reads (from the machine) of temperature data to perform.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("bmp_id")
-	@ResultColumn("op_id")
-	@ResultColumn("board_id")
-	@ResultColumn("bmp_serial_id")
-	@ResultColumn("board_num")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("machine_id")
-	protected static final String GET_TEMP_INFO_REQS =
-			"SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
-					+ "cabinet, frame, boards.machine_id FROM blacklist_ops "
-					+ "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
-					+ "LEFT JOIN board_serial USING (board_id) "
-					+ "WHERE op = 3 AND NOT completed "
-					+ "AND boards.bmp_id = :bmp_id";
-
-	/**
-	 * Get the list of firmware reloads to do.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("bmp_id")
-	@ResultColumn("op_id")
-	@ResultColumn("board_id")
-	@ResultColumn("bmp_serial_id")
-	@ResultColumn("board_num")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("machine_id")
-	protected static final String GET_FIRMWARE_RELOAD_REQS =
-			"SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
-					+ "cabinet, frame, boards.machine_id FROM blacklist_ops "
-					+ "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
-					+ "LEFT JOIN board_serial USING (board_id) "
-					+ "WHERE op = 4 AND NOT completed "
-					+ "AND boards.bmp_id = :bmp_id";
-
-	/**
-	 * Set the BMP and physical serial IDs based on the information actually
-	 * read off the machine. A bit of care is needed because we might not yet
-	 * have a row for that board.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("board_id")
-	@Parameter("bmp_serial_id")
-	@Parameter("physical_serial_id")
-	@GeneratesID
-	protected static final String SET_BOARD_SERIAL_IDS =
-			"INSERT INTO board_serial("
-					+ "board_id, bmp_serial_id, physical_serial_id) "
-					+ "VALUES(:board_id, :bmp_serial_id, :physical_serial_id) "
-					+ "ON DUPLICATE KEY UPDATE "
-					+ "bmp_serial_id = VALUES(bmp_serial_id), "
-					+ "physical_serial_id = VALUES(physical_serial_id)";
-
-	/**
-	 * Mark a read of a blacklist or ADC data as completed.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("data")
-	@Parameter("op_id")
-	protected static final String COMPLETED_BOARD_INFO_READ =
-			"UPDATE blacklist_ops SET data = :data, completed = 1 "
-					+ "WHERE op_id = :op_id";
-
-	/**
-	 * Mark a write of a blacklist as completed.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("op_id")
-	protected static final String COMPLETED_BLACKLIST_WRITE =
-			"UPDATE blacklist_ops SET completed = 1 WHERE op_id = :op_id";
-
-	/**
-	 * Mark a read of serial data as completed. (Text same as
-	 * {@link #COMPLETED_BLACKLIST_WRITE} for now, but logically distinct.)
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("op_id")
-	protected static final String COMPLETED_GET_SERIAL_REQ =
-			"UPDATE blacklist_ops SET completed = 1 WHERE op_id = :op_id";
-
-	/**
-	 * Mark a read or write of a blacklist as failed, noting the reason.
-	 *
-	 * @see BMPController
-	 */
-	@Parameter("failure")
-	@Parameter("op_id")
-	protected static final String FAILED_BLACKLIST_OP = "UPDATE blacklist_ops "
-			+ "SET failure = :failure, completed = 1 WHERE op_id = :op_id";
-
-	/**
-	 * Retrieve a completed request to read or write a BMP-related data for a
-	 * board.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("op_id")
-	@ResultColumn("board_id")
-	@ResultColumn("op")
-	@ResultColumn("data")
-	@ResultColumn("failure")
-	@SingleRowResult
-	protected static final String GET_COMPLETED_BLACKLIST_OP =
-			"SELECT board_id, op, data, failure, "
-					+ "failure IS NOT NULL AS failed "
-					+ "FROM blacklist_ops WHERE op_id = :op_id AND completed "
-					+ "LIMIT 1";
-
-	/**
-	 * Delete a blacklist request.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("op_id")
-	protected static final String DELETE_BLACKLIST_OP =
-			"DELETE FROM blacklist_ops WHERE op_id = :op_id";
-
-	/**
-	 * Insert a request to read a board's blacklist.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	@GeneratesID
-	protected static final String CREATE_BLACKLIST_READ =
-			"INSERT INTO blacklist_ops(board_id, op, completed) "
-					+ "VALUES(:board_id, 0, 0)";
-
-	/**
-	 * Insert a request to write a board's blacklist.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	@Parameter("blacklist")
-	@GeneratesID
-	protected static final String CREATE_BLACKLIST_WRITE =
-			"INSERT INTO blacklist_ops(board_id, op, completed, data) "
-					+ "VALUES(:board_id, 1, 0, :blacklist)";
-
-	/**
-	 * Insert a request to read a board's serial information.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	@GeneratesID
-	protected static final String CREATE_SERIAL_READ_REQ =
-			"INSERT INTO blacklist_ops(board_id, op, completed) "
-					+ "VALUES(:board_id, 2, 0)";
-
-	/**
-	 * Insert a request to read a board's temperature data.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	@GeneratesID
-	protected static final String CREATE_TEMP_READ_REQ =
-			"INSERT INTO blacklist_ops(board_id, op, completed) "
-					+ "VALUES(:board_id, 3, 0)";
-
-	/**
-	 * Insert a request to reload a board's firmware.
-	 *
-	 * @see MachineStateControl
-	 */
-	@Parameter("board_id")
-	@GeneratesID
-	protected static final String CREATE_FIRMWARE_RELOAD_REQ =
-			"INSERT INTO blacklist_ops(board_id, op, completed) "
-					+ "VALUES(:board_id, 4, 0)";
-
-	/**
-	 * Read historical allocations to be written to the historical data DB.
-	 * Only allocations that are already completed will ever get read here.
-	 *
-	 * @see AllocatorTask#tombstone()
-	 */
-	@Parameter("grace_period")
-	@ResultColumn("alloc_id")
-	@ResultColumn("job_id")
-	@ResultColumn("board_id")
-	@ResultColumn("alloc_timestamp")
-	protected static final String READ_HISTORICAL_ALLOCS =
-			"SELECT	alloc_id, job_id, board_id, alloc_timestamp "
-			+ "FROM old_board_allocations JOIN jobs USING (job_id) "
-			+ "WHERE jobs.death_timestamp + :grace_period < UNIX_TIMESTAMP()";
-
-	/**
-	 * Read historical jobs to be written to the historical data DB.
-	 * Only jobs that are already completed will ever get read here.
-	 */
-	@Parameter("grace_period")
-	@ResultColumn("job_id")
-	@ResultColumn("machine_id")
-	@ResultColumn("owner")
-	@ResultColumn("create_timestamp")
-	@ResultColumn("width")
-	@ResultColumn("height")
-	@ResultColumn("depth")
-	@ResultColumn("allocated_root")
-	@ResultColumn("keepalive_interval")
-	@ResultColumn("keepalive_host")
-	@ResultColumn("death_reason")
-	@ResultColumn("death_timestamp")
-	@ResultColumn("original_request")
-	@ResultColumn("allocation_timestamp")
-	@ResultColumn("allocation_size")
-	@ResultColumn("machine_name")
-	@ResultColumn("user_name")
-	@ResultColumn("group_id")
-	@ResultColumn("group_name")
-	@ResultColumn("nmpi_job_id")
-	@ResultColumn("nmpi_session_id")
-	protected static final String READ_HISTORICAL_JOBS =
-			"SELECT job_id, machine_id, owner, create_timestamp, "
-			+ "jobs.width as width, jobs.height as height, jobs.depth as depth,"
-			+ "allocated_root, keepalive_interval, keepalive_host, "
-			+ "death_reason, death_timestamp, original_request, "
-			+ "allocation_timestamp, allocation_size, "
-			+ "machine_name, user_name, group_id, group_name, "
-			+ "job_nmpi_job.nmpi_job_id as nmpi_job_id, "
-			+ "job_nmpi_session.session_id as nmpi_session_id "
-			+ "FROM jobs "
-			+ "JOIN user_groups USING (group_id) "
-			+ "JOIN machines USING (machine_id) "
-			+ "JOIN user_info ON jobs.owner = user_info.user_id "
-			+ "LEFT JOIN job_nmpi_job USING (job_id) "
-			+ "LEFT JOIN job_nmpi_session USING (job_id) "
-			+ "WHERE death_timestamp + :grace_period < UNIX_TIMESTAMP()";
-
-	/**
-	 * Write to the historical allocations database.
-	 */
-	@Parameter("alloc_id")
-	@Parameter("job_id")
-	@Parameter("board_id")
-	@Parameter("allocation_timestamp")
-	protected static final String WRITE_HISTORICAL_ALLOCS =
-			"INSERT IGNORE INTO board_allocations( "
-			+ "alloc_id, job_id, board_id, allocation_timestamp) "
-			+ "VALUES(:alloc_id, :job_id, :board_id, :allocation_timestamp)";
-
-	/**
-	 * Write to the historical jobs database.
-	 */
-	@Parameter("job_id")
-	@Parameter("machine_id")
-	@Parameter("owner")
-	@Parameter("create_timestamp")
-	@Parameter("width")
-	@Parameter("height")
-	@Parameter("depth")
-	@Parameter("root_id")
-	@Parameter("keepalive_interval")
-	@Parameter("keepalive_host")
-	@Parameter("death_reason")
-	@Parameter("death_timestamp")
-	@Parameter("original_request")
-	@Parameter("allocation_timestamp")
-	@Parameter("allocation_size")
-	@Parameter("machine_name")
-	@Parameter("owner_name")
-	@Parameter("group_id")
-	@Parameter("group_name")
-	@Parameter("nmpi_job_id")
-	@Parameter("nmpi_session_id")
-	protected static final String WRITE_HISTORICAL_JOBS =
-			"INSERT IGNORE INTO jobs( "
-			+ "job_id, machine_id, owner, create_timestamp, "
-			+ "width, height, depth, root_id, "
-			+ "keepalive_interval, keepalive_host, "
-			+ "death_reason, death_timestamp, "
-			+ "original_request, allocation_timestamp, allocation_size, "
-			+ "machine_name, owner_name, group_id, group_name, "
-			+ "nmpi_job_id, nmpi_session_id) "
-			+ "VALUES(:job_id, :machine_id, :owner, :create_timestamp, "
-			+ ":width, :height, :depth, :root_id, "
-			+ ":keepalive_interval, :keepalive_host, "
-			+ ":death_reason, :death_timestamp, "
-			+ ":original_request, :allocation_timestamp, :allocation_size, "
-			+ ":machine_name, :owner_name, :group_id, :group_name, "
-			+ ":nmpi_job_id, :nmpi_session_id)";
-
-	/**
-	 * Set the NMPI session for a Job.
-	 */
-	@Parameter("job_id")
-	@Parameter("session_id")
-	@Parameter("quota_units")
-	protected static final String SET_JOB_SESSION =
-			"INSERT IGNORE INTO job_nmpi_session ( "
-			+ "job_id, session_id, quota_units) "
-			+ "VALUES(:job_id, :session_id, :quota_units)";
-
-	/**
-	 * Set the NMPI Job for a Job.
-	 */
-	@Parameter("job_id")
-	@Parameter("nmpi_job_id")
-	@Parameter("quota_units")
-	protected static final String SET_JOB_NMPI_JOB =
-			"INSERT IGNORE INTO job_nmpi_job ( "
-			+ "job_id, nmpi_job_id, quota_units) "
-			+ "VALUES(:job_id, :nmpi_job_id, :quota_units)";
-
-	/**
-	 * Get the NMPI Session for a Job.
-	 */
-	@Parameter("job_id")
-	@ResultColumn("session_id")
-	@ResultColumn("quota_units")
-	protected static final String GET_JOB_SESSION =
-			"SELECT session_id, quota_units FROM job_nmpi_session "
-			+ "WHERE job_id=:job_id";
-
-	/**
-	 * Get the NMPI Job for a Job.
-	 */
-	@Parameter("job_id")
-	@ResultColumn("nmpi_job_id")
-	@ResultColumn("quota_units")
-	protected static final String GET_JOB_NMPI_JOB =
-			"SELECT nmpi_job_id, quota_units FROM job_nmpi_job "
-			+ "WHERE job_id=:job_id";
-
-	/**
-	 * Find an allocatable board with a specific board ID. (This will have been
-	 * previously converted from some other form of board coordinates.)
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("machine_id")
-	@Parameter("board_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@SingleRowResult
-	protected static final String FIND_LOCATION =
-			"SELECT x, y, z FROM boards "
-			+ "WHERE boards.machine_id = :machine_id "
-			+ "AND boards.board_id = :board_id AND boards.may_be_allocated";
-
-	/**
-	 * Check a board with a specific board ID is allocatable. (This will have
-	 * been previously converted from some other form of board coordinates.)
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("machine_id")
-	@Parameter("board_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@SingleRowResult
-	protected static final String CHECK_LOCATION =
-			"SELECT x, y, z FROM boards "
-			+ "WHERE boards.machine_id = :machine_id "
-			+ "AND boards.board_id = :board_id "
-			+ "AND (boards.functioning is NULL or boards.functioning != 0)";
-
-	// SQL loaded from files because it is too complicated otherwise!
-
-	/**
-	 * Find a rectangle of triads of boards that may be allocated. The
-	 * {@code max_dead_boards} gives the amount of allowance for non-allocatable
-	 * resources to be made within the rectangle.
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("width")
-	@Parameter("height")
-	@Parameter("machine_id")
-	@Parameter("max_dead_boards")
-	@ResultColumn("id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("available")
-	protected SQL findRectangle = new SQL(
-			CTX.getResource("classpath:queries/find_rectangle.sql"),
-			List.of("%usable"), List.of("boards.may_be_allocated"));
-
-	/**
-	 * Check that a rectangle of triads of boards that may be allocated. The
-	 * {@code max_dead_boards} gives the amount of allowance for non-allocatable
-	 * resources to be made within the rectangle.
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("width")
-	@Parameter("height")
-	@Parameter("machine_id")
-	@Parameter("max_dead_boards")
-	@ResultColumn("id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("available")
-	protected SQL checkRectangle = new SQL(
-			CTX.getResource("classpath:queries/find_rectangle.sql"),
-			List.of("%usable"),
-			List.of("(boards.functioning is NULL or boards.functioning != 0)"));
-
-	/**
-	 * Find a rectangle of triads of boards rooted at a specific board that may
-	 * be allocated. The {@code max_dead_boards} gives the amount of allowance
-	 * for non-allocatable resources to be made within the rectangle.
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("board_id")
-	@Parameter("width")
-	@Parameter("height")
-	@Parameter("machine_id")
-	@Parameter("max_dead_boards")
-	@ResultColumn("id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("available")
-	@SingleRowResult
-	protected SQL findRectangleAt = new SQL(
-			CTX.getResource("classpath:queries/find_rectangle_at.sql"),
-			List.of("%usable", "%root_usable"),
-			List.of("bs.may_be_allocated",
-					"selected_root.may_be_allocated > 0"));
-
-	/**
-	 * Find a rectangle of triads of boards rooted at a specific board that may
-	 * be allocated. The {@code max_dead_boards} gives the amount of allowance
-	 * for non-allocatable resources to be made within the rectangle.
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("board_id")
-	@Parameter("width")
-	@Parameter("height")
-	@Parameter("machine_id")
-	@Parameter("max_dead_boards")
-	@ResultColumn("id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("available")
-	@SingleRowResult
-	protected SQL checkRectangleAt = new SQL(
-			CTX.getResource("classpath:queries/find_rectangle_at.sql"),
-			List.of("%usable", "%root_usable"),
-			List.of("(bs.functioning is NULL or bs.functioning != 0)",
-					"(selected_root.functioning is NULL or "
-					+ "selected_root.functioning != 0)"));
-
-	/** Create a request to change the power status of a board. */
-	@Parameter("job_id")
-	@Parameter("board_id")
-	@Parameter("from_state")
-	@Parameter("to_state")
-	@Parameter("power")
-	@Parameter("fpga_n")
-	@Parameter("fpga_e")
-	@Parameter("fpga_se")
-	@Parameter("fpga_s")
-	@Parameter("fpga_w")
-	@Parameter("fpga_nw")
-	@GeneratesID
-	@Value("classpath:queries/issue_change_for_job.sql")
-	protected Resource issueChangeForJob;
-
-	/**
-	 * Count the number of <em>connected</em> boards (i.e., have at least one
-	 * path over enabled links to the root board of the allocation) within a
-	 * rectangle of triads. The triads are taken as being full depth.
-	 * <p>
-	 * Ideally this would be part of {@link #findRectangle}, but both that query
-	 * and this one are entirely complicated enough already! Also, we don't
-	 * expect to have this query reject many candidate allocations.
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("machine_id")
-	@Parameter("x")
-	@Parameter("y")
-	@Parameter("width")
-	@Parameter("height")
-	@ResultColumn("connected_size")
-	@SingleRowResult
-	@Value("classpath:queries/allocation_connected.sql")
-	protected Resource countConnected;
-
-	/**
-	 * Get the links on the perimeter of the allocation to a job. The perimeter
-	 * is defined as being the links between a board that is part of the
-	 * allocation and a board that is not; it's <em>not</em> a geometric
-	 * definition, but rather a relational algebraic one.
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("job_id")
-	@ResultColumn("board_id")
-	@ResultColumn("direction")
-	@Value("classpath:queries/perimeter.sql")
-	protected Resource getPerimeterLinks;
-
-	/**
-	 * Locate a board (using a full set of coordinates) based on global chip
-	 * coordinates.
-	 *
-	 * @see Spalloc
-	 */
-	@Parameter("machine_id")
-	@Parameter("x")
-	@Parameter("y")
-	@ResultColumn("board_id")
-	@ResultColumn("address")
-	@ResultColumn("bmp_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("job_id")
-	@ResultColumn("machine_name")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("board_num")
-	@ResultColumn("chip_x")
-	@ResultColumn("chip_y")
-	@ResultColumn("board_chip_x")
-	@ResultColumn("board_chip_y")
-	@ResultColumn("job_root_chip_x")
-	@ResultColumn("job_root_chip_y")
-	@SingleRowResult
-	@Value("classpath:queries/find_board_by_global_chip.sql")
-	protected Resource findBoardByGlobalChip;
-
-	/**
-	 * Locate a board (using a full set of coordinates) based on
-	 * allocation-local chip coordinates.
-	 *
-	 * @see Spalloc
-	 */
-	@Parameter("job_id")
-	@Parameter("board_id")
-	@Parameter("x")
-	@Parameter("y")
-	@ResultColumn("board_id")
-	@ResultColumn("address")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("job_id")
-	@ResultColumn("machine_name")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("board_num")
-	@ResultColumn("chip_x")
-	@ResultColumn("chip_y")
-	@ResultColumn("board_chip_x")
-	@ResultColumn("board_chip_y")
-	@SingleRowResult
-	@Value("classpath:queries/find_board_by_job_chip.sql")
-	protected Resource findBoardByJobChip;
-
-	/**
-	 * Locate a board (using a full set of coordinates) based on logical triad
-	 * coordinates.
-	 *
-	 * @see Spalloc
-	 */
-	@Parameter("machine_id")
-	@Parameter("x")
-	@Parameter("y")
-	@Parameter("z")
-	@ResultColumn("board_id")
-	@ResultColumn("address")
-	@ResultColumn("bmp_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("job_id")
-	@ResultColumn("machine_name")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("board_num")
-	@ResultColumn("chip_x")
-	@ResultColumn("chip_y")
-	@ResultColumn("board_chip_x")
-	@ResultColumn("board_chip_y")
-	@SingleRowResult
-	@Value("classpath:queries/find_board_by_logical_coords.sql")
-	protected Resource findBoardByLogicalCoords;
-
-	/**
-	 * Locate a board (using a full set of coordinates) based on physical
-	 * cabinet-frame-board coordinates.
-	 *
-	 * @see Spalloc
-	 */
-	@Parameter("machine_id")
-	@Parameter("cabinet")
-	@Parameter("frame")
-	@Parameter("board")
-	@ResultColumn("board_id")
-	@ResultColumn("address")
-	@ResultColumn("bmp_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("job_id")
-	@ResultColumn("machine_name")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("board_num")
-	@ResultColumn("chip_x")
-	@ResultColumn("chip_y")
-	@ResultColumn("board_chip_x")
-	@ResultColumn("board_chip_y")
-	@SingleRowResult
-	@Value("classpath:queries/find_board_by_physical_coords.sql")
-	protected Resource findBoardByPhysicalCoords;
-
-	/**
-	 * Locate a board (using a full set of coordinates) based on the IP address
-	 * of its ethernet chip.
-	 *
-	 * @see Spalloc
-	 */
-	@Parameter("machine_id")
-	@Parameter("address")
-	@ResultColumn("board_id")
-	@ResultColumn("address")
-	@ResultColumn("bmp_id")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("job_id")
-	@ResultColumn("machine_name")
-	@ResultColumn("cabinet")
-	@ResultColumn("frame")
-	@ResultColumn("board_num")
-	@ResultColumn("chip_x")
-	@ResultColumn("chip_y")
-	@ResultColumn("board_chip_x")
-	@ResultColumn("board_chip_y")
-	@SingleRowResult
-	@Value("classpath:queries/find_board_by_ip_address.sql")
-	protected Resource findBoardByIPAddress;
-
-	/**
-	 * Get jobs on a machine that have changes that can be processed. (A policy
-	 * of how long after switching a board on or off is applied.)
-	 */
-	@Parameter("machine_id")
-	@ResultColumn("job_id")
-	@Value("classpath:queries/get_jobs_with_changes.sql")
-	protected Resource getJobsWithChanges;
-
-	/**
-	 * Get the set of boards at some coordinates within a triad rectangle that
-	 * are connected (i.e., have at least one path over enableable links) to the
-	 * root board.
-	 *
-	 * @see AllocatorTask
-	 */
-	@Parameter("machine_id")
-	@Parameter("x")
-	@Parameter("y")
-	@Parameter("z")
-	@Parameter("width")
-	@Parameter("height")
-	@Parameter("depth")
-	@ResultColumn("board_id")
-	@Value("classpath:queries/connected_boards_at_coords.sql")
-	protected Resource getConnectedBoards;
-
-	/** Get the links of a machine that have been disabled. */
-	@Parameter("machine_id")
-	@ResultColumn("board_1_x")
-	@ResultColumn("board_1_y")
-	@ResultColumn("board_1_z")
-	@ResultColumn("board_1_c")
-	@ResultColumn("board_1_f")
-	@ResultColumn("board_1_b")
-	@ResultColumn("board_1_addr")
-	@ResultColumn("dir_1")
-	@ResultColumn("board_2_x")
-	@ResultColumn("board_2_y")
-	@ResultColumn("board_2_z")
-	@ResultColumn("board_2_c")
-	@ResultColumn("board_2_f")
-	@ResultColumn("board_2_b")
-	@ResultColumn("board_2_addr")
-	@ResultColumn("dir_2")
-	@Value("classpath:queries/get_dead_links.sql")
-	protected Resource getDeadLinks;
-
-	/** Get the list of allocation tasks. */
-	@Parameter("job_state")
-	@ResultColumn("req_id")
-	@ResultColumn("job_id")
-	@ResultColumn("num_boards")
-	@ResultColumn("width")
-	@ResultColumn("height")
-	@ResultColumn("board_id")
-	@ResultColumn("machine_id")
-	@ResultColumn("max_dead_boards")
-	@ResultColumn("max_width")
-	@ResultColumn("max_height")
-	@ResultColumn("job_state")
-	@ResultColumn("importance")
-	@Value("classpath:queries/get_allocation_tasks.sql")
-	protected Resource getAllocationTasks;
-
-	/**
-	 * Get enabled boards with at least as many reported problems as a given
-	 * threshold.
-	 */
-	@Parameter("threshold")
-	@ResultColumn("board_id")
-	@ResultColumn("num_reports")
-	@ResultColumn("x")
-	@ResultColumn("y")
-	@ResultColumn("z")
-	@ResultColumn("address")
-	@Value("classpath:queries/get_reported_boards.sql")
-	protected Resource getReportedBoards;
+                    + "WHERE user_name = :username";
+
+    /**
+     * Get the permissions and encrypted password for a user.
+     *
+     * @see LocalAuthProviderImpl
+     */
+    @Parameter("user_id")
+    @ResultColumn("trust_level")
+    @ResultColumn("encrypted_password")
+    @ResultColumn("openid_subject")
+    @SingleRowResult
+    protected static final String GET_USER_AUTHORITIES =
+            "SELECT trust_level, encrypted_password, openid_subject "
+                    + "FROM user_info WHERE user_id = :user_id LIMIT 1";
+
+    /**
+     * Note the login success.
+     *
+     * @see LocalAuthProviderImpl
+     */
+    @Parameter("openid_subject")
+    @Parameter("user_id")
+    protected static final String MARK_LOGIN_SUCCESS = "UPDATE user_info SET "
+            + "last_successful_login_timestamp = UNIX_TIMESTAMP(), "
+            + "failure_count = 0, openid_subject = :openid_subject "
+            + "WHERE user_id = :user_id";
+
+    /**
+     * Note the login failure.
+     *
+     * @see LocalAuthProviderImpl
+     */
+    @Parameter("failure_limit")
+    @Parameter("user_id")
+    protected static final String MARK_LOGIN_FAILURE =
+            "UPDATE user_info SET failure_count = failure_count + 1, "
+                    + "last_fail_timestamp = UNIX_TIMESTAMP(), "
+                    + "locked = (failure_count + 1 >= :failure_limit) "
+                    + "WHERE user_id = :user_id";
+
+    /**
+     * Unlock accounts.
+     *
+     * @see LocalAuthProviderImpl
+     */
+    @Parameter("lock_interval")
+    protected static final String UNLOCK_LOCKED_USERS =
+            "UPDATE user_info SET failure_count = 0, last_fail_timestamp = 0, "
+                    + "locked = 0 WHERE last_fail_timestamp + :lock_interval "
+                    + "< UNIX_TIMESTAMP() "
+                    + "AND locked";
+
+    /**
+     * Delete a user.
+     *
+     * @see UserControl
+     */
+    @Parameter("user_id")
+    protected static final String DELETE_USER =
+            "DELETE FROM user_info WHERE user_id = :user_id";
+
+    /**
+     * Get the ID of a user. Used for safety checks.
+     *
+     * @see Spalloc
+     * @see UserControl
+     */
+    @Parameter("user_name")
+    @ResultColumn("user_id")
+    @SingleRowResult
+    protected static final String GET_USER_ID = "SELECT user_id FROM user_info "
+            + "WHERE user_name = :user_name LIMIT 1";
+
+    /**
+     * Set the amount a user is trusted.
+     *
+     * @see UserControl
+     */
+    @Parameter("trust")
+    @Parameter("user_id")
+    protected static final String SET_USER_TRUST =
+            "UPDATE user_info SET trust_level = :trust "
+                    + "WHERE user_id = :user_id";
+
+    /**
+     * Set whether a user is locked. Can be used to unlock a user early.
+     *
+     * @see UserControl
+     */
+    @Parameter("locked")
+    @Parameter("user_id")
+    protected static final String SET_USER_LOCKED =
+            "UPDATE user_info SET locked = :locked WHERE user_id = :user_id";
+
+    /**
+     * Set whether a user is administratively disabled.
+     *
+     * @see UserControl
+     */
+    @Parameter("disabled")
+    @Parameter("user_id")
+    protected static final String SET_USER_DISABLED =
+            "UPDATE user_info SET disabled = :disabled "
+                    + "WHERE user_id = :user_id";
+
+    /**
+     * Set a user's password. Passwords are either encrypted (with bcrypt) or
+     * {@code null} to indicate that they should be using some other system
+     * (OIDC?) to authenticate them.
+     *
+     * @see UserControl
+     */
+    @Parameter("password")
+    @Parameter("user_id")
+    protected static final String SET_USER_PASS =
+            "UPDATE user_info SET encrypted_password = :password "
+                    + "WHERE user_id = :user_id";
+
+    /**
+     * Set a user's name.
+     *
+     * @see UserControl
+     */
+    @Parameter("user_name")
+    @Parameter("user_id")
+    protected static final String SET_USER_NAME =
+            "UPDATE user_info SET user_name = :user_name "
+                    + "WHERE user_id = :user_id";
+
+    /**
+     * Get a list of all users.
+     *
+     * @see UserControl
+     */
+    @ResultColumn("user_id")
+    @ResultColumn("user_name")
+    @ResultColumn("openid_subject")
+    protected static final String LIST_ALL_USERS =
+            "SELECT user_id, user_name, openid_subject FROM user_info";
+
+    /**
+     * Get a list of all users.
+     *
+     * @see UserControl
+     */
+    @Parameter("internal")
+    @ResultColumn("user_id")
+    @ResultColumn("user_name")
+    @ResultColumn("openid_subject")
+    protected static final String LIST_ALL_USERS_OF_TYPE =
+            "SELECT user_id, user_name, openid_subject FROM user_info "
+                    + "WHERE is_internal = :internal";
+
+    /**
+     * Create a user. Passwords are either encrypted (with bcrypt) or
+     * {@code null} to indicate that they should be using some other system to
+     * authenticate them.
+     *
+     * @see UserControl
+     */
+    @Parameter("user_name")
+    @Parameter("encoded_password")
+    @Parameter("trust_level")
+    @Parameter("disabled")
+    @Parameter("openid_subject")
+    @GeneratesID
+    protected static final String CREATE_USER =
+            "INSERT IGNORE INTO user_info(user_name, encrypted_password, "
+                    + "trust_level, disabled, openid_subject) "
+                    + "VALUES(:user_name, :encoded_password, :trust_level, "
+                    + ":disabled, :openid_subject)";
+
+    /**
+     * Get a list of all groups.
+     *
+     * @see UserControl
+     */
+    @ResultColumn("group_id")
+    @ResultColumn("group_name")
+    @ResultColumn("quota")
+    @ResultColumn("group_type")
+    protected static final String LIST_ALL_GROUPS =
+            "SELECT group_id, group_name, quota, group_type FROM user_groups";
+
+    /**
+     * Get a list of all groups of a given type.
+     *
+     * @see UserControl
+     */
+    @Parameter("type")
+    @ResultColumn("group_id")
+    @ResultColumn("group_name")
+    @ResultColumn("quota")
+    @ResultColumn("group_type")
+    protected static final String LIST_ALL_GROUPS_OF_TYPE =
+            "SELECT group_id, group_name, quota, group_type FROM user_groups "
+                    + "WHERE group_type = :type";
+
+    /**
+     * Get a group by it's ID.
+     *
+     * @see UserControl
+     */
+    @Parameter("group_id")
+    @ResultColumn("group_id")
+    @ResultColumn("group_name")
+    @ResultColumn("quota")
+    @ResultColumn("group_type")
+    @SingleRowResult
+    protected static final String GET_GROUP_BY_ID =
+            "SELECT group_id, group_name, quota, group_type FROM user_groups "
+                    + "WHERE group_id = :group_id LIMIT 1";
+
+    /**
+     * Get a group by it's name.
+     *
+     * @see UserControl
+     */
+    @Parameter("group_name")
+    @ResultColumn("group_id")
+    @ResultColumn("group_name")
+    @ResultColumn("quota")
+    @ResultColumn("group_type")
+    @SingleRowResult
+    protected static final String GET_GROUP_BY_NAME =
+            "SELECT group_id, group_name, quota, group_type FROM user_groups "
+                    + "WHERE group_name = :group_name LIMIT 1";
+
+    /**
+     * Create a board issue report.
+     *
+     * @see Spalloc
+     */
+    @Parameter("board_id")
+    @Parameter("job_id")
+    @Parameter("issue")
+    @Parameter("user_id")
+    @GeneratesID
+    protected static final String INSERT_BOARD_REPORT =
+            "INSERT INTO board_reports("
+                    + "board_id, job_id, reported_issue, reporter, "
+                    + "report_timestamp) "
+                    + "VALUES(:board_id, :job_id, :issue, :user_id, "
+                    + "UNIX_TIMESTAMP())";
+
+    /**
+     * Actually delete a job record. Only called by the data tombstone-r. This
+     * is the only thing that deletes jobs from the active database.
+     *
+     * @see AllocatorTask#tombstone()
+     */
+    @Parameter("job_id")
+    protected static final String DELETE_JOB_RECORD =
+            "DELETE FROM jobs WHERE job_id = :job_id";
+
+    /**
+     * Actually delete an allocation record. Only called by the data
+     * tombstone-r. This and triggers are the only things that delete allocation
+     * records from the active database.
+     *
+     * @see AllocatorTask#tombstone()
+     */
+    @Parameter("alloc_id")
+    protected static final String DELETE_ALLOC_RECORD =
+            "DELETE FROM old_board_allocations WHERE alloc_id = :alloc_id";
+
+    /**
+     * Actually delete an NMPI job record. Only called by the data tombstone-r.
+     */
+    @Parameter("nmpi_job_id")
+    protected static final String DELETE_NMPI_JOB =
+            "DELETE FROM job_nmpi_job WHERE nmpi_job_id = :nmpi_job_id";
+
+    /**
+     * Actually delete an NMPI session record.
+     * Only called by the data tombstone-r.
+     */
+    @Parameter("session_id")
+    protected static final String DELETE_NMPI_SESSION =
+            "DELETE FROM job_nmpi_session WHERE session_id = :session_id";
+
+    /**
+     * Read the blacklisted chips for a board.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("notes")
+    protected static final String GET_BLACKLISTED_CHIPS =
+            "SELECT chip_x AS x, chip_y AS y, notes FROM blacklisted_chips "
+                    + "JOIN board_model_coords USING (coord_id) "
+                    + "WHERE board_id = :board_id";
+
+    /**
+     * Read the blacklisted cores for a board.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("p")
+    @ResultColumn("notes")
+    protected static final String GET_BLACKLISTED_CORES =
+            "SELECT chip_x AS x, chip_y AS y, physical_core AS p, notes "
+                    + "FROM blacklisted_cores "
+                    + "JOIN board_model_coords USING (coord_id) "
+                    + "WHERE board_id = :board_id";
+
+    /**
+     * Read the blacklisted links for a board.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("direction")
+    @ResultColumn("notes")
+    protected static final String GET_BLACKLISTED_LINKS =
+            "SELECT chip_x AS x, chip_y AS y, direction, notes "
+                    + "FROM blacklisted_links "
+                    + "JOIN board_model_coords USING (coord_id) "
+                    + "WHERE board_id = :board_id";
+
+    /**
+     * Mark a board as having had its blacklist modified.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    protected static final String MARK_BOARD_BLACKLIST_CHANGED =
+            "UPDATE boards SET blacklist_set_timestamp = UNIX_TIMESTAMP() "
+                    + "WHERE board_id = :board_id";
+
+    /**
+     * Mark a board as having had its blacklist synchronised with the hardware.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    protected static final String MARK_BOARD_BLACKLIST_SYNCHED =
+            "UPDATE boards SET blacklist_sync_timestamp = UNIX_TIMESTAMP() "
+                    + "WHERE board_id = :board_id";
+
+    /**
+     * Asks whether the blacklist model for a board is believed to be
+     * synchronised to the hardware.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    @ResultColumn("current")
+    @SingleRowResult
+    protected static final String IS_BOARD_BLACKLIST_CURRENT =
+            "SELECT blacklist_sync_timestamp >= blacklist_set_timestamp "
+                    + "AS current FROM boards WHERE board_id = :board_id "
+                    + "LIMIT 1";
+
+    /**
+     * Add a chip on a board to that board's blacklist. Does not cause the
+     * blacklist to be written to anywhere. The {@code x},{@code y} are
+     * board-local coordinates.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    @Parameter("x")
+    @Parameter("y")
+    protected static final String ADD_BLACKLISTED_CHIP =
+            "INSERT INTO blacklisted_chips(board_id, coord_id, notes) "
+                    + "WITH args(board_id, x, y) AS (SELECT :board_id, :x, :y),"
+                    + "m(model) AS (SELECT board_model FROM machines "
+                    + "JOIN boards USING (machine_id) "
+                    + "JOIN args USING (board_id)) "
+                    + "SELECT args.board_id, coord_id, NULL "
+                    + "FROM board_model_coords JOIN m USING (model) JOIN args "
+                    + "WHERE chip_x = args.x AND chip_y = args.y";
+
+    /**
+     * Add a core on a board to that board's blacklist. Does not cause the
+     * blacklist to be written to anywhere. The {@code x},{@code y} are
+     * board-local coordinates.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    @Parameter("x")
+    @Parameter("y")
+    @Parameter("p")
+    protected static final String ADD_BLACKLISTED_CORE =
+            "INSERT INTO blacklisted_cores("
+                    + "board_id, coord_id, physical_core, notes) "
+                    + "WITH args(board_id, x, y, p) AS "
+                    + "(SELECT :board_id, :x, :y, :p), "
+                    + "m(model) AS (SELECT board_model FROM machines "
+                    + "JOIN boards USING (machine_id) "
+                    + "JOIN args USING (board_id)) "
+                    + "SELECT args.board_id, coord_id, p, NULL "
+                    + "FROM board_model_coords JOIN m USING (model) JOIN args "
+                    + "WHERE chip_x = args.x AND chip_y = args.y";
+
+    /**
+     * Add a link on a board to that board's blacklist. Does not cause the
+     * blacklist to be written to anywhere. The {@code x},{@code y} are
+     * board-local coordinates.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    @Parameter("x")
+    @Parameter("y")
+    @Parameter("direction")
+    protected static final String ADD_BLACKLISTED_LINK =
+            "INSERT INTO blacklisted_links("
+                    + "board_id, coord_id, direction, notes) "
+                    + "WITH args(board_id, x, y, dir) AS ("
+                    + "SELECT :board_id, :x, :y, :direction), "
+                    + "m(model) AS (SELECT board_model FROM machines "
+                    + "JOIN boards USING (machine_id) "
+                    + "JOIN args USING (board_id)) "
+                    + "SELECT args.board_id, coord_id, dir, NULL "
+                    + "FROM board_model_coords JOIN m USING (model) JOIN args "
+                    + "WHERE chip_x = args.x AND chip_y = args.y";
+
+    /**
+     * Delete all blacklist entries for chips on a board.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    protected static final String CLEAR_BLACKLISTED_CHIPS =
+            "DELETE FROM blacklisted_chips WHERE board_id = :board_id";
+
+    /**
+     * Delete all blacklist entries for cores on a board.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    protected static final String CLEAR_BLACKLISTED_CORES =
+            "DELETE FROM blacklisted_cores WHERE board_id = :board_id";
+
+    /**
+     * Delete all blacklist entries for links on a board.
+     *
+     * @see BlacklistStore
+     */
+    @Parameter("board_id")
+    protected static final String CLEAR_BLACKLISTED_LINKS =
+            "DELETE FROM blacklisted_links WHERE board_id = :board_id";
+
+    /**
+     * Get the list of writes (to the machine) of blacklist data to perform.
+     *
+     * @see BMPController
+     */
+    @Parameter("bmp_id")
+    @ResultColumn("op_id")
+    @ResultColumn("board_id")
+    @ResultColumn("bmp_serial_id")
+    @ResultColumn("board_num")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("machine_id")
+    protected static final String GET_BLACKLIST_WRITES =
+            "SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
+                    + "cabinet, frame, data, boards.machine_id "
+                    + "FROM blacklist_ops "
+                    + "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
+                    + "LEFT JOIN board_serial USING (board_id) "
+                    + "WHERE op = 1 AND NOT completed "
+                    + "AND boards.bmp_id = :bmp_id";
+
+    /**
+     * Get the list of reads (from the machine) of blacklist data to perform.
+     *
+     * @see BMPController
+     */
+    @Parameter("bmp_id")
+    @ResultColumn("op_id")
+    @ResultColumn("board_id")
+    @ResultColumn("bmp_serial_id")
+    @ResultColumn("board_num")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("machine_id")
+    protected static final String GET_BLACKLIST_READS =
+            "SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
+                    + "cabinet, frame, boards.machine_id FROM blacklist_ops "
+                    + "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
+                    + "LEFT JOIN board_serial USING (board_id) "
+                    + "WHERE op = 0 AND NOT completed "
+                    + "AND boards.bmp_id = :bmp_id";
+
+    /**
+     * Get the list of reads (from the machine) of serial data to perform.
+     *
+     * @see BMPController
+     */
+    @Parameter("bmp_id")
+    @ResultColumn("op_id")
+    @ResultColumn("board_id")
+    @ResultColumn("bmp_serial_id")
+    @ResultColumn("board_num")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("machine_id")
+    protected static final String GET_SERIAL_INFO_REQS =
+            "SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
+                    + "cabinet, frame, boards.machine_id FROM blacklist_ops "
+                    + "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
+                    + "LEFT JOIN board_serial USING (board_id) "
+                    + "WHERE op = 2 AND NOT completed "
+                    + "AND boards.bmp_id = :bmp_id";
+
+    /**
+     * Get the list of reads (from the machine) of temperature data to perform.
+     *
+     * @see BMPController
+     */
+    @Parameter("bmp_id")
+    @ResultColumn("op_id")
+    @ResultColumn("board_id")
+    @ResultColumn("bmp_serial_id")
+    @ResultColumn("board_num")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("machine_id")
+    protected static final String GET_TEMP_INFO_REQS =
+            "SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
+                    + "cabinet, frame, boards.machine_id FROM blacklist_ops "
+                    + "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
+                    + "LEFT JOIN board_serial USING (board_id) "
+                    + "WHERE op = 3 AND NOT completed "
+                    + "AND boards.bmp_id = :bmp_id";
+
+    /**
+     * Get the list of firmware reloads to do.
+     *
+     * @see BMPController
+     */
+    @Parameter("bmp_id")
+    @ResultColumn("op_id")
+    @ResultColumn("board_id")
+    @ResultColumn("bmp_serial_id")
+    @ResultColumn("board_num")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("machine_id")
+    protected static final String GET_FIRMWARE_RELOAD_REQS =
+            "SELECT op_id, board_id, board_serial.bmp_serial_id, board_num, "
+                    + "cabinet, frame, boards.machine_id FROM blacklist_ops "
+                    + "JOIN boards USING (board_id) JOIN bmp USING (bmp_id) "
+                    + "LEFT JOIN board_serial USING (board_id) "
+                    + "WHERE op = 4 AND NOT completed "
+                    + "AND boards.bmp_id = :bmp_id";
+
+    /**
+     * Set the BMP and physical serial IDs based on the information actually
+     * read off the machine. A bit of care is needed because we might not yet
+     * have a row for that board.
+     *
+     * @see BMPController
+     */
+    @Parameter("board_id")
+    @Parameter("bmp_serial_id")
+    @Parameter("physical_serial_id")
+    @GeneratesID
+    protected static final String SET_BOARD_SERIAL_IDS =
+            "INSERT INTO board_serial("
+                    + "board_id, bmp_serial_id, physical_serial_id) "
+                    + "VALUES(:board_id, :bmp_serial_id, :physical_serial_id) "
+                    + "ON DUPLICATE KEY UPDATE "
+                    + "bmp_serial_id = VALUES(bmp_serial_id), "
+                    + "physical_serial_id = VALUES(physical_serial_id)";
+
+    /**
+     * Mark a read of a blacklist or ADC data as completed.
+     *
+     * @see BMPController
+     */
+    @Parameter("data")
+    @Parameter("op_id")
+    protected static final String COMPLETED_BOARD_INFO_READ =
+            "UPDATE blacklist_ops SET data = :data, completed = 1 "
+                    + "WHERE op_id = :op_id";
+
+    /**
+     * Mark a write of a blacklist as completed.
+     *
+     * @see BMPController
+     */
+    @Parameter("op_id")
+    protected static final String COMPLETED_BLACKLIST_WRITE =
+            "UPDATE blacklist_ops SET completed = 1 WHERE op_id = :op_id";
+
+    /**
+     * Mark a read of serial data as completed. (Text same as
+     * {@link #COMPLETED_BLACKLIST_WRITE} for now, but logically distinct.)
+     *
+     * @see BMPController
+     */
+    @Parameter("op_id")
+    protected static final String COMPLETED_GET_SERIAL_REQ =
+            "UPDATE blacklist_ops SET completed = 1 WHERE op_id = :op_id";
+
+    /**
+     * Mark a read or write of a blacklist as failed, noting the reason.
+     *
+     * @see BMPController
+     */
+    @Parameter("failure")
+    @Parameter("op_id")
+    protected static final String FAILED_BLACKLIST_OP = "UPDATE blacklist_ops "
+            + "SET failure = :failure, completed = 1 WHERE op_id = :op_id";
+
+    /**
+     * Retrieve a completed request to read or write a BMP-related data for a
+     * board.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("op_id")
+    @ResultColumn("board_id")
+    @ResultColumn("op")
+    @ResultColumn("data")
+    @ResultColumn("failure")
+    @SingleRowResult
+    protected static final String GET_COMPLETED_BLACKLIST_OP =
+            "SELECT board_id, op, data, failure, "
+                    + "failure IS NOT NULL AS failed "
+                    + "FROM blacklist_ops WHERE op_id = :op_id AND completed "
+                    + "LIMIT 1";
+
+    /**
+     * Delete a blacklist request.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("op_id")
+    protected static final String DELETE_BLACKLIST_OP =
+            "DELETE FROM blacklist_ops WHERE op_id = :op_id";
+
+    /**
+     * Insert a request to read a board's blacklist.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    @GeneratesID
+    protected static final String CREATE_BLACKLIST_READ =
+            "INSERT INTO blacklist_ops(board_id, op, completed) "
+                    + "VALUES(:board_id, 0, 0)";
+
+    /**
+     * Insert a request to write a board's blacklist.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    @Parameter("blacklist")
+    @GeneratesID
+    protected static final String CREATE_BLACKLIST_WRITE =
+            "INSERT INTO blacklist_ops(board_id, op, completed, data) "
+                    + "VALUES(:board_id, 1, 0, :blacklist)";
+
+    /**
+     * Insert a request to read a board's serial information.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    @GeneratesID
+    protected static final String CREATE_SERIAL_READ_REQ =
+            "INSERT INTO blacklist_ops(board_id, op, completed) "
+                    + "VALUES(:board_id, 2, 0)";
+
+    /**
+     * Insert a request to read a board's temperature data.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    @GeneratesID
+    protected static final String CREATE_TEMP_READ_REQ =
+            "INSERT INTO blacklist_ops(board_id, op, completed) "
+                    + "VALUES(:board_id, 3, 0)";
+
+    /**
+     * Insert a request to reload a board's firmware.
+     *
+     * @see MachineStateControl
+     */
+    @Parameter("board_id")
+    @GeneratesID
+    protected static final String CREATE_FIRMWARE_RELOAD_REQ =
+            "INSERT INTO blacklist_ops(board_id, op, completed) "
+                    + "VALUES(:board_id, 4, 0)";
+
+    /**
+     * Read historical allocations to be written to the historical data DB.
+     * Only allocations that are already completed will ever get read here.
+     *
+     * @see AllocatorTask#tombstone()
+     */
+    @Parameter("grace_period")
+    @ResultColumn("alloc_id")
+    @ResultColumn("job_id")
+    @ResultColumn("board_id")
+    @ResultColumn("alloc_timestamp")
+    protected static final String READ_HISTORICAL_ALLOCS =
+            "SELECT    alloc_id, job_id, board_id, alloc_timestamp "
+            + "FROM old_board_allocations JOIN jobs USING (job_id) "
+            + "WHERE jobs.death_timestamp + :grace_period < UNIX_TIMESTAMP()";
+
+    /**
+     * Read historical jobs to be written to the historical data DB.
+     * Only jobs that are already completed will ever get read here.
+     */
+    @Parameter("grace_period")
+    @ResultColumn("job_id")
+    @ResultColumn("machine_id")
+    @ResultColumn("owner")
+    @ResultColumn("create_timestamp")
+    @ResultColumn("width")
+    @ResultColumn("height")
+    @ResultColumn("depth")
+    @ResultColumn("allocated_root")
+    @ResultColumn("keepalive_interval")
+    @ResultColumn("keepalive_host")
+    @ResultColumn("death_reason")
+    @ResultColumn("death_timestamp")
+    @ResultColumn("original_request")
+    @ResultColumn("allocation_timestamp")
+    @ResultColumn("allocation_size")
+    @ResultColumn("machine_name")
+    @ResultColumn("user_name")
+    @ResultColumn("group_id")
+    @ResultColumn("group_name")
+    @ResultColumn("nmpi_job_id")
+    @ResultColumn("nmpi_session_id")
+    protected static final String READ_HISTORICAL_JOBS =
+            "SELECT job_id, machine_id, owner, create_timestamp, "
+            + "jobs.width as width, jobs.height as height, jobs.depth as depth,"
+            + "allocated_root, keepalive_interval, keepalive_host, "
+            + "death_reason, death_timestamp, original_request, "
+            + "allocation_timestamp, allocation_size, "
+            + "machine_name, user_name, group_id, group_name, "
+            + "job_nmpi_job.nmpi_job_id as nmpi_job_id, "
+            + "job_nmpi_session.session_id as nmpi_session_id "
+            + "FROM jobs "
+            + "JOIN user_groups USING (group_id) "
+            + "JOIN machines USING (machine_id) "
+            + "JOIN user_info ON jobs.owner = user_info.user_id "
+            + "LEFT JOIN job_nmpi_job USING (job_id) "
+            + "LEFT JOIN job_nmpi_session USING (job_id) "
+            + "WHERE death_timestamp + :grace_period < UNIX_TIMESTAMP()";
+
+    /**
+     * Write to the historical allocations database.
+     */
+    @Parameter("alloc_id")
+    @Parameter("job_id")
+    @Parameter("board_id")
+    @Parameter("allocation_timestamp")
+    protected static final String WRITE_HISTORICAL_ALLOCS =
+            "INSERT IGNORE INTO board_allocations( "
+            + "alloc_id, job_id, board_id, allocation_timestamp) "
+            + "VALUES(:alloc_id, :job_id, :board_id, :allocation_timestamp)";
+
+    /**
+     * Write to the historical jobs database.
+     */
+    @Parameter("job_id")
+    @Parameter("machine_id")
+    @Parameter("owner")
+    @Parameter("create_timestamp")
+    @Parameter("width")
+    @Parameter("height")
+    @Parameter("depth")
+    @Parameter("root_id")
+    @Parameter("keepalive_interval")
+    @Parameter("keepalive_host")
+    @Parameter("death_reason")
+    @Parameter("death_timestamp")
+    @Parameter("original_request")
+    @Parameter("allocation_timestamp")
+    @Parameter("allocation_size")
+    @Parameter("machine_name")
+    @Parameter("owner_name")
+    @Parameter("group_id")
+    @Parameter("group_name")
+    @Parameter("nmpi_job_id")
+    @Parameter("nmpi_session_id")
+    protected static final String WRITE_HISTORICAL_JOBS =
+            "INSERT IGNORE INTO jobs( "
+            + "job_id, machine_id, owner, create_timestamp, "
+            + "width, height, depth, root_id, "
+            + "keepalive_interval, keepalive_host, "
+            + "death_reason, death_timestamp, "
+            + "original_request, allocation_timestamp, allocation_size, "
+            + "machine_name, owner_name, group_id, group_name, "
+            + "nmpi_job_id, nmpi_session_id) "
+            + "VALUES(:job_id, :machine_id, :owner, :create_timestamp, "
+            + ":width, :height, :depth, :root_id, "
+            + ":keepalive_interval, :keepalive_host, "
+            + ":death_reason, :death_timestamp, "
+            + ":original_request, :allocation_timestamp, :allocation_size, "
+            + ":machine_name, :owner_name, :group_id, :group_name, "
+            + ":nmpi_job_id, :nmpi_session_id)";
+
+    /**
+     * Set the NMPI session for a Job.
+     */
+    @Parameter("job_id")
+    @Parameter("session_id")
+    @Parameter("quota_units")
+    protected static final String SET_JOB_SESSION =
+            "INSERT IGNORE INTO job_nmpi_session ( "
+            + "job_id, session_id, quota_units) "
+            + "VALUES(:job_id, :session_id, :quota_units)";
+
+    /**
+     * Set the NMPI Job for a Job.
+     */
+    @Parameter("job_id")
+    @Parameter("nmpi_job_id")
+    @Parameter("quota_units")
+    protected static final String SET_JOB_NMPI_JOB =
+            "INSERT IGNORE INTO job_nmpi_job ( "
+            + "job_id, nmpi_job_id, quota_units) "
+            + "VALUES(:job_id, :nmpi_job_id, :quota_units)";
+
+    /**
+     * Get the NMPI Session for a Job.
+     */
+    @Parameter("job_id")
+    @ResultColumn("session_id")
+    @ResultColumn("quota_units")
+    protected static final String GET_JOB_SESSION =
+            "SELECT session_id, quota_units FROM job_nmpi_session "
+            + "WHERE job_id=:job_id";
+
+    /**
+     * Get the NMPI Job for a Job.
+     */
+    @Parameter("job_id")
+    @ResultColumn("nmpi_job_id")
+    @ResultColumn("quota_units")
+    protected static final String GET_JOB_NMPI_JOB =
+            "SELECT nmpi_job_id, quota_units FROM job_nmpi_job "
+            + "WHERE job_id=:job_id";
+
+    /**
+     * Find an allocatable board with a specific board ID. (This will have been
+     * previously converted from some other form of board coordinates.)
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("machine_id")
+    @Parameter("board_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @SingleRowResult
+    protected static final String FIND_LOCATION =
+            "SELECT x, y, z FROM boards "
+            + "WHERE boards.machine_id = :machine_id "
+            + "AND boards.board_id = :board_id AND boards.may_be_allocated";
+
+    /**
+     * Check a board with a specific board ID is allocatable. (This will have
+     * been previously converted from some other form of board coordinates.)
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("machine_id")
+    @Parameter("board_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @SingleRowResult
+    protected static final String CHECK_LOCATION =
+            "SELECT x, y, z FROM boards "
+            + "WHERE boards.machine_id = :machine_id "
+            + "AND boards.board_id = :board_id "
+            + "AND (boards.functioning is NULL or boards.functioning != 0)";
+
+    // SQL loaded from files because it is too complicated otherwise!
+
+    /**
+     * Find a rectangle of triads of boards that may be allocated. The
+     * {@code max_dead_boards} gives the amount of allowance for non-allocatable
+     * resources to be made within the rectangle.
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("width")
+    @Parameter("height")
+    @Parameter("machine_id")
+    @Parameter("max_dead_boards")
+    @ResultColumn("id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("available")
+    protected SQL findRectangle = new SQL(
+            CTX.getResource("classpath:queries/find_rectangle.sql"),
+            List.of("%usable"), List.of("boards.may_be_allocated"));
+
+    /**
+     * Check that a rectangle of triads of boards that may be allocated. The
+     * {@code max_dead_boards} gives the amount of allowance for non-allocatable
+     * resources to be made within the rectangle.
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("width")
+    @Parameter("height")
+    @Parameter("machine_id")
+    @Parameter("max_dead_boards")
+    @ResultColumn("id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("available")
+    protected SQL checkRectangle = new SQL(
+            CTX.getResource("classpath:queries/find_rectangle.sql"),
+            List.of("%usable"),
+            List.of("(boards.functioning is NULL or boards.functioning != 0)"));
+
+    /**
+     * Find a rectangle of triads of boards rooted at a specific board that may
+     * be allocated. The {@code max_dead_boards} gives the amount of allowance
+     * for non-allocatable resources to be made within the rectangle.
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("board_id")
+    @Parameter("width")
+    @Parameter("height")
+    @Parameter("machine_id")
+    @Parameter("max_dead_boards")
+    @ResultColumn("id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("available")
+    @SingleRowResult
+    protected SQL findRectangleAt = new SQL(
+            CTX.getResource("classpath:queries/find_rectangle_at.sql"),
+            List.of("%usable", "%root_usable"),
+            List.of("bs.may_be_allocated",
+                    "selected_root.may_be_allocated > 0"));
+
+    /**
+     * Find a rectangle of triads of boards rooted at a specific board that may
+     * be allocated. The {@code max_dead_boards} gives the amount of allowance
+     * for non-allocatable resources to be made within the rectangle.
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("board_id")
+    @Parameter("width")
+    @Parameter("height")
+    @Parameter("machine_id")
+    @Parameter("max_dead_boards")
+    @ResultColumn("id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("available")
+    @SingleRowResult
+    protected SQL checkRectangleAt = new SQL(
+            CTX.getResource("classpath:queries/find_rectangle_at.sql"),
+            List.of("%usable", "%root_usable"),
+            List.of("(bs.functioning is NULL or bs.functioning != 0)",
+                    "(selected_root.functioning is NULL or "
+                    + "selected_root.functioning != 0)"));
+
+    /** Create a request to change the power status of a board. */
+    @Parameter("job_id")
+    @Parameter("board_id")
+    @Parameter("from_state")
+    @Parameter("to_state")
+    @Parameter("power")
+    @Parameter("fpga_n")
+    @Parameter("fpga_e")
+    @Parameter("fpga_se")
+    @Parameter("fpga_s")
+    @Parameter("fpga_w")
+    @Parameter("fpga_nw")
+    @GeneratesID
+    @Value("classpath:queries/issue_change_for_job.sql")
+    protected Resource issueChangeForJob;
+
+    /**
+     * Count the number of <em>connected</em> boards (i.e., have at least one
+     * path over enabled links to the root board of the allocation) within a
+     * rectangle of triads. The triads are taken as being full depth.
+     * <p>
+     * Ideally this would be part of {@link #findRectangle}, but both that query
+     * and this one are entirely complicated enough already! Also, we don't
+     * expect to have this query reject many candidate allocations.
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("machine_id")
+    @Parameter("x")
+    @Parameter("y")
+    @Parameter("width")
+    @Parameter("height")
+    @ResultColumn("connected_size")
+    @SingleRowResult
+    @Value("classpath:queries/allocation_connected.sql")
+    protected Resource countConnected;
+
+    /**
+     * Get the links on the perimeter of the allocation to a job. The perimeter
+     * is defined as being the links between a board that is part of the
+     * allocation and a board that is not; it's <em>not</em> a geometric
+     * definition, but rather a relational algebraic one.
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("job_id")
+    @ResultColumn("board_id")
+    @ResultColumn("direction")
+    @Value("classpath:queries/perimeter.sql")
+    protected Resource getPerimeterLinks;
+
+    /**
+     * Locate a board (using a full set of coordinates) based on global chip
+     * coordinates.
+     *
+     * @see Spalloc
+     */
+    @Parameter("machine_id")
+    @Parameter("x")
+    @Parameter("y")
+    @ResultColumn("board_id")
+    @ResultColumn("address")
+    @ResultColumn("bmp_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("job_id")
+    @ResultColumn("machine_name")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("board_num")
+    @ResultColumn("chip_x")
+    @ResultColumn("chip_y")
+    @ResultColumn("board_chip_x")
+    @ResultColumn("board_chip_y")
+    @ResultColumn("job_root_chip_x")
+    @ResultColumn("job_root_chip_y")
+    @SingleRowResult
+    @Value("classpath:queries/find_board_by_global_chip.sql")
+    protected Resource findBoardByGlobalChip;
+
+    /**
+     * Locate a board (using a full set of coordinates) based on
+     * allocation-local chip coordinates.
+     *
+     * @see Spalloc
+     */
+    @Parameter("job_id")
+    @Parameter("board_id")
+    @Parameter("x")
+    @Parameter("y")
+    @ResultColumn("board_id")
+    @ResultColumn("address")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("job_id")
+    @ResultColumn("machine_name")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("board_num")
+    @ResultColumn("chip_x")
+    @ResultColumn("chip_y")
+    @ResultColumn("board_chip_x")
+    @ResultColumn("board_chip_y")
+    @SingleRowResult
+    @Value("classpath:queries/find_board_by_job_chip.sql")
+    protected Resource findBoardByJobChip;
+
+    /**
+     * Locate a board (using a full set of coordinates) based on logical triad
+     * coordinates.
+     *
+     * @see Spalloc
+     */
+    @Parameter("machine_id")
+    @Parameter("x")
+    @Parameter("y")
+    @Parameter("z")
+    @ResultColumn("board_id")
+    @ResultColumn("address")
+    @ResultColumn("bmp_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("job_id")
+    @ResultColumn("machine_name")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("board_num")
+    @ResultColumn("chip_x")
+    @ResultColumn("chip_y")
+    @ResultColumn("board_chip_x")
+    @ResultColumn("board_chip_y")
+    @SingleRowResult
+    @Value("classpath:queries/find_board_by_logical_coords.sql")
+    protected Resource findBoardByLogicalCoords;
+
+    /**
+     * Locate a board (using a full set of coordinates) based on physical
+     * cabinet-frame-board coordinates.
+     *
+     * @see Spalloc
+     */
+    @Parameter("machine_id")
+    @Parameter("cabinet")
+    @Parameter("frame")
+    @Parameter("board")
+    @ResultColumn("board_id")
+    @ResultColumn("address")
+    @ResultColumn("bmp_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("job_id")
+    @ResultColumn("machine_name")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("board_num")
+    @ResultColumn("chip_x")
+    @ResultColumn("chip_y")
+    @ResultColumn("board_chip_x")
+    @ResultColumn("board_chip_y")
+    @SingleRowResult
+    @Value("classpath:queries/find_board_by_physical_coords.sql")
+    protected Resource findBoardByPhysicalCoords;
+
+    /**
+     * Locate a board (using a full set of coordinates) based on the IP address
+     * of its ethernet chip.
+     *
+     * @see Spalloc
+     */
+    @Parameter("machine_id")
+    @Parameter("address")
+    @ResultColumn("board_id")
+    @ResultColumn("address")
+    @ResultColumn("bmp_id")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("job_id")
+    @ResultColumn("machine_name")
+    @ResultColumn("cabinet")
+    @ResultColumn("frame")
+    @ResultColumn("board_num")
+    @ResultColumn("chip_x")
+    @ResultColumn("chip_y")
+    @ResultColumn("board_chip_x")
+    @ResultColumn("board_chip_y")
+    @SingleRowResult
+    @Value("classpath:queries/find_board_by_ip_address.sql")
+    protected Resource findBoardByIPAddress;
+
+    /**
+     * Get jobs on a machine that have changes that can be processed. (A policy
+     * of how long after switching a board on or off is applied.)
+     */
+    @Parameter("machine_id")
+    @ResultColumn("job_id")
+    @Value("classpath:queries/get_jobs_with_changes.sql")
+    protected Resource getJobsWithChanges;
+
+    /**
+     * Get the set of boards at some coordinates within a triad rectangle that
+     * are connected (i.e., have at least one path over enableable links) to the
+     * root board.
+     *
+     * @see AllocatorTask
+     */
+    @Parameter("machine_id")
+    @Parameter("x")
+    @Parameter("y")
+    @Parameter("z")
+    @Parameter("width")
+    @Parameter("height")
+    @Parameter("depth")
+    @ResultColumn("board_id")
+    @Value("classpath:queries/connected_boards_at_coords.sql")
+    protected Resource getConnectedBoards;
+
+    /** Get the links of a machine that have been disabled. */
+    @Parameter("machine_id")
+    @ResultColumn("board_1_x")
+    @ResultColumn("board_1_y")
+    @ResultColumn("board_1_z")
+    @ResultColumn("board_1_c")
+    @ResultColumn("board_1_f")
+    @ResultColumn("board_1_b")
+    @ResultColumn("board_1_addr")
+    @ResultColumn("dir_1")
+    @ResultColumn("board_2_x")
+    @ResultColumn("board_2_y")
+    @ResultColumn("board_2_z")
+    @ResultColumn("board_2_c")
+    @ResultColumn("board_2_f")
+    @ResultColumn("board_2_b")
+    @ResultColumn("board_2_addr")
+    @ResultColumn("dir_2")
+    @Value("classpath:queries/get_dead_links.sql")
+    protected Resource getDeadLinks;
+
+    /** Get the list of allocation tasks. */
+    @Parameter("job_state")
+    @ResultColumn("req_id")
+    @ResultColumn("job_id")
+    @ResultColumn("num_boards")
+    @ResultColumn("width")
+    @ResultColumn("height")
+    @ResultColumn("board_id")
+    @ResultColumn("machine_id")
+    @ResultColumn("max_dead_boards")
+    @ResultColumn("max_width")
+    @ResultColumn("max_height")
+    @ResultColumn("job_state")
+    @ResultColumn("importance")
+    @Value("classpath:queries/get_allocation_tasks.sql")
+    protected Resource getAllocationTasks;
+
+    /**
+     * Get enabled boards with at least as many reported problems as a given
+     * threshold.
+     */
+    @Parameter("threshold")
+    @ResultColumn("board_id")
+    @ResultColumn("num_reports")
+    @ResultColumn("x")
+    @ResultColumn("y")
+    @ResultColumn("z")
+    @ResultColumn("address")
+    @Value("classpath:queries/get_reported_boards.sql")
+    protected Resource getReportedBoards;
 }

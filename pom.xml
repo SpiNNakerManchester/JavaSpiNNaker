@@ -825,406 +825,406 @@ limitations under the License.
         <mailingList>
             <name>SpiNNaker Users Group</name>
             <post>spinnakerusers@googlegroups.com</post>
-        	<subscribe>spinnakerusers+subscribe@googlegroups.com</subscribe>
-			<unsubscribe>spinnakerusers+unsubscribe@googlegroups.com</unsubscribe>
-			<archive>https://groups.google.com/g/spinnakerusers</archive>
-		</mailingList>
-	</mailingLists>
-	<developers>
-		<!-- IDs are github logins -->
-		<developer>
-			<id>andrewgait</id>
-			<name>Andrew Gait</name>
-			<roles>
-				<role>Emeritus</role>
-			</roles>
-			<organization>The University of Manchester</organization>
-		</developer>
-		<developer>
-			<id>rowleya</id>
-			<name>Andrew Rowley</name>
-			<roles>
-				<role>Techincal Lead</role>
-				<role>New Feature Development</role>
-				<role>Architectural Design</role>
-				<role>Project Liaison</role>
-				<role>Dissemination</role>
-			</roles>
-			<organization>The University of Manchester</organization>
-		</developer>
-		<developer>
-			<id>Christian-B</id>
-			<name>Christian Brenninkmeijer</name>
-			<roles>
-				<role>New Feature Development</role>
-				<role>Software Testing</role>
-				<role>Continuous Integration Control</role>
-			</roles>
-			<organization>The University of Manchester</organization>
-		</developer>
-		<developer>
-			<name>Davide Bertozzi</name>
-			<roles>
-				<role>Accademic Lead</role>
-			</roles>
-			<organization>The University of Manchester</organization>
-		</developer>
-		<developer>
-			<name>Steve Furber</name>
-			<roles>
-				<role>Emeritus</role>
-				<role>Founder of SpiNNaker Project</role>
-			</roles>
-			<organization>The University of Manchester (Retired)</organization>
-		</developer>
-		<developer>
-			<id>dkfellows</id>
-			<name>Donal Fellows</name>
-			<roles>
-				<role>Emeritus</role>
-			</roles>
-			<organization>The University of Manchester</organization>
-		</developer>
-		<developer>
-			<id>alan-stokes</id>
-			<name>Alan Stokes</name>
-			<roles>
-				<role>Emeritus</role>
-			</roles>
-			<organization>ex University of Manchester</organization>
-		</developer>
-		<developer>
-			<id>oliverrhodes</id>
-			<name>Oliver Rhodes</name>
-			<roles>
-				<role>Emeritus</role>
-			</roles>
-			<organization>The University of Manchester</organization>
-		</developer>
-	</developers>
+            <subscribe>spinnakerusers+subscribe@googlegroups.com</subscribe>
+            <unsubscribe>spinnakerusers+unsubscribe@googlegroups.com</unsubscribe>
+            <archive>https://groups.google.com/g/spinnakerusers</archive>
+        </mailingList>
+    </mailingLists>
+    <developers>
+        <!-- IDs are github logins -->
+        <developer>
+            <id>andrewgait</id>
+            <name>Andrew Gait</name>
+            <roles>
+                <role>Emeritus</role>
+            </roles>
+            <organization>The University of Manchester</organization>
+        </developer>
+        <developer>
+            <id>rowleya</id>
+            <name>Andrew Rowley</name>
+            <roles>
+                <role>Techincal Lead</role>
+                <role>New Feature Development</role>
+                <role>Architectural Design</role>
+                <role>Project Liaison</role>
+                <role>Dissemination</role>
+            </roles>
+            <organization>The University of Manchester</organization>
+        </developer>
+        <developer>
+            <id>Christian-B</id>
+            <name>Christian Brenninkmeijer</name>
+            <roles>
+                <role>New Feature Development</role>
+                <role>Software Testing</role>
+                <role>Continuous Integration Control</role>
+            </roles>
+            <organization>The University of Manchester</organization>
+        </developer>
+        <developer>
+            <name>Davide Bertozzi</name>
+            <roles>
+                <role>Accademic Lead</role>
+            </roles>
+            <organization>The University of Manchester</organization>
+        </developer>
+        <developer>
+            <name>Steve Furber</name>
+            <roles>
+                <role>Emeritus</role>
+                <role>Founder of SpiNNaker Project</role>
+            </roles>
+            <organization>The University of Manchester (Retired)</organization>
+        </developer>
+        <developer>
+            <id>dkfellows</id>
+            <name>Donal Fellows</name>
+            <roles>
+                <role>Emeritus</role>
+            </roles>
+            <organization>The University of Manchester</organization>
+        </developer>
+        <developer>
+            <id>alan-stokes</id>
+            <name>Alan Stokes</name>
+            <roles>
+                <role>Emeritus</role>
+            </roles>
+            <organization>ex University of Manchester</organization>
+        </developer>
+        <developer>
+            <id>oliverrhodes</id>
+            <name>Oliver Rhodes</name>
+            <roles>
+                <role>Emeritus</role>
+            </roles>
+            <organization>The University of Manchester</organization>
+        </developer>
+    </developers>
 
-	<reporting>
-		<plugins>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-project-info-reports-plugin</artifactId>
-				<version>3.9.0</version>
-				<reportSets>
-					<reportSet>
-						<reports><!-- select reports -->
-							<report>index</report>
-							<report>dependencies</report>
-							<report>scm</report>
-							<report>ci-management</report>
-							<report>mailing-lists</report>
-							<report>team</report>
-							<report>summary</report>
-						</reports>
-					</reportSet>
-				</reportSets>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-javadoc-plugin</artifactId>
-				<reportSets>
-					<reportSet>
-						<reports>
-							<report>javadoc</report>
-						</reports>
-					</reportSet>
-					<reportSet>
-						<id>aggregate</id>
-						<inherited>false</inherited>
-						<reports>
-							<report>aggregate</report>
-						</reports>
-					</reportSet>
-				</reportSets>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jxr-plugin</artifactId>
-				<version>3.6.0</version>
-				<reportSets>
-					<reportSet>
-						<reports>
-							<report>jxr</report>
-						</reports>
-					</reportSet>
-					<reportSet>
-						<id>aggregate</id>
-						<inherited>false</inherited>
-						<reports>
-							<report>aggregate</report>
-						</reports>
-					</reportSet>
-				</reportSets>
-			</plugin>
-		</plugins>
-	</reporting>
+    <reporting>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-project-info-reports-plugin</artifactId>
+                <version>3.9.0</version>
+                <reportSets>
+                    <reportSet>
+                        <reports><!-- select reports -->
+                            <report>index</report>
+                            <report>dependencies</report>
+                            <report>scm</report>
+                            <report>ci-management</report>
+                            <report>mailing-lists</report>
+                            <report>team</report>
+                            <report>summary</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <reportSets>
+                    <reportSet>
+                        <reports>
+                            <report>javadoc</report>
+                        </reports>
+                    </reportSet>
+                    <reportSet>
+                        <id>aggregate</id>
+                        <inherited>false</inherited>
+                        <reports>
+                            <report>aggregate</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jxr-plugin</artifactId>
+                <version>3.6.0</version>
+                <reportSets>
+                    <reportSet>
+                        <reports>
+                            <report>jxr</report>
+                        </reports>
+                    </reportSet>
+                    <reportSet>
+                        <id>aggregate</id>
+                        <inherited>false</inherited>
+                        <reports>
+                            <report>aggregate</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+        </plugins>
+    </reporting>
 
-	<profiles>
-		<profile>
-			<id>MergedBuild</id>
-			<build>
-				<plugins>
-					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-checkstyle-plugin</artifactId>
-						<executions>
-							<execution>
-								<id>check-java-style</id>
-								<goals>
-									<goal>check</goal>
-								</goals>
-							</execution>
-						</executions>
-					</plugin>
-					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-javadoc-plugin</artifactId>
-						<executions>
-							<execution>
-								<id>aggregate-javadoc</id>
-								<goals>
-									<goal>aggregate</goal>
-								</goals>
-								<phase>process-classes</phase>
-							</execution>
-						</executions>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-		<profile>
-			<!-- This module needs Java 11 to build at all. -->
-			<id>KeycloakClient</id>
-			<modules>
-				<module>keycloak-management-client</module>
-			</modules>
-		</profile>
-		<profile>
-			<id>CheckForFIXME</id>
-			<!-- See https://stackoverflow.com/q/18129106/301832-->
-			<build>
-				<plugins>
-					<plugin>
-						<groupId>org.codehaus.mojo</groupId>
-						<artifactId>exec-maven-plugin</artifactId>
-						<executions>
-							<execution>
-								<id>check-for-fixme</id>
-								<phase>process-sources</phase>
-								<configuration>
-									<executable>git</executable>
-									<successCodes>
-										<successCode>1</successCode>
-									</successCodes>
-									<arguments>
-										<argument>grep</argument>
-										<argument>-nE</argument>
-										<!-- Forbidden Keywords -->
-										<argument>${forbidden.keywords.re}</argument>
-										<argument>--</argument>
-										<!-- search path -->
-										<argument>:!/.github/**</argument> <!-- Exclude workflows and metadata -->
-										<argument>:!/pom.xml</argument> <!-- Exclude this file! -->
-									</arguments>
-								</configuration>
-								<goals>
-									<goal>exec</goal>
-								</goals>
-							</execution>
-						</executions>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-		<profile>
-			<id>Java17extras</id>
-			<activation>
-				<jdk>[17,)</jdk>
-			</activation>
-			<build>
-				<plugins>
-					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-javadoc-plugin</artifactId>
-						<configuration>
-							<links>
-								<!-- Repeat these -->
-								<link>https://docs.spring.io/spring-framework/docs/current/javadoc-api/</link>
-								<link>https://docs.spring.io/spring-security/site/docs/current/api/</link>
-								<link>https://docs.spring.io/spring-boot/docs/2.7.17/api/</link>
-								<link>https://jakarta.ee/specifications/servlet/4.0/apidocs/</link>
-								<link>https://cxf.apache.org/javadoc/latest-3.0.x/</link>
-								<link>https://errorprone.info/api/latest/</link>
-								<link>https://www.joda.org/joda-time/apidocs/</link>
-							</links>
-						</configuration>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-		<profile>
-			<id>ErrorProne</id>
-			<build>
-				<pluginManagement>
-					<plugins>
-						<plugin>
-							<groupId>org.apache.maven.plugins</groupId>
-							<artifactId>maven-compiler-plugin</artifactId>
-							<executions>
-								<execution>
-									<id>default-compile</id>
-									<configuration>
-										<compilerArgs>
-											<arg>-XDcompilePolicy=simple</arg>
-											<arg>--should-stop=ifError=FLOW</arg>
-											<!-- Options to EP must go in same arg. Ugh. -->
-											<arg>
-												-Xplugin:ErrorProne
-												<!-- Disable the MissingSummary check; we use an abbreviated
-													documentation for getters, and its suggested replacement
-													is terrible. -->
-												-Xep:MissingSummary:OFF
-											</arg>
-										</compilerArgs>
-										<annotationProcessorPaths>
-											<path>
-												<groupId>com.google.errorprone</groupId>
-												<artifactId>error_prone_core</artifactId>
-												<version>${error-prone.version}</version>
-											</path>
-											<!-- Other annotation processors go here.
+    <profiles>
+        <profile>
+            <id>MergedBuild</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>check-java-style</id>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>aggregate-javadoc</id>
+                                <goals>
+                                    <goal>aggregate</goal>
+                                </goals>
+                                <phase>process-classes</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- This module needs Java 11 to build at all. -->
+            <id>KeycloakClient</id>
+            <modules>
+                <module>keycloak-management-client</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>CheckForFIXME</id>
+            <!-- See https://stackoverflow.com/q/18129106/301832-->
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>check-for-fixme</id>
+                                <phase>process-sources</phase>
+                                <configuration>
+                                    <executable>git</executable>
+                                    <successCodes>
+                                        <successCode>1</successCode>
+                                    </successCodes>
+                                    <arguments>
+                                        <argument>grep</argument>
+                                        <argument>-nE</argument>
+                                        <!-- Forbidden Keywords -->
+                                        <argument>${forbidden.keywords.re}</argument>
+                                        <argument>--</argument>
+                                        <!-- search path -->
+                                        <argument>:!/.github/**</argument> <!-- Exclude workflows and metadata -->
+                                        <argument>:!/pom.xml</argument> <!-- Exclude this file! -->
+                                    </arguments>
+                                </configuration>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>Java17extras</id>
+            <activation>
+                <jdk>[17,)</jdk>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <configuration>
+                            <links>
+                                <!-- Repeat these -->
+                                <link>https://docs.spring.io/spring-framework/docs/current/javadoc-api/</link>
+                                <link>https://docs.spring.io/spring-security/site/docs/current/api/</link>
+                                <link>https://docs.spring.io/spring-boot/docs/2.7.17/api/</link>
+                                <link>https://jakarta.ee/specifications/servlet/4.0/apidocs/</link>
+                                <link>https://cxf.apache.org/javadoc/latest-3.0.x/</link>
+                                <link>https://errorprone.info/api/latest/</link>
+                                <link>https://www.joda.org/joda-time/apidocs/</link>
+                            </links>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>ErrorProne</id>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.apache.maven.plugins</groupId>
+                            <artifactId>maven-compiler-plugin</artifactId>
+                            <executions>
+                                <execution>
+                                    <id>default-compile</id>
+                                    <configuration>
+                                        <compilerArgs>
+                                            <arg>-XDcompilePolicy=simple</arg>
+                                            <arg>--should-stop=ifError=FLOW</arg>
+                                            <!-- Options to EP must go in same arg. Ugh. -->
+                                            <arg>
+                                                -Xplugin:ErrorProne
+                                                <!-- Disable the MissingSummary check; we use an abbreviated
+                                                    documentation for getters, and its suggested replacement
+                                                    is terrible. -->
+                                                -Xep:MissingSummary:OFF
+                                            </arg>
+                                        </compilerArgs>
+                                        <annotationProcessorPaths>
+                                            <path>
+                                                <groupId>com.google.errorprone</groupId>
+                                                <artifactId>error_prone_core</artifactId>
+                                                <version>${error-prone.version}</version>
+                                            </path>
+                                            <!-- Other annotation processors go here.
 
-											If 'annotationProcessorPaths' is set, processors will no longer be
-											discovered on the regular -classpath; see also 'Using Error Prone
-											together with other annotation processors' below. -->
-										</annotationProcessorPaths>
-										<parameters>true</parameters>
-									</configuration>
-								</execution>
-								<execution>
-									<id>default-testCompile</id>
-									<configuration>
-										<compilerArgs>
-											<arg>-XDcompilePolicy=simple</arg>
-											<arg>--should-stop=ifError=FLOW</arg>
-											<!-- Options to EP must go in same arg. Ugh. -->
-											<arg>
-												-Xplugin:ErrorProne
-												<!-- Disable the MissingSummary check; we use an abbreviated
-													documentation for getters, and its suggested replacement
-													is terrible. -->
-												-Xep:MissingSummary:OFF
-											</arg>
-										</compilerArgs>
-										<annotationProcessorPaths>
-											<path>
-												<groupId>com.google.errorprone</groupId>
-												<artifactId>error_prone_core</artifactId>
-												<version>${error-prone.version}</version>
-											</path>
-											<!-- Other annotation processors go here.
+                                            If 'annotationProcessorPaths' is set, processors will no longer be
+                                            discovered on the regular -classpath; see also 'Using Error Prone
+                                            together with other annotation processors' below. -->
+                                        </annotationProcessorPaths>
+                                        <parameters>true</parameters>
+                                    </configuration>
+                                </execution>
+                                <execution>
+                                    <id>default-testCompile</id>
+                                    <configuration>
+                                        <compilerArgs>
+                                            <arg>-XDcompilePolicy=simple</arg>
+                                            <arg>--should-stop=ifError=FLOW</arg>
+                                            <!-- Options to EP must go in same arg. Ugh. -->
+                                            <arg>
+                                                -Xplugin:ErrorProne
+                                                <!-- Disable the MissingSummary check; we use an abbreviated
+                                                    documentation for getters, and its suggested replacement
+                                                    is terrible. -->
+                                                -Xep:MissingSummary:OFF
+                                            </arg>
+                                        </compilerArgs>
+                                        <annotationProcessorPaths>
+                                            <path>
+                                                <groupId>com.google.errorprone</groupId>
+                                                <artifactId>error_prone_core</artifactId>
+                                                <version>${error-prone.version}</version>
+                                            </path>
+                                            <!-- Other annotation processors go here.
 
-											If 'annotationProcessorPaths' is set, processors will no longer be
-											discovered on the regular -classpath; see also 'Using Error Prone
-											together with other annotation processors' below. -->
-										</annotationProcessorPaths>
-									</configuration>
-								</execution>
-							</executions>
-						</plugin>
-					</plugins>
-				</pluginManagement>
-				<plugins>
-					<plugin>
-						<!-- Explicit get of error_prone_core because of MDEP-830 -->
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-dependency-plugin</artifactId>
-						<executions>
-							<execution>
-								<id>fetch-error-prone</id>
-								<goals>
-									<goal>get</goal>
-								</goals>
-								<!-- This is NOT bound to a phase! -->
-								<configuration>
-									<groupId>com.google.errorprone</groupId>
-									<artifactId>error_prone_core</artifactId>
-									<version>${error-prone.version}</version>
-								</configuration>
-							</execution>
-						</executions>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-		<profile>
-			<id>only-eclipse</id>
-			<activation>
-				<property>
-					<name>m2e.version</name>
-				</property>
-			</activation>
-			<build>
-				<pluginManagement>
-					<plugins>
-						<!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself.-->
-						<plugin>
-							<groupId>org.eclipse.m2e</groupId>
-							<artifactId>lifecycle-mapping</artifactId>
-							<version>1.0.0</version>
-							<configuration>
-								<lifecycleMappingMetadata>
-									<pluginExecutions>
-										<pluginExecution>
-											<pluginExecutionFilter>
-												<groupId>org.commonjava.maven.plugins</groupId>
-												<artifactId>directory-maven-plugin</artifactId>
-												<versionRange>[0.1,)</versionRange>
-												<goals>
-													<goal>highest-basedir</goal>
-												</goals>
-											</pluginExecutionFilter>
-											<action>
-												<execute />
-											</action>
-										</pluginExecution>
-										<pluginExecution>
-											<pluginExecutionFilter>
-												<groupId>uk.co.automatictester</groupId>
-												<artifactId>truststore-maven-plugin</artifactId>
-												<versionRange>[2.0,)</versionRange>
-												<goals>
-													<goal>generate-truststore</goal>
-												</goals>
-											</pluginExecutionFilter>
-											<action>
-												<execute/>
-											</action>
-										</pluginExecution>
-										<pluginExecution>
-											<pluginExecutionFilter>
-												<groupId>org.apache.maven.plugins</groupId>
-												<artifactId>maven-antrun-plugin</artifactId>
-												<versionRange>[1.3,)</versionRange>
-												<goals>
-													<goal>run</goal>
-												</goals>
-											</pluginExecutionFilter>
-											<action>
-												<execute/>
-											</action>
-										</pluginExecution>
-									</pluginExecutions>
-								</lifecycleMappingMetadata>
-							</configuration>
-						</plugin>
-					</plugins>
-				</pluginManagement>
-			</build>
-		</profile>
-	</profiles>
+                                            If 'annotationProcessorPaths' is set, processors will no longer be
+                                            discovered on the regular -classpath; see also 'Using Error Prone
+                                            together with other annotation processors' below. -->
+                                        </annotationProcessorPaths>
+                                    </configuration>
+                                </execution>
+                            </executions>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+                <plugins>
+                    <plugin>
+                        <!-- Explicit get of error_prone_core because of MDEP-830 -->
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>fetch-error-prone</id>
+                                <goals>
+                                    <goal>get</goal>
+                                </goals>
+                                <!-- This is NOT bound to a phase! -->
+                                <configuration>
+                                    <groupId>com.google.errorprone</groupId>
+                                    <artifactId>error_prone_core</artifactId>
+                                    <version>${error-prone.version}</version>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>only-eclipse</id>
+            <activation>
+                <property>
+                    <name>m2e.version</name>
+                </property>
+            </activation>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself.-->
+                        <plugin>
+                            <groupId>org.eclipse.m2e</groupId>
+                            <artifactId>lifecycle-mapping</artifactId>
+                            <version>1.0.0</version>
+                            <configuration>
+                                <lifecycleMappingMetadata>
+                                    <pluginExecutions>
+                                        <pluginExecution>
+                                            <pluginExecutionFilter>
+                                                <groupId>org.commonjava.maven.plugins</groupId>
+                                                <artifactId>directory-maven-plugin</artifactId>
+                                                <versionRange>[0.1,)</versionRange>
+                                                <goals>
+                                                    <goal>highest-basedir</goal>
+                                                </goals>
+                                            </pluginExecutionFilter>
+                                            <action>
+                                                <execute />
+                                            </action>
+                                        </pluginExecution>
+                                        <pluginExecution>
+                                            <pluginExecutionFilter>
+                                                <groupId>uk.co.automatictester</groupId>
+                                                <artifactId>truststore-maven-plugin</artifactId>
+                                                <versionRange>[2.0,)</versionRange>
+                                                <goals>
+                                                    <goal>generate-truststore</goal>
+                                                </goals>
+                                            </pluginExecutionFilter>
+                                            <action>
+                                                <execute/>
+                                            </action>
+                                        </pluginExecution>
+                                        <pluginExecution>
+                                            <pluginExecutionFilter>
+                                                <groupId>org.apache.maven.plugins</groupId>
+                                                <artifactId>maven-antrun-plugin</artifactId>
+                                                <versionRange>[1.3,)</versionRange>
+                                                <goals>
+                                                    <goal>run</goal>
+                                                </goals>
+                                            </pluginExecutionFilter>
+                                            <action>
+                                                <execute/>
+                                            </action>
+                                        </pluginExecution>
+                                    </pluginExecutions>
+                                </lifecycleMappingMetadata>
+                            </configuration>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
+        </profile>
+    </profiles>
 </project>
