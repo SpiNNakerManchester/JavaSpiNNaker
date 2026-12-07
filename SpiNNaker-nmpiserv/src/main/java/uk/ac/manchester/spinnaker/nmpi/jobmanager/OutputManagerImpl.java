@@ -63,468 +63,480 @@ import uk.ac.manchester.spinnaker.nmpi.rest.UnicoreFileClient;
  */
 //TODO needs security; Role = OutputHandler
 public class OutputManagerImpl implements OutputManager {
-    /** Indicates that a file has been removed. */
-    private static final String PURGED_FILE = ".purged_";
+	/** Indicates that a file has been removed. */
+	private static final String PURGED_FILE = ".purged_";
 
-    /** The directory to store files in. */
-    @Value("${results.directory}")
-    private File resultsDirectory;
+	/**
+	 *  Maximum length of a file path to avoid too much regular expression
+	 *  processing, and avoid a DOS attack.
+	 */
+	private static final int MAX_FILE_PATH_LENGTH = 100000;
 
-    /** The URL of the server. */
-    private final URL baseServerUrl;
+	/** The directory to store files in. */
+	@Value("${results.directory}")
+	private File resultsDirectory;
 
-    /** The amount of time results should be kept, in milliseconds. */
-    private long timeToKeepResults;
+	/** The URL of the server. */
+	private final URL baseServerUrl;
 
-    /** Map of locks for files. */
-    private final Map<File, LockToken> synchronizers = new HashMap<>();
+	/** The amount of time results should be kept, in milliseconds. */
+	private long timeToKeepResults;
 
-    /** The logger. */
-    private static final Logger logger = getLogger(OutputManagerImpl.class);
+	/** Map of locks for files. */
+	private final Map<File, LockToken> synchronizers = new HashMap<>();
 
-    /**
-     * A lock token. Initially locked.
-     */
-    private static final class LockToken {
-        /** True if the token is locked. */
-        private boolean locked = true;
+	/** The logger. */
+	private static final Logger logger = getLogger(OutputManagerImpl.class);
 
-        /** True if the token is waiting for a lock. */
-        private boolean waiting = false;
+	/**
+	 * A lock token. Initially locked.
+	 */
+	private static final class LockToken {
+		/** True if the token is locked. */
+		private boolean locked = true;
 
-        /**
-         * Wait until the token is unlocked.
-         */
-        private synchronized void waitForUnlock() {
-            waiting = true;
+		/** True if the token is waiting for a lock. */
+		private boolean waiting = false;
 
-            // Wait until unlocked
-            while (locked) {
-                waitfor(this);
-            }
+		/**
+		 * Wait until the token is unlocked.
+		 */
+		private synchronized void waitForUnlock() {
+			waiting = true;
 
-            // Now lock again
-            locked = true;
-            waiting = false;
-        }
+			// Wait until unlocked
+			while (locked) {
+				waitfor(this);
+			}
 
-        /**
-         * Unlock the token.
-         *
-         * @return True if the token is waiting again.
-         */
-        private synchronized boolean unlock() {
-            locked = false;
-            notifyAll();
-            return waiting;
-        }
-    }
+			// Now lock again
+			locked = true;
+			waiting = false;
+		}
 
-    /**
-     * A class to lock a job.
-     */
-    private class JobLock implements AutoCloseable {
-        /** The directory being locked by this token. */
-        private File dir;
+		/**
+		 * Unlock the token.
+		 *
+		 * @return True if the token is waiting again.
+		 */
+		private synchronized boolean unlock() {
+			locked = false;
+			notifyAll();
+			return waiting;
+		}
+	}
 
-        /**
-         * Create a new lock for a directory.
-         *
-         * @param dir
-         *            The directory to lock
-         */
-        JobLock(final File dir) {
-            this.dir = dir;
+	/**
+	 * A class to lock a job.
+	 */
+	private class JobLock implements AutoCloseable {
+		/** The directory being locked by this token. */
+		private File dir;
 
-            LockToken lock;
-            synchronized (synchronizers) {
-                if (!synchronizers.containsKey(dir)) {
-                    // Constructed pre-locked
-                    synchronizers.put(dir, new LockToken());
-                    return;
-                }
-                lock = synchronizers.get(dir);
-            }
+		/**
+		 * Create a new lock for a directory.
+		 *
+		 * @param dir
+		 *            The directory to lock
+		 */
+		JobLock(final File dir) {
+			this.dir = dir;
 
-            lock.waitForUnlock();
-        }
+			LockToken lock;
+			synchronized (synchronizers) {
+				if (!synchronizers.containsKey(dir)) {
+					// Constructed pre-locked
+					synchronizers.put(dir, new LockToken());
+					return;
+				}
+				lock = synchronizers.get(dir);
+			}
 
-        @Override
-        public void close() {
-            synchronized (synchronizers) {
-                final var lock = synchronizers.get(dir);
-                if (!lock.unlock()) {
-                    synchronizers.remove(dir);
-                }
-            }
-        }
-    }
+			lock.waitForUnlock();
+		}
 
-    /**
-     * Instantiate the output manager.
-     *
-     * @param baseServerUrl
-     *            The base URL of the overall service, used when generating
-     *            internal URLs.
-     */
-    public OutputManagerImpl(final URL baseServerUrl) {
-        this.baseServerUrl = baseServerUrl;
-    }
+		@Override
+		public void close() {
+			synchronized (synchronizers) {
+				final var lock = synchronizers.get(dir);
+				if (!lock.unlock()) {
+					synchronizers.remove(dir);
+				}
+			}
+		}
+	}
 
-    /**
-     * Set the number of days after a job has finished to keep results.
-     *
-     * @param nDaysToKeepResults
-     *            The number of days to keep the results
-     */
-    @Value("${results.purge.days}")
-    void setPurgeTimeout(final long nDaysToKeepResults) {
-        timeToKeepResults = MILLISECONDS.convert(nDaysToKeepResults, DAYS);
-    }
+	/**
+	 * Instantiate the output manager.
+	 *
+	 * @param baseServerUrl
+	 *            The base URL of the overall service, used when generating
+	 *            internal URLs.
+	 */
+	public OutputManagerImpl(final URL baseServerUrl) {
+		this.baseServerUrl = baseServerUrl;
+	}
 
-    /** Periodic execution engine. */
-    private final ScheduledExecutorService scheduler = newScheduledThreadPool(
-            1);
+	/**
+	 * Set the number of days after a job has finished to keep results.
+	 *
+	 * @param nDaysToKeepResults
+	 *            The number of days to keep the results
+	 */
+	@Value("${results.purge.days}")
+	void setPurgeTimeout(final long nDaysToKeepResults) {
+		timeToKeepResults = MILLISECONDS.convert(nDaysToKeepResults, DAYS);
+	}
 
-    /**
-     * Arrange for old output to be purged once per day.
-     */
-    @PostConstruct
-    private void initPurgeScheduler() {
-        scheduler.scheduleAtFixedRate(this::removeOldFiles, 0, 1, DAYS);
-    }
+	/** Periodic execution engine. */
+	private final ScheduledExecutorService scheduler = newScheduledThreadPool(
+			1);
 
-    /**
-     * Stop the scheduler running jobs.
-     */
-    @PreDestroy
-    private void stopPurgeScheduler() {
-        scheduler.shutdown();
-    }
+	/**
+	 * Arrange for old output to be purged once per day.
+	 */
+	@PostConstruct
+	private void initPurgeScheduler() {
+		scheduler.scheduleAtFixedRate(this::removeOldFiles, 0, 1, DAYS);
+	}
 
-    /**
-     * Get the project directory for a given project.
-     *
-     * @param projectId
-     *            The id of the project
-     * @return The directory of the project
-     */
-    private File getProjectDirectory(final String projectId) {
-        if (isNull(projectId) || projectId.isEmpty()
-                || projectId.endsWith("/")) {
-            throw new IllegalArgumentException("bad projectId");
-        }
-        final var name = new File(projectId).getName();
-        if (name.equals(".") || name.equals("..") || name.isEmpty()) {
-            throw new IllegalArgumentException("bad projectId");
-        }
-        var file = new File(resultsDirectory, name).getAbsoluteFile();
-        JobManager.checkFileIsInFolder(resultsDirectory, file);
-        return file;
-    }
+	/**
+	 * Stop the scheduler running jobs.
+	 */
+	@PreDestroy
+	private void stopPurgeScheduler() {
+		scheduler.shutdown();
+	}
 
-    /**
-     * Adds outputs to be hosted for a given id, returning a matching list of
-     * URLs on which the files are hosted.
-     *
-     * @param projectId
-     *            The id of the project
-     * @param id
-     *            The id of the job
-     * @param baseDirectory
-     *            The root directory containing all the files
-     * @param outputs
-     *            The files to add
-     * @return A list of DataItem instances for adding to the job
-     * @throws IOException
-     *            If anything goes wrong.
-     */
-    List<DataItem> addOutputs(final String projectId, final int id,
-            final File baseDirectory, final Collection<File> outputs)
-            throws IOException {
-        if (isNull(outputs)) {
-            return null;
-        }
+	/**
+	 * Get the project directory for a given project.
+	 *
+	 * @param projectId
+	 *            The id of the project
+	 * @return The directory of the project
+	 */
+	private File getProjectDirectory(final String projectId) {
+		if (isNull(projectId) || projectId.isEmpty()
+				|| projectId.endsWith("/")) {
+			throw new IllegalArgumentException("bad projectId");
+		}
+		final var name = new File(projectId).getName();
+		if (name.equals(".") || name.equals("..") || name.isEmpty()) {
+			throw new IllegalArgumentException("bad projectId");
+		}
+		var file = new File(resultsDirectory, name).getAbsoluteFile();
+		JobManager.checkFileIsInFolder(resultsDirectory, file);
+		return file;
+	}
 
-        final var pId = new File(projectId).getName();
-        final int pathStart = baseDirectory.getAbsolutePath().length();
-        final var projectDirectory = getProjectDirectory(projectId);
-        final var idDirectory = new File(projectDirectory, String.valueOf(id));
+	/**
+	 * Adds outputs to be hosted for a given id, returning a matching list of
+	 * URLs on which the files are hosted.
+	 *
+	 * @param projectId
+	 *            The id of the project
+	 * @param id
+	 *            The id of the job
+	 * @param baseDirectory
+	 *            The root directory containing all the files
+	 * @param outputs
+	 *            The files to add
+	 * @return A list of DataItem instances for adding to the job
+	 * @throws IOException
+	 *            If anything goes wrong.
+	 */
+	List<DataItem> addOutputs(final String projectId, final int id,
+			final File baseDirectory, final Collection<File> outputs)
+			throws IOException {
+		if (isNull(outputs)) {
+			return null;
+		}
 
-        try (var op = new JobLock(idDirectory)) {
-            final var outputData = new ArrayList<DataItem>();
-            for (final var output : outputs) {
-                JobManager.checkFileIsInFolder(baseDirectory, output);
+		final var pId = new File(projectId).getName();
+		final int pathStart = baseDirectory.getAbsolutePath().length();
+		final var projectDirectory = getProjectDirectory(projectId);
+		final var idDirectory = new File(projectDirectory, String.valueOf(id));
 
-                var outputPath = output.getAbsolutePath()
-                        .substring(pathStart).replace('\\', '/');
-                if (outputPath.startsWith("/")) {
-                    outputPath = outputPath.substring(1);
-                }
+		try (var op = new JobLock(idDirectory)) {
+			final var outputData = new ArrayList<DataItem>();
+			for (final var output : outputs) {
+				JobManager.checkFileIsInFolder(baseDirectory, output);
 
-                final var newOutput = new File(idDirectory, outputPath);
-                JobManager.checkFileIsInFolder(idDirectory, newOutput);
-                JobManager.checkFileIsInFolder(idDirectory,
-                        newOutput.getParentFile());
-                newOutput.getParentFile().mkdirs();
-                if (newOutput.exists()) {
-                    if (!newOutput.delete()) {
-                        logger.warn("Could not delete existing file {};"
-                                + " new file will not be used!", newOutput);
-                    } else {
-                        logger.warn("Overwriting existing file {}", newOutput);
-                    }
-                }
-                if (!newOutput.exists()) {
-                    move(output.toPath(), newOutput.toPath());
-                }
-                final var outputUrl =
-                        UriBuilder.fromUri(baseServerUrl.toString())
-                        .path("output").path(pId).path(String.valueOf(id))
-                        .path(outputPath)
-                        .build();
-                outputData.add(new DataItem(
-                        outputUrl.toURL().toExternalForm()));
-                logger.debug("New output {} mapped to {}",
-                        newOutput, outputUrl);
-            }
+				var outputPath = output.getAbsolutePath()
+						.substring(pathStart).replace('\\', '/');
+				if (outputPath.startsWith("/")) {
+					outputPath = outputPath.substring(1);
+				}
 
-            return outputData;
-        }
-    }
+				final var newOutput = new File(idDirectory, outputPath);
+				JobManager.checkFileIsInFolder(idDirectory, newOutput);
+				JobManager.checkFileIsInFolder(idDirectory,
+						newOutput.getParentFile());
+				newOutput.getParentFile().mkdirs();
+				if (newOutput.exists()) {
+					if (!newOutput.delete()) {
+						logger.warn("Could not delete existing file {};"
+								+ " new file will not be used!", newOutput);
+					} else {
+						logger.warn("Overwriting existing file {}", newOutput);
+					}
+				}
+				if (!newOutput.exists()) {
+					move(output.toPath(), newOutput.toPath());
+				}
+				final var outputUrl =
+						UriBuilder.fromUri(baseServerUrl.toString())
+						.path("output").path(pId).path(String.valueOf(id))
+						.path(outputPath)
+						.build();
+				outputData.add(new DataItem(
+						outputUrl.toURL().toExternalForm()));
+				logger.debug("New output {} mapped to {}",
+						newOutput, outputUrl);
+			}
 
-    /**
-     * Get a file as a response to a query.
-     *
-     * @param idDirectory
-     *            The directory of the project
-     * @param filename
-     *            The name of the file to be stored
-     * @param download
-     *            True if the content type should be set to guarantee that the
-     *            file is downloaded, False to attempt to guess the content type
-     * @return The response
-     */
-    private Response getResultFile(final File idDirectory,
-            final String filename, final boolean download) {
-        final var resultFile = new File(idDirectory, filename);
-        final var purgeFile = getPurgeFile(idDirectory);
-        JobManager.checkFileIsInFolder(idDirectory, resultFile);
+			return outputData;
+		}
+	}
 
-        try (var op = new JobLock(idDirectory)) {
-            if (purgeFile.exists()) {
-                logger.debug("{} was purged", idDirectory);
-                return status(NOT_FOUND).entity("Results from job "
-                        + idDirectory.getName() + " have been removed")
-                        .build();
-            }
+	/**
+	 * Get a file as a response to a query.
+	 *
+	 * @param idDirectory
+	 *            The directory of the project
+	 * @param filename
+	 *            The name of the file to be stored
+	 * @param download
+	 *            True if the content type should be set to guarantee that the
+	 *            file is downloaded, False to attempt to guess the content type
+	 * @return The response
+	 */
+	private Response getResultFile(final File idDirectory,
+			final String filename, final boolean download) {
+		final var resultFile = new File(idDirectory, filename);
+		final var purgeFile = getPurgeFile(idDirectory);
+		JobManager.checkFileIsInFolder(idDirectory, resultFile);
 
-            if (!resultFile.canRead()) {
-                logger.debug("{} was not found", resultFile);
-                return status(NOT_FOUND).build();
-            }
+		try (var op = new JobLock(idDirectory)) {
+			if (purgeFile.exists()) {
+				logger.debug("{} was purged", idDirectory);
+				return status(NOT_FOUND).entity("Results from job "
+						+ idDirectory.getName() + " have been removed")
+						.build();
+			}
 
-            try {
-                if (!download) {
-                    final var contentType =
-                            probeContentType(resultFile.toPath());
-                    if (nonNull(contentType)) {
-                        logger.debug("File has content type {}", contentType);
-                        return ok(resultFile, contentType).build();
-                    }
-                }
-            } catch (final IOException e) {
-                logger.debug("Content type of {} could not be determined",
-                        resultFile, e);
-            }
+			if (!resultFile.canRead()) {
+				logger.debug("{} was not found", resultFile);
+				return status(NOT_FOUND).build();
+			}
 
-            return ok(resultFile).header("Content-Disposition",
-                    "attachment; filename=" + filename).build();
-        }
-    }
+			try {
+				if (!download) {
+					final var contentType =
+							probeContentType(resultFile.toPath());
+					if (nonNull(contentType)) {
+						logger.debug("File has content type {}", contentType);
+						return ok(resultFile, contentType).build();
+					}
+				}
+			} catch (final IOException e) {
+				logger.debug("Content type of {} could not be determined",
+						resultFile, e);
+			}
 
-    /**
-     * Get the file that marks a directory as purged.
-     *
-     * @param directory
-     *            The directory to find the file in
-     * @return The purge marker file
-     */
-    private File getPurgeFile(final File directory) {
-        var file = new File(resultsDirectory,
-                PURGED_FILE + directory.getName());
-        JobManager.checkFileIsInFolder(resultsDirectory, file);
-        return file;
-    }
+			return ok(resultFile).header("Content-Disposition",
+					"attachment; filename=" + filename).build();
+		}
+	}
 
-    @Override
-    public Response getResultFile(final String projectId, final int id,
-            final String filename, final boolean download) {
-        logger.debug("Retrieving {} from {}/{}", filename, projectId, id);
-        final var projectDirectory = getProjectDirectory(projectId);
-        final var idDirectory = new File(projectDirectory, String.valueOf(id));
-        return getResultFile(idDirectory, filename, download);
-    }
+	/**
+	 * Get the file that marks a directory as purged.
+	 *
+	 * @param directory
+	 *            The directory to find the file in
+	 * @return The purge marker file
+	 */
+	private File getPurgeFile(final File directory) {
+		var file = new File(resultsDirectory,
+				PURGED_FILE + directory.getName());
+		JobManager.checkFileIsInFolder(resultsDirectory, file);
+		return file;
+	}
 
-    @Override
-    public Response getResultFile(final int id, final String filename,
-            final boolean download) {
-        logger.debug("Retrieving {} from {}", filename, id);
-        final var idDirectory = getProjectDirectory(String.valueOf(id));
-        return getResultFile(idDirectory, filename, download);
-    }
+	@Override
+	public Response getResultFile(final String projectId, final int id,
+			final String filename, final boolean download) {
+		logger.debug("Retrieving {} from {}/{}", filename, projectId, id);
+		final var projectDirectory = getProjectDirectory(projectId);
+		final var idDirectory = new File(projectDirectory, String.valueOf(id));
+		return getResultFile(idDirectory, filename, download);
+	}
 
-    /**
-     * Upload files in recursive subdirectories to UniCore.
-     *
-     * @param authHeader
-     *            The authentication to use
-     * @param directory
-     *            The directory to start from
-     * @param fileManager
-     *            The UniCore client
-     * @param storageId
-     *            The id of the UniCore storage
-     * @param filePath
-     *            The path in the UniCore storage to upload to
-     * @throws IOException
-     *             If something goes wrong
-     */
-    private void recursivelyUploadFiles(final String authHeader,
-            final File directory,
-            final UnicoreFileClient fileManager, final String storageId,
-            final String filePath) throws IOException {
-        final var files = directory.listFiles();
-        if (isNull(files)) {
-            return;
-        }
-        for (final var file : files) {
-            if (file.getName().equals(".") || file.getName().equals("..")
-                    || file.getName().isEmpty()) {
-                continue;
-            }
-            final var uploadFileName = filePath + "/" + file.getName();
-            if (file.isDirectory()) {
-                recursivelyUploadFiles(authHeader, file, fileManager, storageId,
-                        uploadFileName);
-                continue;
-            }
-            if (!file.isFile()) {
-                continue;
-            }
-            try (var input = new FileInputStream(file)) {
-                fileManager.upload(authHeader, storageId, uploadFileName,
-                        input);
-            } catch (final WebApplicationException e) {
-                throw new IOException("Error uploading file to " + storageId
-                        + "/" + uploadFileName, e);
-            } catch (final FileNotFoundException e) {
-                // Ignore files which vanish.
-            }
-        }
-    }
+	@Override
+	public Response getResultFile(final int id, final String filename,
+			final boolean download) {
+		logger.debug("Retrieving {} from {}", filename, id);
+		final var idDirectory = getProjectDirectory(String.valueOf(id));
+		return getResultFile(idDirectory, filename, download);
+	}
 
-    @Override
-    public Response uploadResultsToHPCServer(final String projectId,
-            final int id, final String serverUrl, final String storageId,
-            final String filePath, final String userId, final String token) {
-        final var projectDir = getProjectDirectory(projectId);
-        final var idDirectory =    new File(projectDir, String.valueOf(id));
-        JobManager.checkFileIsInFolder(projectDir, idDirectory);
-        if (!idDirectory.canRead()) {
-            logger.debug("{} was not found", idDirectory);
-            return status(NOT_FOUND).build();
-        }
+	/**
+	 * Upload files in recursive subdirectories to UniCore.
+	 *
+	 * @param authHeader
+	 *            The authentication to use
+	 * @param directory
+	 *            The directory to start from
+	 * @param fileManager
+	 *            The UniCore client
+	 * @param storageId
+	 *            The id of the UniCore storage
+	 * @param filePath
+	 *            The path in the UniCore storage to upload to
+	 * @throws IOException
+	 *             If something goes wrong
+	 */
+	private void recursivelyUploadFiles(final String authHeader,
+			final File directory,
+			final UnicoreFileClient fileManager, final String storageId,
+			final String filePath) throws IOException {
+		final var files = directory.listFiles();
+		if (isNull(files)) {
+			return;
+		}
+		for (final var file : files) {
+			if (file.getName().equals(".") || file.getName().equals("..")
+					|| file.getName().isEmpty()) {
+				continue;
+			}
+			final var uploadFileName = filePath + "/" + file.getName();
+			if (file.isDirectory()) {
+				recursivelyUploadFiles(authHeader, file, fileManager, storageId,
+						uploadFileName);
+				continue;
+			}
+			if (!file.isFile()) {
+				continue;
+			}
+			try (var input = new FileInputStream(file)) {
+				fileManager.upload(authHeader, storageId, uploadFileName,
+						input);
+			} catch (final WebApplicationException e) {
+				throw new IOException("Error uploading file to " + storageId
+						+ "/" + uploadFileName, e);
+			} catch (final FileNotFoundException e) {
+				// Ignore files which vanish.
+			}
+		}
+	}
 
-        try {
-            final var authHeader = "Bearer: " + token;
-            final var fileClient = UnicoreFileClient.createClient(serverUrl);
-            try (var op = new JobLock(idDirectory)) {
-                recursivelyUploadFiles(authHeader, idDirectory, fileClient,
-                        storageId, filePath.replaceAll("/+$", ""));
-            }
-        } catch (final MalformedURLException e) {
-            logger.error("bad user-supplied URL", e);
-            return status(BAD_REQUEST)
-                    .entity("The URL specified was malformed").build();
-        } catch (final Throwable e) {
-            logger.error("failure in upload", e);
-            return serverError()
-                    .entity("General error reading or uploading a file")
-                    .build();
-        }
+	@Override
+	public Response uploadResultsToHPCServer(final String projectId,
+			final int id, final String serverUrl, final String storageId,
+			final String filePath, final String userId, final String token) {
+		final var projectDir = getProjectDirectory(projectId);
+		final var idDirectory =	new File(projectDir, String.valueOf(id));
+		JobManager.checkFileIsInFolder(projectDir, idDirectory);
+		if (!idDirectory.canRead()) {
+			logger.debug("{} was not found", idDirectory);
+			return status(NOT_FOUND).build();
+		}
 
-        return ok("ok").build();
-    }
+		if (filePath.length() > MAX_FILE_PATH_LENGTH) {
+			logger.error("filePath too long");
+			return status(BAD_REQUEST)
+					.entity("The file path specified was too long").build();
+		}
 
-    /**
-     * Recursively remove a directory.
-     *
-     * @param directory
-     *            The directory to remove
-     */
-    private void removeDirectory(final File directory) {
-        for (final var file : directory.listFiles()) {
-            if (file.isDirectory()) {
-                removeDirectory(file);
-            } else {
-                file.delete();
-            }
-        }
-        directory.delete();
-    }
+		try {
+			final var authHeader = "Bearer: " + token;
+			final var fileClient = UnicoreFileClient.createClient(serverUrl);
+			try (var op = new JobLock(idDirectory)) {
+				recursivelyUploadFiles(authHeader, idDirectory, fileClient,
+						storageId, filePath.replaceAll("/+$", ""));
+			}
+		} catch (final MalformedURLException e) {
+			logger.error("bad user-supplied URL", e);
+			return status(BAD_REQUEST)
+					.entity("The URL specified was malformed").build();
+		} catch (final Throwable e) {
+			logger.error("failure in upload", e);
+			return serverError()
+					.entity("General error reading or uploading a file")
+					.build();
+		}
 
-    /**
-     * Remove files that are deemed to have expired.
-     */
-    private void removeOldFiles() {
-        final long startTime = currentTimeMillis();
-        for (final var projectDirectory : resultsDirectory.listFiles()) {
-            if (projectDirectory.isDirectory()
-                    && removeOldProjectDirectoryContents(startTime,
-                            projectDirectory)) {
-                logger.info("No more outputs for project {}",
-                        projectDirectory.getName());
-                projectDirectory.delete();
-            }
-        }
-    }
+		return ok("ok").build();
+	}
 
-    /**
-     * Remove project contents that are deemed to have expired.
-     *
-     * @param startTime
-     *            The current time being considered
-     * @param projectDirectory
-     *            The directory containing the project files
-     * @return True if every job in the project has been removed
-     */
-    private boolean removeOldProjectDirectoryContents(final long startTime,
-            final File projectDirectory) {
-        boolean allJobsRemoved = true;
-        for (final var jobDirectory : projectDirectory.listFiles()) {
-            logger.debug("Determining whether to remove {} "
-                    + "which is {}ms old of {}", jobDirectory,
-                    startTime - jobDirectory.lastModified(),
-                    timeToKeepResults);
-            if (jobDirectory.isDirectory() && ((startTime
-                    - jobDirectory.lastModified()) > timeToKeepResults)) {
-                logger.info("Removing results for job {}",
-                        jobDirectory.getName());
-                try (var op = new JobLock(jobDirectory)) {
-                    removeDirectory(jobDirectory);
-                }
+	/**
+	 * Recursively remove a directory.
+	 *
+	 * @param directory
+	 *            The directory to remove
+	 */
+	private void removeDirectory(final File directory) {
+		for (final var file : directory.listFiles()) {
+			if (file.isDirectory()) {
+				removeDirectory(file);
+			} else {
+				file.delete();
+			}
+		}
+		directory.delete();
+	}
 
-                try (var purgedFileWriter =
-                        new PrintWriter(getPurgeFile(jobDirectory))) {
-                    purgedFileWriter.println(currentTimeMillis());
-                } catch (final IOException e) {
-                    logger.error("Error writing purge file", e);
-                }
-            } else {
-                allJobsRemoved = false;
-            }
-        }
-        return allJobsRemoved;
-    }
+	/**
+	 * Remove files that are deemed to have expired.
+	 */
+	private void removeOldFiles() {
+		final long startTime = currentTimeMillis();
+		for (final var projectDirectory : resultsDirectory.listFiles()) {
+			if (projectDirectory.isDirectory()
+					&& removeOldProjectDirectoryContents(startTime,
+							projectDirectory)) {
+				logger.info("No more outputs for project {}",
+						projectDirectory.getName());
+				projectDirectory.delete();
+			}
+		}
+	}
+
+	/**
+	 * Remove project contents that are deemed to have expired.
+	 *
+	 * @param startTime
+	 *            The current time being considered
+	 * @param projectDirectory
+	 *            The directory containing the project files
+	 * @return True if every job in the project has been removed
+	 */
+	private boolean removeOldProjectDirectoryContents(final long startTime,
+			final File projectDirectory) {
+		boolean allJobsRemoved = true;
+		for (final var jobDirectory : projectDirectory.listFiles()) {
+			logger.debug("Determining whether to remove {} "
+					+ "which is {}ms old of {}", jobDirectory,
+					startTime - jobDirectory.lastModified(),
+					timeToKeepResults);
+			if (jobDirectory.isDirectory() && ((startTime
+					- jobDirectory.lastModified()) > timeToKeepResults)) {
+				logger.info("Removing results for job {}",
+						jobDirectory.getName());
+				try (var op = new JobLock(jobDirectory)) {
+					removeDirectory(jobDirectory);
+				}
+
+				try (var purgedFileWriter =
+						new PrintWriter(getPurgeFile(jobDirectory))) {
+					purgedFileWriter.println(currentTimeMillis());
+				} catch (final IOException e) {
+					logger.error("Error writing purge file", e);
+				}
+			} else {
+				allJobsRemoved = false;
+			}
+		}
+		return allJobsRemoved;
+	}
 }
