@@ -32,25 +32,25 @@
 <a class="jxr_linenumber" name="L24" href="#L24">24</a>  <em class="jxr_javadoccomment"> */</em>
 <a class="jxr_linenumber" name="L25" href="#L25">25</a>  @UsedInJavadocOnly(SCPCommand.<strong class="jxr_keyword">class</strong>)
 <a class="jxr_linenumber" name="L26" href="#L26">26</a>  enum <a name="BMPInfo" href="../../../../../../uk/ac/manchester/spinnaker/messages/bmp/BMPInfo.html#BMPInfo">BMPInfo</a> {
-<a class="jxr_linenumber" name="L27" href="#L27">27</a>  	<em class="jxr_javadoccomment">/** Serial flash information. */</em>
-<a class="jxr_linenumber" name="L28" href="#L28">28</a>  	SERIAL(0),
-<a class="jxr_linenumber" name="L29" href="#L29">29</a>  	<em class="jxr_javadoccomment">/** Data read from EEPROM. {@code ee_data_t} contents. */</em>
-<a class="jxr_linenumber" name="L30" href="#L30">30</a>  	EE_BUF(1),
-<a class="jxr_linenumber" name="L31" href="#L31">31</a>  	<em class="jxr_javadoccomment">/** CAN status information. */</em>
-<a class="jxr_linenumber" name="L32" href="#L32">32</a>  	CAN_STATUS(2),
-<a class="jxr_linenumber" name="L33" href="#L33">33</a>  	<em class="jxr_javadoccomment">/** Board status information. */</em>
-<a class="jxr_linenumber" name="L34" href="#L34">34</a>  	BOARD_STATUS(3),
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>  	<em class="jxr_javadoccomment">/** IP Address. */</em>
-<a class="jxr_linenumber" name="L36" href="#L36">36</a>  	IP_ADDR(4),
-<a class="jxr_linenumber" name="L37" href="#L37">37</a>  	<em class="jxr_javadoccomment">/** Uninitialised vector. 8 words, from {@code uni_vec}. */</em>
-<a class="jxr_linenumber" name="L38" href="#L38">38</a>  	UNINIT_VEC(5);
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>      <em class="jxr_javadoccomment">/** Serial flash information. */</em>
+<a class="jxr_linenumber" name="L28" href="#L28">28</a>      SERIAL(0),
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>      <em class="jxr_javadoccomment">/** Data read from EEPROM. {@code ee_data_t} contents. */</em>
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>      EE_BUF(1),
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>      <em class="jxr_javadoccomment">/** CAN status information. */</em>
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>      CAN_STATUS(2),
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>      <em class="jxr_javadoccomment">/** Board status information. */</em>
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>      BOARD_STATUS(3),
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>      <em class="jxr_javadoccomment">/** IP Address. */</em>
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>      IP_ADDR(4),
+<a class="jxr_linenumber" name="L37" href="#L37">37</a>      <em class="jxr_javadoccomment">/** Uninitialised vector. 8 words, from {@code uni_vec}. */</em>
+<a class="jxr_linenumber" name="L38" href="#L38">38</a>      UNINIT_VEC(5);
 <a class="jxr_linenumber" name="L39" href="#L39">39</a>  
-<a class="jxr_linenumber" name="L40" href="#L40">40</a>  	<em class="jxr_javadoccomment">/** The raw BMP value. */</em>
-<a class="jxr_linenumber" name="L41" href="#L41">41</a>  	<strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> byte value;
+<a class="jxr_linenumber" name="L40" href="#L40">40</a>      <em class="jxr_javadoccomment">/** The raw BMP value. */</em>
+<a class="jxr_linenumber" name="L41" href="#L41">41</a>      <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> byte value;
 <a class="jxr_linenumber" name="L42" href="#L42">42</a>  
-<a class="jxr_linenumber" name="L43" href="#L43">43</a>  	BMPInfo(<strong class="jxr_keyword">int</strong> value) {
-<a class="jxr_linenumber" name="L44" href="#L44">44</a>  		<strong class="jxr_keyword">this</strong>.value = (byte) value;
-<a class="jxr_linenumber" name="L45" href="#L45">45</a>  	}
+<a class="jxr_linenumber" name="L43" href="#L43">43</a>      <a name="BMPInfo" href="../../../../../../uk/ac/manchester/spinnaker/messages/bmp/BMPInfo.html#BMPInfo">BMPInfo</a>(<strong class="jxr_keyword">int</strong> value) {
+<a class="jxr_linenumber" name="L44" href="#L44">44</a>          <strong class="jxr_keyword">this</strong>.value = (byte) value;
+<a class="jxr_linenumber" name="L45" href="#L45">45</a>      }
 <a class="jxr_linenumber" name="L46" href="#L46">46</a>  }
 </pre>
 <hr/>

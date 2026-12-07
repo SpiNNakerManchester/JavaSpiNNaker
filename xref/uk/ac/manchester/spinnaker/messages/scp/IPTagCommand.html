@@ -25,23 +25,23 @@
 <a class="jxr_linenumber" name="L17" href="#L17">17</a>  
 <a class="jxr_linenumber" name="L18" href="#L18">18</a>  <em class="jxr_javadoccomment">/** SCP IP tag Commands. For {@code cmd_iptag()} in {@code scamp-cmd.c}. */</em>
 <a class="jxr_linenumber" name="L19" href="#L19">19</a>  enum <a name="IPTagCommand" href="../../../../../../uk/ac/manchester/spinnaker/messages/scp/IPTagCommand.html#IPTagCommand">IPTagCommand</a> {
-<a class="jxr_linenumber" name="L20" href="#L20">20</a>  	<em class="jxr_javadoccomment">/** Create. */</em>
-<a class="jxr_linenumber" name="L21" href="#L21">21</a>  	NEW(0),
-<a class="jxr_linenumber" name="L22" href="#L22">22</a>  	<em class="jxr_javadoccomment">/** Update. */</em>
-<a class="jxr_linenumber" name="L23" href="#L23">23</a>  	SET(1),
-<a class="jxr_linenumber" name="L24" href="#L24">24</a>  	<em class="jxr_javadoccomment">/** Fetch. */</em>
-<a class="jxr_linenumber" name="L25" href="#L25">25</a>  	GET(2),
-<a class="jxr_linenumber" name="L26" href="#L26">26</a>  	<em class="jxr_javadoccomment">/** Delete. */</em>
-<a class="jxr_linenumber" name="L27" href="#L27">27</a>  	CLR(3),
-<a class="jxr_linenumber" name="L28" href="#L28">28</a>  	<em class="jxr_javadoccomment">/** Update Meta. */</em>
-<a class="jxr_linenumber" name="L29" href="#L29">29</a>  	TTO(4);
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>      <em class="jxr_javadoccomment">/** Create. */</em>
+<a class="jxr_linenumber" name="L21" href="#L21">21</a>      NEW(0),
+<a class="jxr_linenumber" name="L22" href="#L22">22</a>      <em class="jxr_javadoccomment">/** Update. */</em>
+<a class="jxr_linenumber" name="L23" href="#L23">23</a>      SET(1),
+<a class="jxr_linenumber" name="L24" href="#L24">24</a>      <em class="jxr_javadoccomment">/** Fetch. */</em>
+<a class="jxr_linenumber" name="L25" href="#L25">25</a>      GET(2),
+<a class="jxr_linenumber" name="L26" href="#L26">26</a>      <em class="jxr_javadoccomment">/** Delete. */</em>
+<a class="jxr_linenumber" name="L27" href="#L27">27</a>      CLR(3),
+<a class="jxr_linenumber" name="L28" href="#L28">28</a>      <em class="jxr_javadoccomment">/** Update Meta. */</em>
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>      TTO(4);
 <a class="jxr_linenumber" name="L30" href="#L30">30</a>  
-<a class="jxr_linenumber" name="L31" href="#L31">31</a>  	<em class="jxr_javadoccomment">/** The SCAMP-encoded value. */</em>
-<a class="jxr_linenumber" name="L32" href="#L32">32</a>  	<strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> byte value;
+<a class="jxr_linenumber" name="L31" href="#L31">31</a>      <em class="jxr_javadoccomment">/** The SCAMP-encoded value. */</em>
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>      <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> byte value;
 <a class="jxr_linenumber" name="L33" href="#L33">33</a>  
-<a class="jxr_linenumber" name="L34" href="#L34">34</a>  	IPTagCommand(<strong class="jxr_keyword">int</strong> value) {
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>  		<strong class="jxr_keyword">this</strong>.value = (byte) value;
-<a class="jxr_linenumber" name="L36" href="#L36">36</a>  	}
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>      <a name="IPTagCommand" href="../../../../../../uk/ac/manchester/spinnaker/messages/scp/IPTagCommand.html#IPTagCommand">IPTagCommand</a>(<strong class="jxr_keyword">int</strong> value) {
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>          <strong class="jxr_keyword">this</strong>.value = (byte) value;
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>      }
 <a class="jxr_linenumber" name="L37" href="#L37">37</a>  }
 </pre>
 <hr/>

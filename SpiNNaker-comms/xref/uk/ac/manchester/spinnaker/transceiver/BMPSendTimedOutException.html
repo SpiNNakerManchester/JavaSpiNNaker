@@ -34,14 +34,14 @@
 <a class="jxr_linenumber" name="L26" href="#L26">26</a>  <em class="jxr_javadoccomment"> * Indicates that message sending to a BMP timed out.</em>
 <a class="jxr_linenumber" name="L27" href="#L27">27</a>  <em class="jxr_javadoccomment"> */</em>
 <a class="jxr_linenumber" name="L28" href="#L28">28</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">class</strong> <a name="BMPSendTimedOutException" href="../../../../../uk/ac/manchester/spinnaker/transceiver/BMPSendTimedOutException.html#BMPSendTimedOutException">BMPSendTimedOutException</a>
-<a class="jxr_linenumber" name="L29" href="#L29">29</a>  		<strong class="jxr_keyword">extends</strong> SocketTimeoutException {
-<a class="jxr_linenumber" name="L30" href="#L30">30</a>  	<strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">long</strong> serialVersionUID = 1660563278795501381L;
+<a class="jxr_linenumber" name="L29" href="#L29">29</a>          <strong class="jxr_keyword">extends</strong> SocketTimeoutException {
+<a class="jxr_linenumber" name="L30" href="#L30">30</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">long</strong> serialVersionUID = 1660563278795501381L;
 <a class="jxr_linenumber" name="L31" href="#L31">31</a>  
-<a class="jxr_linenumber" name="L32" href="#L32">32</a>  	BMPSendTimedOutException(SCPRequest&lt;?&gt; req, <strong class="jxr_keyword">int</strong> timeout) {
-<a class="jxr_linenumber" name="L33" href="#L33">33</a>  		<strong class="jxr_keyword">super</strong>(format(<span class="jxr_string">"Operation %s (%s) timed out after %f seconds"</span>,
-<a class="jxr_linenumber" name="L34" href="#L34">34</a>  				req.scpRequestHeader.command, req,
-<a class="jxr_linenumber" name="L35" href="#L35">35</a>  				timeout / (<strong class="jxr_keyword">double</strong>) MSEC_PER_SEC));
-<a class="jxr_linenumber" name="L36" href="#L36">36</a>  	}
+<a class="jxr_linenumber" name="L32" href="#L32">32</a>      <a name="BMPSendTimedOutException" href="../../../../../uk/ac/manchester/spinnaker/transceiver/BMPSendTimedOutException.html#BMPSendTimedOutException">BMPSendTimedOutException</a>(SCPRequest&lt;?&gt; req, <strong class="jxr_keyword">int</strong> timeout) {
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>          <strong class="jxr_keyword">super</strong>(format(<span class="jxr_string">"Operation %s (%s) timed out after %f seconds"</span>,
+<a class="jxr_linenumber" name="L34" href="#L34">34</a>                  req.scpRequestHeader.command, req,
+<a class="jxr_linenumber" name="L35" href="#L35">35</a>                  timeout / (<strong class="jxr_keyword">double</strong>) MSEC_PER_SEC));
+<a class="jxr_linenumber" name="L36" href="#L36">36</a>      }
 <a class="jxr_linenumber" name="L37" href="#L37">37</a>  }
 </pre>
 <hr/>
