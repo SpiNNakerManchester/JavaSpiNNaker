@@ -16,7 +16,14 @@
 package uk.ac.manchester.spinnaker.alloc.allocator;
 
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties;
-import uk.ac.manchester.spinnaker.alloc.nmpi.*;
+import uk.ac.manchester.spinnaker.alloc.nmpi.Job;
+import uk.ac.manchester.spinnaker.alloc.nmpi.JobResourceUpdate;
+import uk.ac.manchester.spinnaker.alloc.nmpi.NMPIv3API;
+import uk.ac.manchester.spinnaker.alloc.nmpi.Project;
+import uk.ac.manchester.spinnaker.alloc.nmpi.ResourceUsage;
+import uk.ac.manchester.spinnaker.alloc.nmpi.SessionRequest;
+import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResponse;
+import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResourceUpdate;
 
 import java.util.List;
 

@@ -18,8 +18,15 @@ package uk.ac.manchester.spinnaker.alloc.allocator;
 import com.google.errorprone.annotations.concurrent.GuardedBy;
 import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.ConcurrentModificationException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.BiConsumer;
+
 
 import static java.util.Objects.nonNull;
 

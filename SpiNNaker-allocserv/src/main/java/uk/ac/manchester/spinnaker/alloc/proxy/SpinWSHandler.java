@@ -15,7 +15,6 @@
  */
 package uk.ac.manchester.spinnaker.alloc.proxy;
 
-import static java.lang.Integer.parseInt;
 import static java.nio.ByteOrder.LITTLE_ENDIAN;
 import static java.util.concurrent.Executors.newCachedThreadPool;
 import static jakarta.ws.rs.core.Response.Status.SERVICE_UNAVAILABLE;
@@ -25,7 +24,6 @@ import static uk.ac.manchester.spinnaker.alloc.proxy.Utils.getFieldFromTemplate;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.URI;
 import java.net.UnknownHostException;
 import java.util.Map;
 import java.util.Optional;
