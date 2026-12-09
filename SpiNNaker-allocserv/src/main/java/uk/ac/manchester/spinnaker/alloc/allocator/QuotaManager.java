@@ -48,12 +48,8 @@ import uk.ac.manchester.spinnaker.alloc.db.DatabaseAPI.Update;
 import uk.ac.manchester.spinnaker.alloc.db.DatabaseAwareBean;
 import uk.ac.manchester.spinnaker.alloc.db.Row;
 import uk.ac.manchester.spinnaker.alloc.nmpi.Job;
-import uk.ac.manchester.spinnaker.alloc.nmpi.JobResourceUpdate;
-import uk.ac.manchester.spinnaker.alloc.nmpi.NMPIv3API;
 import uk.ac.manchester.spinnaker.alloc.nmpi.Project;
 import uk.ac.manchester.spinnaker.alloc.nmpi.ResourceUsage;
-import uk.ac.manchester.spinnaker.alloc.nmpi.SessionRequest;
-import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResourceUpdate;
 import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResponse;
 
 /**
