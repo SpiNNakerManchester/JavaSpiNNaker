@@ -172,7 +172,8 @@ class JobProcessRunner {
      */
     JobProcessRunner(final String serverUrl, final boolean deleteOnExit,
                      final boolean isLocal, final String executerId,
-                     final boolean liveUploadOutput, final boolean requestMachine) {
+                     final boolean liveUploadOutput,
+                     final boolean requestMachine) {
         this.serverUrl = requireNonNull(
                 serverUrl, "--serverUrl must be specified");
         this.executerId = requireNonNull(
