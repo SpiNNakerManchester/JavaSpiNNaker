@@ -64,13 +64,3 @@ public @interface SaneParameter {
     Class<? extends Payload>[] payload() default {};
 }
 
-class IsSaneValidator implements ConstraintValidator<SaneParameter, Object> {
-    @Override
-    public boolean isValid(Object value, ConstraintValidatorContext context) {
-        if (value instanceof String) {
-            return !((String) value).isBlank();
-        } else {
-            return (value instanceof Boolean) || (value instanceof Number);
-        }
-    }
-}
