@@ -38,9 +38,6 @@ public class Placement implements HasCoreLocation {
      */
     public static final TypeReference<List<Placement>> LIST = new TR();
 
-    private static final class TR extends TypeReference<List<Placement>> {
-    }
-
     /** The X coordinate of the core this vertex is placed on. */
     @ValidX
     private final int x;
@@ -100,5 +97,8 @@ public class Placement implements HasCoreLocation {
      */
     public Vertex getVertex() {
         return vertex;
+    }
+
+    private static final class TR extends TypeReference<List<Placement>> {
     }
 }

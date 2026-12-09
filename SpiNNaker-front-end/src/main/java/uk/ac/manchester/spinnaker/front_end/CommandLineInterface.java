@@ -95,32 +95,6 @@ public final class CommandLineInterface {
 
     private static final String PROPS = "command-line.properties";
 
-    static class BuildPropsLoader implements IModelTransformer {
-        private Properties loadProps() throws IOException {
-            var prop = new Properties();
-            try (var clp = getClass().getResourceAsStream(PROPS)) {
-                prop.load(clp);
-            }
-            return prop;
-        }
-
-        @Override
-        public CommandSpec transform(CommandSpec commandSpec) {
-            try {
-                var prop = loadProps();
-                var jar = prop.getProperty("jar");
-                var ver = prop.getProperty("version");
-
-                commandSpec.name("java -jar " + jar);
-                commandSpec.version(jar + " version " + ver);
-            } catch (IOException e) {
-                e.printStackTrace();
-                System.exit(USAGE);
-            }
-            return commandSpec;
-        }
-    }
-
     @Command(name = "listen_for_unbooted", description = LISTEN_DESC)
     private void listen() throws IOException {
         LocateConnectedMachineIPAddress.main();
@@ -171,28 +145,11 @@ public final class CommandLineInterface {
                 logfile.get(), true);
     }
 
-    @FunctionalInterface
-    interface HostDSEFactory {
-        HostExecuteDataSpecification create(
-                Machine m, DSEDatabaseEngine db)
-                throws IOException, SpinnmanException, StorageException,
-                ExecutionException, InterruptedException, URISyntaxException;
-    }
-
     /**
      * Makes {@link HostExecuteDataSpecification} instances. Allows for
      * injection of debugging tooling.
      */
     static HostDSEFactory hostFactory = HostExecuteDataSpecification::new;
-
-    @FunctionalInterface
-    interface FastDSEFactory {
-        FastExecuteDataSpecification create(
-                Machine machine, List<Gather> gatherers, File reportDir,
-                DSEDatabaseEngine db)
-                throws IOException, SpinnmanException, StorageException,
-                ExecutionException, InterruptedException, URISyntaxException;
-    }
 
     /**
      * Makes {@link FastExecuteDataSpecification} instances. Allows for
@@ -414,6 +371,57 @@ public final class CommandLineInterface {
             getLogger(CommandLineInterface.class).info("total misses: {}",
                     misses);
         }
+    }
+
+    private static DSEDatabaseEngine getDataSpecDB(File dsFile) {
+        return new DSEDatabaseEngine(dsFile);
+    }
+
+    private static BufferManagerStorage getBufferManagerDB(File dbFile) {
+        return new BufferManagerDatabaseEngine(dbFile).getStorageInterface();
+    }
+
+    static class BuildPropsLoader implements IModelTransformer {
+        private Properties loadProps() throws IOException {
+            var prop = new Properties();
+            try (var clp = getClass().getResourceAsStream(PROPS)) {
+                prop.load(clp);
+            }
+            return prop;
+        }
+
+        @Override
+        public CommandSpec transform(CommandSpec commandSpec) {
+            try {
+                var prop = loadProps();
+                var jar = prop.getProperty("jar");
+                var ver = prop.getProperty("version");
+
+                commandSpec.name("java -jar " + jar);
+                commandSpec.version(jar + " version " + ver);
+            } catch (IOException e) {
+                e.printStackTrace();
+                System.exit(USAGE);
+            }
+            return commandSpec;
+        }
+    }
+
+    @FunctionalInterface
+    interface FastDSEFactory {
+        FastExecuteDataSpecification create(
+                Machine machine, List<Gather> gatherers, File reportDir,
+                DSEDatabaseEngine db)
+                throws IOException, SpinnmanException, StorageException,
+                ExecutionException, InterruptedException, URISyntaxException;
+    }
+
+    @FunctionalInterface
+    interface HostDSEFactory {
+        HostExecuteDataSpecification create(
+                Machine m, DSEDatabaseEngine db)
+                throws IOException, SpinnmanException, StorageException,
+                ExecutionException, InterruptedException, URISyntaxException;
     }
 
     /**
@@ -753,14 +761,6 @@ public final class CommandLineInterface {
                 return new ValueHolder<>(f);
             }
         }
-    }
-
-    private static DSEDatabaseEngine getDataSpecDB(File dsFile) {
-        return new DSEDatabaseEngine(dsFile);
-    }
-
-    private static BufferManagerStorage getBufferManagerDB(File dbFile) {
-        return new BufferManagerDatabaseEngine(dbFile).getStorageInterface();
     }
 }
 
