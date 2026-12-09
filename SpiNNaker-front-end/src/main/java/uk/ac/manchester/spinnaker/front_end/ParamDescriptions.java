@@ -20,7 +20,7 @@ package uk.ac.manchester.spinnaker.front_end;
  */
 public final class ParamDescriptions {
 
-    private ParamDescriptions(){
+    private ParamDescriptions() {
     }
 
     /** Description of {@code gatherFile} parameter. */
