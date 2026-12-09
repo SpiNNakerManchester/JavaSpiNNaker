@@ -132,12 +132,12 @@ abstract class Utils {
      * @param index
      *            The index into the list.
      * @return The value.
-     * @throws Oops
+     * @throws ParseException
      *             If the list doesn't have a value at that index.
      */
     static <T> T getArgument(List<T> args, int index) {
         if (isNull(args) || index < 0 || index >= args.size()) {
-            throw new Oops("missing argument at index " + index);
+            throw new ParseException("missing argument at index " + index);
         }
         return args.get(index);
     }
@@ -152,12 +152,12 @@ abstract class Utils {
      * @param index
      *            The key into the map.
      * @return The value.
-     * @throws Oops
+     * @throws ParseException
      *             If the map doesn't have a value with that key.
      */
     static <T> T getArgument(Map<String, T> kwargs, String index) {
         if (isNull(kwargs) || !kwargs.containsKey(index)) {
-            throw new Oops("missing keyword argument: " + index);
+            throw new ParseException("missing keyword argument: " + index);
         }
         return kwargs.get(index);
     }

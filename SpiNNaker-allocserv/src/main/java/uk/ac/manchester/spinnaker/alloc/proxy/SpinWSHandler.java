@@ -15,7 +15,6 @@
  */
 package uk.ac.manchester.spinnaker.alloc.proxy;
 
-import static java.lang.Integer.parseInt;
 import static java.nio.ByteOrder.LITTLE_ENDIAN;
 import static java.util.concurrent.Executors.newCachedThreadPool;
 import static jakarta.ws.rs.core.Response.Status.SERVICE_UNAVAILABLE;
@@ -25,7 +24,6 @@ import static uk.ac.manchester.spinnaker.alloc.proxy.Utils.getFieldFromTemplate;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.URI;
 import java.net.UnknownHostException;
 import java.util.Map;
 import java.util.Optional;
@@ -355,49 +353,3 @@ public class SpinWSHandler extends BinaryWebSocketHandler
     }
 }
 
-abstract class Utils {
-    private Utils() {
-    }
-
-    /**
-     * Match the template against the path of the URI and extract a field.
-     *
-     * @param template
-     *            The template
-     * @param uri
-     *            The URI
-     * @param key
-     *            The name of the field to extract
-     * @return The content of the field, if present. Otherwise
-     *         {@link Optional#empty()}.
-     */
-    static Optional<String> getFieldFromTemplate(UriTemplate template,
-            URI uri, String key) {
-        var templateResults = template.match(uri.getPath());
-        if (templateResults == null) {
-            return Optional.empty();
-        }
-        var val = templateResults.get(key);
-        return Optional.ofNullable(val);
-    }
-
-    /**
-     * Parse a string as a decimal integer.
-     *
-     * @param val
-     *            The string to parse.
-     * @return The integer, or {@link Optional#empty()} if the parse fails.
-     */
-    static Optional<Integer> parseInteger(String val) {
-        try {
-            return Optional.of(parseInt(val));
-        } catch (NumberFormatException ignored) {
-            // Do nothing here
-        }
-        return Optional.empty();
-    }
-
-    static boolean positive(int n) {
-        return n > 0;
-    }
-}

@@ -406,7 +406,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
         Object r;
         try {
             r = callOperation(cmd);
-        } catch (Oops | TaskException | IllegalArgumentException e) {
+        } catch (ParseException | TaskException | IllegalArgumentException e) {
             // Expected exceptions; don't log
             writeException(e);
             return true;
@@ -474,9 +474,10 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
             case "report_problem":
                 return callReportProblem(cmd);
             case "login":
-                throw new Oops("upgrading security is not supported");
+                throw new ParseException("upgrading security is not supported");
             default:
-                throw new Oops("unknown command: " + cmd.getCommand());
+                throw new ParseException(
+                        "unknown command: " + cmd.getCommand());
         }
     }
 
@@ -504,7 +505,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
                                 parseDec(args, 1), parseDec(args, 2)), kwargs,
                         serialCmd);
             default:
-                throw new Oops(
+                throw new ParseException(
                         "unsupported number of arguments: " + args.size());
         }
     }
@@ -682,7 +683,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
                     parseDec(kwargs, "chip_x"),
                     parseDec(kwargs, "chip_y")));
         } else if (!kwargs.containsKey("machine")) {
-            throw new Oops("missing parameter: machine");
+            throw new ParseException("missing parameter: machine");
         }
         var m = (String) kwargs.get("machine");
         if (kwargs.containsKey("chip_x")) {
@@ -698,7 +699,8 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
                     parseDec(kwargs, "cabinet"), parseDec(kwargs, "frame"),
                     parseDec(kwargs, "board")));
         } else {
-            throw new Oops("missing parameter: chip_x, x, or cabinet");
+            throw new ParseException(
+                    "missing parameter: chip_x, x, or cabinet");
         }
     }
 
@@ -1036,11 +1038,3 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
     }
 }
 
-/** Indicates a failure to parse a command. */
-final class Oops extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
-    Oops(String msg) {
-        super(msg);
-    }
-}

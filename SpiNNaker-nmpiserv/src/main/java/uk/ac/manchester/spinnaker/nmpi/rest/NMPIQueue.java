@@ -34,12 +34,9 @@ import org.apache.cxf.jaxrs.client.JAXRSClientFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
 
-import uk.ac.manchester.spinnaker.nmpi.model.QueueEmpty;
-import uk.ac.manchester.spinnaker.nmpi.model.QueueJob;
 import uk.ac.manchester.spinnaker.nmpi.model.QueueJobCompat;
 import uk.ac.manchester.spinnaker.nmpi.model.QueueNextResponse;
 import uk.ac.manchester.spinnaker.nmpi.rest.utils.CustomJacksonJsonProvider;
-import uk.ac.manchester.spinnaker.nmpi.rest.utils.PropertyBasedDeserialiser;
 
 /**
  * The REST API for the HBP Neuromorphic Platform Interface queue.
@@ -170,18 +167,3 @@ public interface NMPIQueue {
     }
 }
 
-/**
- * How to understand messages coming from the queue.
- */
-@SuppressWarnings("serial")
-class NMPIQueueResponseDeserialiser
-        extends PropertyBasedDeserialiser<QueueNextResponse> {
-    /**
-     * Make a deserialiser.
-     */
-    NMPIQueueResponseDeserialiser() {
-        super(QueueNextResponse.class);
-        register("id", QueueJob.class);
-        register("warning", QueueEmpty.class);
-    }
-}
