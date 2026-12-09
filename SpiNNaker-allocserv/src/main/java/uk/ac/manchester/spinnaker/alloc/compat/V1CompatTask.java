@@ -476,7 +476,8 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
             case "login":
                 throw new ParseException("upgrading security is not supported");
             default:
-                throw new ParseException("unknown command: " + cmd.getCommand());
+                throw new ParseException(
+                        "unknown command: " + cmd.getCommand());
         }
     }
 
@@ -698,7 +699,8 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
                     parseDec(kwargs, "cabinet"), parseDec(kwargs, "frame"),
                     parseDec(kwargs, "board")));
         } else {
-            throw new ParseException("missing parameter: chip_x, x, or cabinet");
+            throw new ParseException(
+                    "missing parameter: chip_x, x, or cabinet");
         }
     }
 
