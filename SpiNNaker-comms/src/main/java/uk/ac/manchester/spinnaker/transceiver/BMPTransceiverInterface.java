@@ -1868,26 +1868,3 @@ public interface BMPTransceiverInterface extends AutoCloseable {
      */
     int pingBoard(String address);
 }
-
-interface BMPConstants {
-    /** Location in serial flash of blacklist. */
-    MemoryLocation SF_BL_ADDR = new MemoryLocation(0x100);
-
-    /** Size of blacklist, in bytes. */
-    int SF_BL_LEN = 256;
-
-    /** Offset of blacklist in boot sector of flash. */
-    int BMP_BOOT_BLACKLIST_OFFSET = 0xe00;
-
-    /** Location of boot sector of flash. */
-    MemoryLocation BMP_BOOT_SECTOR_ADDR = new MemoryLocation(0x1000);
-
-    /** Size of boot sector of flash. */
-    int BMP_BOOT_SECTOR_SIZE = 0x1000;
-
-    /** Offset of CRC in boot sector of flash. */
-    int BMP_BOOT_CRC_OFFSET = BMP_BOOT_SECTOR_SIZE - WORD_SIZE;
-
-    /** Byte used to blank out the space used for blacklists. */
-    byte BLACKLIST_BLANK = (byte) 255;
-}

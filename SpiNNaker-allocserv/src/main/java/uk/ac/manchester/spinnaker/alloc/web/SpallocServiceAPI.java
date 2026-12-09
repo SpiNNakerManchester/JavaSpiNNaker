@@ -809,19 +809,3 @@ public interface SpallocServiceAPI {
     }
 }
 
-/**
- * Names of things used on Swagger documentation.
- */
-abstract class DocConstants {
-    private DocConstants() {
-    }
-
-    /** Summary section tag. */
-    static final String T_TOP = "Spalloc Service Summary";
-
-    /** Jobs section tag. */
-    static final String T_JOB = "SpiNNaker Jobs";
-
-    /** Machines section tag. */
-    static final String T_MCH = "SpiNNaker Machines";
-}

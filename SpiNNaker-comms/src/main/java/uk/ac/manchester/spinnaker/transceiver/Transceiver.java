@@ -723,23 +723,23 @@ public class Transceiver extends UDPTransceiver
         var buffer = readMemory(chip, SYS_VARS.add(dataItem.offset),
                 dataItem.type.value);
         switch (dataItem.type) {
-        case BYTE:
-            return Byte.toUnsignedInt(buffer.get());
-        case SHORT:
-            return Short.toUnsignedInt(buffer.getShort());
-        case INT:
-            return buffer.getInt();
-        case LONG:
-            return buffer.getLong();
-        case BYTE_ARRAY:
-            byte[] dst = (byte[]) dataItem.getDefault();
-            buffer.get(dst);
-            return dst;
-        case ADDRESS:
-            return new MemoryLocation(buffer.getInt());
-        default:
-            // Unreachable
-            throw new IllegalStateException();
+            case BYTE:
+                return Byte.toUnsignedInt(buffer.get());
+            case SHORT:
+                return Short.toUnsignedInt(buffer.getShort());
+            case INT:
+                return buffer.getInt();
+            case LONG:
+                return buffer.getLong();
+            case BYTE_ARRAY:
+                byte[] dst = (byte[]) dataItem.getDefault();
+                buffer.get(dst);
+                return dst;
+            case ADDRESS:
+                return new MemoryLocation(buffer.getInt());
+            default:
+                // Unreachable
+                throw new IllegalStateException();
         }
     }
 

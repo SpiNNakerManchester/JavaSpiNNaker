@@ -16,7 +16,6 @@
 package uk.ac.manchester.spinnaker.protocols.download;
 
 import java.io.IOException;
-import static java.lang.String.format;
 import static java.lang.Thread.sleep;
 import java.nio.BufferOverflowException;
 import java.nio.ByteBuffer;
@@ -400,44 +399,6 @@ public class Downloader implements AutoCloseable {
     }
 }
 
-/**
- * Exception that indicates a total (i.e., unrecoverable) failure to do a
- * download.
- */
-final class TimeoutException extends Exception {
-    private static final long serialVersionUID = 1L;
-}
 
-/**
- * Exception that indicates a bad sequence number in a download.
- */
-final class InsaneSequenceNumberException extends IllegalStateException {
-    private static final long serialVersionUID = 2L;
 
-    private static final String MID = "totally bad sequence";
 
-    private static final String END = "non-empty terminal-only packet";
-
-    InsaneSequenceNumberException(int maxNum, int seqNum) {
-        super(format("got insane sequence number %d: expected maximum %d (%s)",
-                seqNum, maxNum, (maxNum == seqNum ? END : MID)));
-    }
-}
-
-/**
- * Exception that indicates a download tried to write off the end of the
- * receiving buffer or otherwise misbehave. Don't use the standard exceptions
- * for this; they don't have any useful info at all.
- *
- * @see BufferOverflowException
- */
-final class ReceivingBufferOverflowedException extends RuntimeException {
-    private static final long serialVersionUID = 3L;
-
-    ReceivingBufferOverflowedException(int len, int start, int limit) {
-        super(format(
-                "failed to store %d bytes at position %d of %d "
-                        + "(overflow = %d bytes)",
-                len, start, limit, start + len - limit));
-    }
-}

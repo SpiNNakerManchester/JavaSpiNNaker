@@ -141,19 +141,19 @@ public class ProxyCore implements AutoCloseable {
 
     private Impl decode(int opcode) {
         switch (ProxyOp.values()[opcode]) {
-        case OPEN:
-            return this::openConnectedChannel;
-        case CLOSE:
-            return this::closeChannel;
-        case MESSAGE:
-            return this::sendMessage;
-        case OPEN_UNCONNECTED:
-            return this::openUnconnectedChannel;
-        case MESSAGE_TO:
-            return this::sendMessageTo;
-        default:
-            log.warn("unexpected proxy opcode: {}", opcode);
-            throw new IllegalArgumentException("bad opcode");
+            case OPEN:
+                return this::openConnectedChannel;
+            case CLOSE:
+                return this::closeChannel;
+            case MESSAGE:
+                return this::sendMessage;
+            case OPEN_UNCONNECTED:
+                return this::openUnconnectedChannel;
+            case MESSAGE_TO:
+                return this::sendMessageTo;
+            default:
+                log.warn("unexpected proxy opcode: {}", opcode);
+                throw new IllegalArgumentException("bad opcode");
         }
     }
 

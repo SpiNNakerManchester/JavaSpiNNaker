@@ -76,38 +76,38 @@ public class ProcessException extends SpinnmanException {
                 return new ProcessException(source, cause, null);
             }
             switch (urc.response) {
-            case RC_LEN:
-                return new BadPacketLength(source, urc);
-            case RC_SUM:
-                return new BadChecksum(source, urc);
-            case RC_CMD:
-                return new BadCommand(source, urc);
-            case RC_ARG:
-                return new InvalidArguments(source, urc);
-            case RC_PORT:
-                return new BadSCPPort(source, urc);
-            case RC_TIMEOUT:
-                return new TimedOut(source, urc);
-            case RC_ROUTE:
-                return new NoP2PRoute(source, urc);
-            case RC_CPU:
-                return new BadCPUNumber(source, urc);
-            case RC_DEAD:
-                return new DeadDestination(source, urc);
-            case RC_BUF:
-                return new NoBufferAvailable(source, urc);
-            case RC_P2P_NOREPLY:
-                return new P2PNoReply(source, urc);
-            case RC_P2P_REJECT:
-                return new P2PReject(source, urc);
-            case RC_P2P_BUSY:
-                return new P2PBusy(source, urc);
-            case RC_P2P_TIMEOUT:
-                return new P2PTimedOut(source, urc);
-            case RC_PKT_TX:
-                return new PacketTransmissionFailed(source, urc);
-            default:
-                // Fall through
+                case RC_LEN:
+                    return new BadPacketLength(source, urc);
+                case RC_SUM:
+                    return new BadChecksum(source, urc);
+                case RC_CMD:
+                    return new BadCommand(source, urc);
+                case RC_ARG:
+                    return new InvalidArguments(source, urc);
+                case RC_PORT:
+                    return new BadSCPPort(source, urc);
+                case RC_TIMEOUT:
+                    return new TimedOut(source, urc);
+                case RC_ROUTE:
+                    return new NoP2PRoute(source, urc);
+                case RC_CPU:
+                    return new BadCPUNumber(source, urc);
+                case RC_DEAD:
+                    return new DeadDestination(source, urc);
+                case RC_BUF:
+                    return new NoBufferAvailable(source, urc);
+                case RC_P2P_NOREPLY:
+                    return new P2PNoReply(source, urc);
+                case RC_P2P_REJECT:
+                    return new P2PReject(source, urc);
+                case RC_P2P_BUSY:
+                    return new P2PBusy(source, urc);
+                case RC_P2P_TIMEOUT:
+                    return new P2PTimedOut(source, urc);
+                case RC_PKT_TX:
+                    return new PacketTransmissionFailed(source, urc);
+                default:
+                    // Fall through
             }
         }
         if (cause instanceof InterruptedException) {

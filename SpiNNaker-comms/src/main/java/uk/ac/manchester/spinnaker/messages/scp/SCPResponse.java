@@ -68,14 +68,14 @@ public abstract class SCPResponse {
     protected final void throwIfNotOK(String operation, Enum<?> command)
             throws UnexpectedResponseCodeException {
         switch (result) {
-        case RC_OK:
-            return;
-        case RC_ROUTE:
-            throw new UnroutableMessageException(operation, command,
-                    sdpHeader);
-        default:
-            throw new UnexpectedResponseCodeException(operation, command,
-                    result);
+            case RC_OK:
+                return;
+            case RC_ROUTE:
+                throw new UnroutableMessageException(operation, command,
+                        sdpHeader);
+            default:
+                throw new UnexpectedResponseCodeException(operation, command,
+                        result);
         }
     }
 }

@@ -168,16 +168,16 @@ public final class BMPCoords implements Comparable<BMPCoords> {
             String name;
             while ((name = getNextFieldName()) != null) {
                 switch (name) {
-                case "cabinet":
-                case "c":
-                    c = requireSetOnceInt(name, c);
-                    break;
-                case "frame":
-                case "f":
-                    f = requireSetOnceInt(name, f);
-                    break;
-                default:
-                    unknownProperty(name);
+                    case "cabinet":
+                    case "c":
+                        c = requireSetOnceInt(name, c);
+                        break;
+                    case "frame":
+                    case "f":
+                        f = requireSetOnceInt(name, f);
+                        break;
+                    default:
+                        unknownProperty(name);
                 }
             }
             if (c == null || f == null) {

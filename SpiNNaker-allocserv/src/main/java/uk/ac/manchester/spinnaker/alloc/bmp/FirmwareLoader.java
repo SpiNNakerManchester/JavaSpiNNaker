@@ -15,14 +15,11 @@
  */
 package uk.ac.manchester.spinnaker.alloc.bmp;
 
-import static java.lang.Integer.parseUnsignedInt;
 import static java.lang.Math.min;
 import static java.lang.String.format;
 import static java.lang.System.currentTimeMillis;
 import static java.nio.ByteOrder.LITTLE_ENDIAN;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static java.util.Arrays.stream;
-import static java.util.stream.Collectors.toList;
 import static org.apache.commons.io.IOUtils.buffer;
 import static org.slf4j.LoggerFactory.getLogger;
 import static uk.ac.manchester.spinnaker.alloc.bmp.DataSectorTypes.BITFILE;
@@ -40,24 +37,17 @@ import static uk.ac.manchester.spinnaker.utils.ByteBufferUtils.slice;
 import static uk.ac.manchester.spinnaker.utils.InetFactory.getByName;
 import static uk.ac.manchester.spinnaker.utils.UnitConstants.MSEC_PER_SEC;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Properties;
 import java.util.zip.CRC32;
-
-import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
@@ -431,15 +421,15 @@ public class FirmwareLoader {
                     DATA_SECTOR_CHUNK_SIZE);
             byte type = chunk.get();
             switch (DataSectorTypes.get(type)) {
-            case REGISTER:
-                logRegisterSets(chunk);
-                break;
-            case BITFILE:
-                logFPGABootBitfile(chunk, i);
-                break;
-            default:
-                // Ignore the chunk
-                break;
+                case REGISTER:
+                    logRegisterSets(chunk);
+                    break;
+                case BITFILE:
+                    logFPGABootBitfile(chunk, i);
+                    break;
+                default:
+                    // Ignore the chunk
+                    break;
             }
         }
     }
@@ -665,85 +655,3 @@ public class FirmwareLoader {
     }
 }
 
-enum DataSectorTypes {
-    /** Chunk describes a bitfile to load. */
-    BITFILE(3),
-    /** Chunk describes some registers to set. */
-    REGISTER(4),
-    /** Chunk is not recognised. */
-    UNKNOWN(-1);
-
-    /** The value of the chunk's type code. */
-    final byte value;
-
-    DataSectorTypes(int value) {
-        this.value = (byte) value;
-    }
-
-    static DataSectorTypes get(byte val) {
-        if (val == BITFILE.value) {
-            return BITFILE;
-        } else if (val == REGISTER.value) {
-            return REGISTER;
-        } else {
-            return UNKNOWN;
-        }
-    }
-}
-
-@Component
-class FirmwareDefinition {
-    private static final Logger log = getLogger(FirmwareDefinition.class);
-
-    @Value("classpath:bitfiles/manifest.properties")
-    private Resource manifestLocation;
-
-    /** The <em>ordered</em> list of firmware filenames from the manifest. */
-    List<String> bitfileNames;
-
-    /** Where to load each of the bitfiles from. */
-    private final Map<String, Resource> bitFiles = new HashMap<>();
-
-    /**
-     * What the intended modification time of each of the bitfiles is. From the
-     * manifest, because actual file modification times are broken.
-     */
-    private final Map<String, Integer> modTimes = new HashMap<>();
-
-    @PostConstruct
-    private void loadManifest() throws IOException {
-        var props = new Properties();
-        try (var is = manifestLocation.getInputStream()) {
-            props.load(is);
-        }
-        bitfileNames = stream(props.getProperty("bitfiles").split(","))
-                .map(String::strip).collect(toList());
-        for (var f : bitfileNames) {
-            modTimes.put(f, parseUnsignedInt(props.getProperty(f)));
-            var r = manifestLocation.createRelative(f);
-            try (var dummy = r.getInputStream()) {
-                // We do this to check that the bit file is readable at all
-                bitFiles.put(f, r);
-                log.info("loaded firmware definition: {}", f);
-            } catch (IOException e) {
-                var fnf = new FileNotFoundException(
-                        "failed to open bitfile resource: " + r);
-                fnf.initCause(e);
-                throw fnf;
-            }
-        }
-    }
-
-    Resource resource(String handle) {
-        return bitFiles.get(handle);
-    }
-
-    int mtime(String handle) {
-        return modTimes.get(handle);
-    }
-
-    void setManifestLocation(Resource manifestLocation) throws IOException {
-        this.manifestLocation = manifestLocation;
-        loadManifest();
-    }
-}

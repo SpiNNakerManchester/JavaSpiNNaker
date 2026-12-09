@@ -257,11 +257,11 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
              * something better, but no...
              */
             switch (e.getMessage()) {
-            case "Connection reset":
-            case "Connection timed out (Read failed)":
-                return Optional.empty();
-            default:
-                throw e;
+                case "Connection reset":
+                case "Connection timed out (Read failed)":
+                    return Optional.empty();
+                default:
+                    throw e;
             }
         }
         if (currentThread().isInterrupted()) {
@@ -406,7 +406,7 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
         Object r;
         try {
             r = callOperation(cmd);
-        } catch (Oops | TaskException | IllegalArgumentException e) {
+        } catch (ParseException | TaskException | IllegalArgumentException e) {
             // Expected exceptions; don't log
             writeException(e);
             return true;
@@ -437,10 +437,62 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
         var args = cmd.getArgs();
         var kwargs = cmd.getKwargs();
         switch (cmd.getCommand()) {
-        case "create_job":
-            // This is three operations really, and an optional parameter.
-            byte[] serialCmd = getJsonMapper().writeValueAsBytes(cmd);
-            switch (args.size()) {
+            case "create_job":
+                return callCreateJob(cmd);
+            case "destroy_job":
+                return callDestroyJob(cmd);
+            case "get_board_at_position":
+                return callGetBoardAtPosition(cmd);
+            case "get_board_position":
+                return callGetBoardPosition(cmd);
+            case "get_job_machine_info":
+                return callGetJobMachineInfo(cmd);
+            case "get_job_state":
+                return callGetJobState(cmd);
+            case "job_keepalive":
+                return callGetJobKeepalive(cmd);
+            case "list_jobs":
+                return requireNonNull(listJobs());
+            case "list_machines":
+                return requireNonNull(listMachines());
+            case "no_notify_job":
+                return callNotifyJob(cmd);
+            case "no_notify_machine":
+                return callNoNotifyMachine(cmd);
+            case "notify_job":
+                return callNoNotifyjob(cmd);
+            case "notify_machine":
+                return callNotifyMachine(cmd);
+            case "power_off_job_boards":
+                return callPowerOffJobBoards(cmd);
+            case "power_on_job_boards":
+                return callPowerOnJobBoards(cmd);
+            case "version":
+                return requireNonNull(version());
+            case "where_is":
+                return callWhereIs(cmd);
+            case "report_problem":
+                return callReportProblem(cmd);
+            case "login":
+                throw new ParseException("upgrading security is not supported");
+            default:
+                throw new ParseException(
+                        "unknown command: " + cmd.getCommand());
+        }
+    }
+
+    /**
+     * Run the create job command.
+     *
+     * @param cmd The command.
+     * @return The result of the command.
+     * @throws Exception If things go wrong
+     */
+    private Object callCreateJob(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        var kwargs = cmd.getKwargs();
+        byte[] serialCmd = getJsonMapper().writeValueAsBytes(cmd);
+        switch (args.size()) {
             case 0:
                 return createJobNumBoards(1, kwargs, serialCmd);
             case 1:
@@ -450,100 +502,232 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
                         kwargs, serialCmd);
             case TRIAD_COORD_COUNT:
                 return createJobSpecificBoard(new TriadCoords(parseDec(args, 0),
-                        parseDec(args, 1), parseDec(args, 2)), kwargs,
+                                parseDec(args, 1), parseDec(args, 2)), kwargs,
                         serialCmd);
             default:
-                throw new Oops(
+                throw new ParseException(
                         "unsupported number of arguments: " + args.size());
-            }
-        case "destroy_job":
-            destroyJob(parseDec(args, 0), (String) kwargs.get("reason"));
-            break;
-        case "get_board_at_position":
-            return requireNonNull(getBoardAtPhysicalPosition(
-                    (String) kwargs.get("machine_name"), parseDec(kwargs, "x"),
-                    parseDec(kwargs, "y"), parseDec(kwargs, "z")));
-        case "get_board_position":
-            return requireNonNull(getBoardAtLogicalPosition(
-                    (String) kwargs.get("machine_name"), parseDec(kwargs, "x"),
-                    parseDec(kwargs, "y"), parseDec(kwargs, "z")));
-        case "get_job_machine_info":
-            return requireNonNull(getJobMachineInfo(parseDec(args, 0)));
-        case "get_job_state":
-            return requireNonNull(getJobState(parseDec(args, 0)));
-        case "job_keepalive":
-            jobKeepalive(parseDec(args, 0));
-            break;
-        case "list_jobs":
-            return requireNonNull(listJobs());
-        case "list_machines":
-            return requireNonNull(listMachines());
-        case "no_notify_job":
-            notifyJob(optInt(args), false);
-            break;
-        case "no_notify_machine":
-            notifyMachine(optStr(args), false);
-            break;
-        case "notify_job":
-            notifyJob(optInt(args), true);
-            break;
-        case "notify_machine":
-            notifyMachine(optStr(args), true);
-            break;
-        case "power_off_job_boards":
-            powerJobBoards(parseDec(args, 0), OFF);
-            break;
-        case "power_on_job_boards":
-            powerJobBoards(parseDec(args, 0), ON);
-            break;
-        case "version":
-            return requireNonNull(version());
-        case "where_is":
-            // This is four operations in a trench coat
-            if (kwargs.containsKey("job_id")) {
-                return requireNonNull(whereIsJobChip(parseDec(kwargs, "job_id"),
-                        parseDec(kwargs, "chip_x"),
-                        parseDec(kwargs, "chip_y")));
-            } else if (!kwargs.containsKey("machine")) {
-                throw new Oops("missing parameter: machine");
-            }
-            var m = (String) kwargs.get("machine");
-            if (kwargs.containsKey("chip_x")) {
-                return requireNonNull(
-                        whereIsMachineChip(m, parseDec(kwargs, "chip_x"),
-                                parseDec(kwargs, "chip_y")));
-            } else if (kwargs.containsKey("x")) {
-                return requireNonNull(
-                        whereIsMachineLogicalBoard(m, parseDec(kwargs, "x"),
-                                parseDec(kwargs, "y"), parseDec(kwargs, "z")));
-            } else if (kwargs.containsKey("cabinet")) {
-                return requireNonNull(whereIsMachinePhysicalBoard(m,
-                        parseDec(kwargs, "cabinet"), parseDec(kwargs, "frame"),
-                        parseDec(kwargs, "board")));
-            } else {
-                throw new Oops("missing parameter: chip_x, x, or cabinet");
-            }
-        case "report_problem":
-            var ip = args.get(0).toString();
-            Integer x = null, y = null, p = null;
-            var desc = "It doesn't work and I don't know why.";
-            if (kwargs.containsKey("x")) {
-                x = parseDec(kwargs, "x");
-                y = parseDec(kwargs, "y");
-                if (kwargs.containsKey("p")) {
-                    p = parseDec(kwargs, "p");
-                }
-            }
-            if (kwargs.containsKey("description")) {
-                desc = Objects.toString(kwargs.get("description"));
-            }
-            reportProblem(ip, x, y, p, desc);
-            break;
-        case "login":
-            throw new Oops("upgrading security is not supported");
-        default:
-            throw new Oops("unknown command: " + cmd.getCommand());
         }
+    }
+
+    /**
+     * Run the destroy job command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callDestroyJob(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        var kwargs = cmd.getKwargs();
+        destroyJob(parseDec(args, 0), (String) kwargs.get("reason"));
+        return null;
+    }
+
+    /**
+     * Run the get board at position command.
+     *
+     * @param cmd The command.
+     * @return The result of the command.
+     * @throws Exception If things go wrong
+     */
+    private Object callGetBoardAtPosition(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        var kwargs = cmd.getKwargs();
+        return requireNonNull(getBoardAtPhysicalPosition(
+                (String) kwargs.get("machine_name"), parseDec(kwargs, "x"),
+                parseDec(kwargs, "y"), parseDec(kwargs, "z")));
+    }
+
+    /**
+     * Run the get board position command.
+     *
+     * @param cmd The command.
+     * @return The result of the command.
+     * @throws Exception If things go wrong
+     */
+    private Object callGetBoardPosition(Command cmd) throws Exception {
+        var kwargs = cmd.getKwargs();
+        return requireNonNull(getBoardAtLogicalPosition(
+                (String) kwargs.get("machine_name"), parseDec(kwargs, "x"),
+                parseDec(kwargs, "y"), parseDec(kwargs, "z")));
+    }
+
+    /**
+     * Run the get job machine info command.
+     *
+     * @param cmd The command.
+     * @return The result of the command.
+     * @throws Exception If things go wrong
+     */
+    private Object callGetJobMachineInfo(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        return requireNonNull(getJobMachineInfo(parseDec(args, 0)));
+    }
+
+    /**
+     * Run the get job state command.
+     *
+     * @param cmd The command.
+     * @return The result of the command.
+     * @throws Exception If things go wrong
+     */
+    private Object callGetJobState(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        return requireNonNull(getJobState(parseDec(args, 0)));
+    }
+
+    /**
+     * Run the job keepalive command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callGetJobKeepalive(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        jobKeepalive(parseDec(args, 0));
+        return null;
+    }
+
+    /**
+     * Run the no notify job command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callNoNotifyjob(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        notifyJob(optInt(args), false);
+        return null;
+    }
+
+    /**
+     * Run the no notify machine command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callNoNotifyMachine(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        notifyMachine(optStr(args), false);
+        return null;
+    }
+
+    /**
+     * Run the notify job command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callNotifyJob(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        notifyJob(optInt(args), true);
+        return null;
+    }
+
+    /**
+     * Run the notify machine command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callNotifyMachine(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        notifyMachine(optStr(args), true);
+        return null;
+    }
+
+    /**
+     * Run the power off job boards command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callPowerOffJobBoards(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        powerJobBoards(parseDec(args, 0), OFF);
+        return null;
+    }
+
+    /**
+     * Run the power on job boards command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callPowerOnJobBoards(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        powerJobBoards(parseDec(args, 0), ON);
+        return null;
+    }
+
+    /**
+     * Run the where_is command.
+     *
+     * @param cmd The command.
+     * @return The result of the command.
+     * @throws Exception If things go wrong
+     */
+    private Object callWhereIs(Command cmd) throws Exception {
+        var kwargs = cmd.getKwargs();
+        // This is four operations in a trench coat
+        if (kwargs.containsKey("job_id")) {
+            return requireNonNull(whereIsJobChip(parseDec(kwargs, "job_id"),
+                    parseDec(kwargs, "chip_x"),
+                    parseDec(kwargs, "chip_y")));
+        } else if (!kwargs.containsKey("machine")) {
+            throw new ParseException("missing parameter: machine");
+        }
+        var m = (String) kwargs.get("machine");
+        if (kwargs.containsKey("chip_x")) {
+            return requireNonNull(
+                    whereIsMachineChip(m, parseDec(kwargs, "chip_x"),
+                            parseDec(kwargs, "chip_y")));
+        } else if (kwargs.containsKey("x")) {
+            return requireNonNull(
+                    whereIsMachineLogicalBoard(m, parseDec(kwargs, "x"),
+                            parseDec(kwargs, "y"), parseDec(kwargs, "z")));
+        } else if (kwargs.containsKey("cabinet")) {
+            return requireNonNull(whereIsMachinePhysicalBoard(m,
+                    parseDec(kwargs, "cabinet"), parseDec(kwargs, "frame"),
+                    parseDec(kwargs, "board")));
+        } else {
+            throw new ParseException(
+                    "missing parameter: chip_x, x, or cabinet");
+        }
+    }
+
+    /**
+     * Run the report_problem command.
+     *
+     * @param cmd The command.
+     * @return {@code null}.
+     * @throws Exception If things go wrong
+     */
+    private Object callReportProblem(Command cmd) throws Exception {
+        var args = cmd.getArgs();
+        var kwargs = cmd.getKwargs();
+        var ip = args.get(0).toString();
+        Integer x = null, y = null, p = null;
+        var desc = "It doesn't work and I don't know why.";
+        if (kwargs.containsKey("x")) {
+            x = parseDec(kwargs, "x");
+            y = parseDec(kwargs, "y");
+            if (kwargs.containsKey("p")) {
+                p = parseDec(kwargs, "p");
+            }
+        }
+        if (kwargs.containsKey("description")) {
+            desc = Objects.toString(kwargs.get("description"));
+        }
+        reportProblem(ip, x, y, p, desc);
         return null;
     }
 
@@ -854,11 +1038,3 @@ public abstract class V1CompatTask extends V1CompatService.Aware {
     }
 }
 
-/** Indicates a failure to parse a command. */
-final class Oops extends RuntimeException {
-    private static final long serialVersionUID = 1L;
-
-    Oops(String msg) {
-        super(msg);
-    }
-}

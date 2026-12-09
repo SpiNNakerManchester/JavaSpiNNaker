@@ -48,12 +48,8 @@ import uk.ac.manchester.spinnaker.alloc.db.DatabaseAPI.Update;
 import uk.ac.manchester.spinnaker.alloc.db.DatabaseAwareBean;
 import uk.ac.manchester.spinnaker.alloc.db.Row;
 import uk.ac.manchester.spinnaker.alloc.nmpi.Job;
-import uk.ac.manchester.spinnaker.alloc.nmpi.JobResourceUpdate;
-import uk.ac.manchester.spinnaker.alloc.nmpi.NMPIv3API;
 import uk.ac.manchester.spinnaker.alloc.nmpi.Project;
 import uk.ac.manchester.spinnaker.alloc.nmpi.ResourceUsage;
-import uk.ac.manchester.spinnaker.alloc.nmpi.SessionRequest;
-import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResourceUpdate;
 import uk.ac.manchester.spinnaker.alloc.nmpi.SessionResponse;
 
 /**
@@ -360,16 +356,16 @@ public class QuotaManager extends DatabaseAwareBean {
                 }
 
                 switch (quota.getUnits()) {
-                case BOARD_SECONDS:
-                    total += (long) (quota.getLimit() - quota.getUsage());
-                    break;
-                case CORE_HOURS:
-                    total += toBoardSeconds(quota.getLimit())
-                            - toBoardSeconds(quota.getUsage());
-                    break;
-                default:
-                    throw new RuntimeException(
-                            "Unknown Quota units: " + quota.getUnits());
+                    case BOARD_SECONDS:
+                        total += (long) (quota.getLimit() - quota.getUsage());
+                        break;
+                    case CORE_HOURS:
+                        total += toBoardSeconds(quota.getLimit())
+                                - toBoardSeconds(quota.getUsage());
+                        break;
+                    default:
+                        throw new RuntimeException(
+                                "Unknown Quota units: " + quota.getUnits());
                 }
             }
         }
@@ -685,50 +681,3 @@ public class QuotaManager extends DatabaseAwareBean {
     }
 }
 
-/**
- * Wrapper round the proxy and its API key. Does a bit of wrapping and
- * unwrapping of arguments and results.
- */
-final class NMPI {
-    private final NMPIv3API proxy;
-
-    private final String apiKey;
-
-    private final String platform;
-
-    NMPI(QuotaProperties quotaProps) {
-        proxy = NMPIv3API.createClient(quotaProps.getNMPIUrl());
-        apiKey = quotaProps.getNMPIApiKey();
-        platform = quotaProps.getNMPIPlaform();
-    }
-
-    Job getJob(int jobId) {
-        return proxy.getJob(apiKey, jobId);
-    }
-
-    void setJobResources(int jobId, ResourceUsage resources) {
-        var wrapper = new JobResourceUpdate();
-        wrapper.setResourceUsage(resources);
-        proxy.setJobResources(apiKey, jobId, wrapper);
-    }
-
-    List<Project> getProjects(String status, String collab) {
-        return proxy.getProjects(apiKey, status, collab);
-    }
-
-    SessionResponse createSession(String collab, String user) {
-        var request = new SessionRequest();
-        request.setCollab(collab);
-        request.setHardwarePlatform(platform);
-        request.setUserId(user);
-        return proxy.createSession(apiKey, request);
-    }
-
-    void setSessionStatusAndResources(int sessionId, String status,
-            ResourceUsage resources) {
-        var wrapper = new SessionResourceUpdate();
-        wrapper.setStatus(status);
-        wrapper.setResourceUsage(resources);
-        proxy.setSessionStatusAndResources(apiKey, sessionId, wrapper);
-    }
-}

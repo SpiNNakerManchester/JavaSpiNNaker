@@ -15,7 +15,6 @@
  */
 package uk.ac.manchester.spinnaker.transceiver;
 
-import static java.lang.Math.min;
 import static java.nio.ByteBuffer.allocate;
 import static uk.ac.manchester.spinnaker.messages.Constants.UDP_MESSAGE_MAX_SIZE;
 import static uk.ac.manchester.spinnaker.utils.ByteBufferUtils.read;
@@ -24,15 +23,11 @@ import static uk.ac.manchester.spinnaker.utils.ByteBufferUtils.slice;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
-import java.util.Iterator;
 
 import uk.ac.manchester.spinnaker.connections.BMPConnection;
 import uk.ac.manchester.spinnaker.connections.ConnectionSelector;
 import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 import uk.ac.manchester.spinnaker.machine.board.BMPBoard;
-import uk.ac.manchester.spinnaker.messages.Constants;
-import uk.ac.manchester.spinnaker.messages.bmp.BMPWriteMemory;
-import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
 import uk.ac.manchester.spinnaker.utils.ValueHolder;
 
 /**
@@ -131,72 +126,3 @@ class BMPWriteMemoryProcess extends BMPCommandProcess {
     }
 }
 
-/**
- * Helper for writing a stream of chunks. Allows us to construct the chunks one
- * at a time on demand. The complexity is because chunk construction is
- * permitted to fail!
- * <p>
- * This is a one-shot iterable.
- */
-abstract class BMPWriteIterator implements Iterable<BMPWriteMemory> {
-    private final BMPBoard board;
-
-    private int sizeRemaining;
-
-    private MemoryLocation address;
-
-    private ByteBuffer sendBuffer;
-
-    /**
-     * Constructs the iterator for writing a stream of chunks.
-     *
-     * @param board
-     *            Where the write messages are going.
-     * @param address
-     *            Where the writes start at.
-     * @param size
-     *            What size of memory will be written.
-     */
-    BMPWriteIterator(BMPBoard board, MemoryLocation address, int size) {
-        this.board = board;
-        this.address = address;
-        this.sizeRemaining = size;
-    }
-
-    /**
-     * Get the next chunk.
-     *
-     * @param plannedSize
-     *            What size the chunk should be. Up to
-     *            {@link Constants#UDP_MESSAGE_MAX_SIZE}.
-     * @return The chunk, or {@code null} if no chunk available.
-     */
-    @UsedInJavadocOnly(Constants.class)
-    abstract ByteBuffer prepareSendBuffer(int plannedSize);
-
-    @Override
-    public Iterator<BMPWriteMemory> iterator() {
-        return new Iterator<>() {
-            @Override
-            public boolean hasNext() {
-                if (sizeRemaining < 1) {
-                    return false;
-                }
-                sendBuffer = prepareSendBuffer(
-                        min(sizeRemaining, UDP_MESSAGE_MAX_SIZE));
-                return sendBuffer != null;
-            }
-
-            @Override
-            public BMPWriteMemory next() {
-                int chunkSize = sendBuffer.remaining();
-                try {
-                    return new BMPWriteMemory(board, address, sendBuffer);
-                } finally {
-                    address = address.add(chunkSize);
-                    sizeRemaining -= chunkSize;
-                }
-            }
-        };
-    }
-}

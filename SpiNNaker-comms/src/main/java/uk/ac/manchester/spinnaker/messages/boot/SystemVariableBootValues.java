@@ -79,27 +79,28 @@ public class SystemVariableBootValues implements SerializableMessage {
                     "the standard defaults are not modifiable");
         }
         switch (systemVariable.type) {
-        case BYTE_ARRAY:
-            var defbytes = (byte[]) values.get(systemVariable);
-            if (!(value instanceof byte[])) {
-                throw new IllegalArgumentException("need a byte array");
-            }
-            var newbytes = (byte[]) value;
-            if (newbytes.length != defbytes.length) {
-                throw new IllegalArgumentException(
-                        "byte array length must be " + defbytes.length);
-            }
-            break;
-        case ADDRESS:
-            if (!(value instanceof MemoryLocation)) {
-                throw new IllegalArgumentException("need a memory location");
-            }
-            break;
-        default:
-            if (!(value instanceof Number)) {
-                throw new IllegalArgumentException("need an integer");
-            }
-            break;
+            case BYTE_ARRAY:
+                var defbytes = (byte[]) values.get(systemVariable);
+                if (!(value instanceof byte[])) {
+                    throw new IllegalArgumentException("need a byte array");
+                }
+                var newbytes = (byte[]) value;
+                if (newbytes.length != defbytes.length) {
+                    throw new IllegalArgumentException(
+                            "byte array length must be " + defbytes.length);
+                }
+                break;
+            case ADDRESS:
+                if (!(value instanceof MemoryLocation)) {
+                    throw new IllegalArgumentException(
+                        "need a memory location");
+                }
+                break;
+            default:
+                if (!(value instanceof Number)) {
+                    throw new IllegalArgumentException("need an integer");
+                }
+                break;
         }
         values.put(systemVariable, value);
     }

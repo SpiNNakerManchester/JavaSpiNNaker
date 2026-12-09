@@ -124,17 +124,17 @@ public final class TriadCoords implements Comparable<TriadCoords> {
         int rootX = x * TRIAD_CHIP_SIZE;
         int rootY = y * TRIAD_CHIP_SIZE;
         switch (z) {
-        case 1:
-            rootX += TRIAD_MAJOR_OFFSET;
-            rootY += TRIAD_MINOR_OFFSET;
-            break;
-        case 2:
-            rootX += TRIAD_MINOR_OFFSET;
-            rootY += TRIAD_MAJOR_OFFSET;
-            break;
-        case 0:
-        default:
-            break;
+            case 1:
+                rootX += TRIAD_MAJOR_OFFSET;
+                rootY += TRIAD_MINOR_OFFSET;
+                break;
+            case 2:
+                rootX += TRIAD_MINOR_OFFSET;
+                rootY += TRIAD_MAJOR_OFFSET;
+                break;
+            case 0:
+            default:
+                break;
         }
         return new ChipLocation(rootX, rootY);
     }
@@ -194,17 +194,17 @@ public final class TriadCoords implements Comparable<TriadCoords> {
             String name;
             while ((name = getNextFieldName()) != null) {
                 switch (name) {
-                case "x":
-                    x = requireSetOnceInt(name, x);
-                    break;
-                case "y":
-                    y = requireSetOnceInt(name, y);
-                    break;
-                case "z":
-                    z = requireSetOnceInt(name, z);
-                    break;
-                default:
-                    unknownProperty(name);
+                    case "x":
+                        x = requireSetOnceInt(name, x);
+                        break;
+                    case "y":
+                        y = requireSetOnceInt(name, y);
+                        break;
+                    case "z":
+                        z = requireSetOnceInt(name, z);
+                        break;
+                    default:
+                        unknownProperty(name);
                 }
             }
             if (x == null || y == null || z == null) {

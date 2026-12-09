@@ -72,27 +72,28 @@ abstract class SQLiteProxyStorage<T extends DatabaseAPI>
                     continue;
                 }
                 switch (kind) {
-                case SPALLOC:
-                    switch (name) {
-                    case SPALLOC_URI:
-                        spallocUri = value;
+                    case SPALLOC:
+                        switch (name) {
+                            case SPALLOC_URI:
+                                spallocUri = value;
+                                break;
+                            case PROXY_URI:
+                                jobUri = value;
+                                break;
+                            default:
+                                throw new IllegalStateException(
+                                        "unreachable reached");
+                        }
                         break;
-                    case PROXY_URI:
-                        jobUri = value;
+
+                    case COOKIE:
+                        cookies.put(name, value);
+                        break;
+                    case HEADER:
+                        headers.put(name, value);
                         break;
                     default:
                         throw new IllegalStateException("unreachable reached");
-                    }
-                    break;
-
-                case COOKIE:
-                    cookies.put(name, value);
-                    break;
-                case HEADER:
-                    headers.put(name, value);
-                    break;
-                default:
-                    throw new IllegalStateException("unreachable reached");
                 }
             }
         }

@@ -475,19 +475,19 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
          */
         var jobState = getStatus();
         switch (jobState.getState()) {
-        case DESTROYED:
-            if (nonNull(jobState.getReason())) {
-                throw new JobDestroyedException(format(
-                        "SpallocJob %d does not exist: %s: %s", id,
-                        jobState.getState().name(), jobState.getReason()));
-            }
-            // fall through
-        case UNKNOWN:
-            throw new JobDestroyedException(
-                    format("SpallocJob %d does not exist: %s", id,
-                            jobState.getState().name()));
-        default:
-            // do nothing
+            case DESTROYED:
+                if (nonNull(jobState.getReason())) {
+                    throw new JobDestroyedException(format(
+                            "SpallocJob %d does not exist: %s: %s", id,
+                            jobState.getState().name(), jobState.getReason()));
+                }
+                // fall through
+            case UNKNOWN:
+                throw new JobDestroyedException(
+                        format("SpallocJob %d does not exist: %s", id,
+                                jobState.getState().name()));
+            default:
+                // do nothing
         }
         // Snag the keepalive interval from the job
         keepaliveTime = f2ms(jobState.getKeepalive());
@@ -657,20 +657,20 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
          * getJobMachineInfo works if the Job is in State.POWER
          */
         switch (getState()) {
-        case DESTROYED:
-            // Nothing to do; the job's dead
-            return;
-        case UNKNOWN: // Shouldn't be possible, but recheck...
-        case QUEUED:
-            // Double check very latest state.
-            purgeStatus();
-            if (getState() == QUEUED) {
-                throw new IllegalStateException(
-                        "Job not Ready. Call waitUntilReady first.");
-            }
-            // fall through
-        default:
-            machine = client.getJobMachineInfo(id, timeout);
+            case DESTROYED:
+                // Nothing to do; the job's dead
+                return;
+            case UNKNOWN: // Shouldn't be possible, but recheck...
+            case QUEUED:
+                // Double check very latest state.
+                purgeStatus();
+                if (getState() == QUEUED) {
+                    throw new IllegalStateException(
+                            "Job not Ready. Call waitUntilReady first.");
+                }
+                // fall through
+            default:
+                machine = client.getJobMachineInfo(id, timeout);
         }
 
     }
@@ -881,24 +881,25 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
 
             // Are we ready yet?
             switch (curState) {
-            case READY:
-                log.info("job:{} is now ready", id);
-                // Now in the ready state!
-                return;
-            case QUEUED:
-                log.info("job:{} has been queued by the spalloc server", id);
-                break;
-            case POWER:
-                log.info("waiting for board power commands to "
-                        + "complete for job:{}", id);
-                break;
-            case DESTROYED:
-                // In a state which can never become ready
-                throw new JobDestroyedException(getDestroyReason());
-            default: // UNKNOWN
-                // Server has forgotten what this job even was...
-                throw new JobDestroyedException(
-                        "Spalloc server no longer recognises job:" + id);
+                case READY:
+                    log.info("job:{} is now ready", id);
+                    // Now in the ready state!
+                    return;
+                case QUEUED:
+                    log.info("job:{} has been queued by the spalloc server",
+                            id);
+                    break;
+                case POWER:
+                    log.info("waiting for board power commands to "
+                            + "complete for job:{}", id);
+                    break;
+                case DESTROYED:
+                    // In a state which can never become ready
+                    throw new JobDestroyedException(getDestroyReason());
+                default: // UNKNOWN
+                    // Server has forgotten what this job even was...
+                    throw new JobDestroyedException(
+                            "Spalloc server no longer recognises job:" + id);
             }
             // Wait for a state change...
             curState = waitForStateChange(curState, timeLeft(finishTime));

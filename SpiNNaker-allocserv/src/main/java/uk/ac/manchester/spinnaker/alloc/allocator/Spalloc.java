@@ -57,7 +57,6 @@ import org.springframework.security.access.prepost.PostFilter;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.concurrent.GuardedBy;
 
 import uk.ac.manchester.spinnaker.alloc.SpallocProperties.AllocatorProperties;
@@ -2069,46 +2068,7 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
     }
 }
 
-class ReportRollbackExn extends RuntimeException {
-    private static final long serialVersionUID = 1L;
 
-    @FormatMethod
-    ReportRollbackExn(String msg, Object... args) {
-        super(format(msg, args));
-    }
 
-    ReportRollbackExn(HasChipLocation chip) {
-        this("chip at (%d,%d) not in job's allocation", chip.getX(),
-                chip.getY());
-    }
-}
 
-abstract class GroupsException extends RuntimeException {
-    private static final long serialVersionUID = 6607077117924279611L;
 
-    GroupsException(String message) {
-        super(message);
-    }
-
-    GroupsException(String message, Throwable cause) {
-        super(message, cause);
-    }
-}
-
-class NoSuchGroupException extends GroupsException {
-    private static final long serialVersionUID = 5193818294198205503L;
-
-    @FormatMethod
-    NoSuchGroupException(String msg, Object... args) {
-        super(format(msg, args));
-    }
-}
-
-class MultipleGroupsException extends GroupsException {
-    private static final long serialVersionUID = 6284332340565334236L;
-
-    @FormatMethod
-    MultipleGroupsException(String msg, Object... args) {
-        super(format(msg, args));
-    }
-}

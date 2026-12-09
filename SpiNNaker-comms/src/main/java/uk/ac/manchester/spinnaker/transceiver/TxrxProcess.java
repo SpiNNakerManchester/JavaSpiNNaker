@@ -571,12 +571,12 @@ public class TxrxProcess {
                 log.debug("Sending request {} with connection {}", request,
                         connection);
                 switch (request.sdpHeader.getFlags()) {
-                case REPLY_EXPECTED:
-                case REPLY_EXPECTED_NO_P2P:
-                    connection.send(requestData, seq);
-                    break;
-                default:
-                    connection.send(requestData);
+                    case REPLY_EXPECTED:
+                    case REPLY_EXPECTED_NO_P2P:
+                        connection.send(requestData, seq);
+                        break;
+                    default:
+                        connection.send(requestData);
                 }
                 nextSendTime = nanoTime() + INTER_SEND_INTERVAL_NS;
             }

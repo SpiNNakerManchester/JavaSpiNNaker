@@ -190,23 +190,23 @@ public class FastDataIn implements AutoCloseable {
 
                         // Decide what to do with the packet
                         switch (commandCode) {
-                        case RECEIVE_FINISHED_DATA_IN:
-                            // We're done!
-                            break outerLoop;
+                            case RECEIVE_FINISHED_DATA_IN:
+                                // We're done!
+                                break outerLoop;
 
-                        case RECEIVE_MISSING_SEQ_DATA_IN:
-                            if (!received.hasRemaining()) {
+                            case RECEIVE_MISSING_SEQ_DATA_IN:
+                                if (!received.hasRemaining()) {
+                                    throw new BadDataInMessageException(
+                                            received.get(0), received);
+                                }
+                                log.debug(
+                                        "another packet (#{}) of missing "
+                                                + "sequence numbers;",
+                                        received.get(1));
+                                break;
+                            default:
                                 throw new BadDataInMessageException(
                                         received.get(0), received);
-                            }
-                            log.debug(
-                                    "another packet (#{}) of missing "
-                                            + "sequence numbers;",
-                                    received.get(1));
-                            break;
-                        default:
-                            throw new BadDataInMessageException(
-                                    received.get(0), received);
                         }
 
                         /*

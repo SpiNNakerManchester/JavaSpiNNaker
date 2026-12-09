@@ -48,15 +48,15 @@ abstract class DeserializerHelper<T> extends StdDeserializer<T> {
             CONTEXT.set(ctxt);
             PARSER.set(p);
             switch (p.currentToken()) {
-            case START_ARRAY:
-                return deserializeArray();
-            case START_OBJECT:
-                return deserializeObject();
-            case VALUE_STRING:
-                return deserializeString(p.getValueAsString());
-            default:
-                ctxt.handleUnexpectedToken(_valueClass, p);
-                return null;
+                case START_ARRAY:
+                    return deserializeArray();
+                case START_OBJECT:
+                    return deserializeObject();
+                case VALUE_STRING:
+                    return deserializeString(p.getValueAsString());
+                default:
+                    ctxt.handleUnexpectedToken(_valueClass, p);
+                    return null;
             }
         } finally {
             CONTEXT.remove();

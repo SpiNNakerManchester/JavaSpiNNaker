@@ -222,24 +222,24 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
                 int key;
                 Integer payload;
                 switch (header.eieioType) {
-                case KEY_16_BIT:
-                    key = d.getShort();
-                    payload = null;
-                    break;
-                case KEY_PAYLOAD_16_BIT:
-                    key = d.getShort();
-                    payload = (int) d.getShort();
-                    break;
-                case KEY_32_BIT:
-                    key = d.getInt();
-                    payload = null;
-                    break;
-                case KEY_PAYLOAD_32_BIT:
-                    key = d.getInt();
-                    payload = d.getInt();
-                    break;
-                default:
-                    throw new IllegalStateException();
+                    case KEY_16_BIT:
+                        key = d.getShort();
+                        payload = null;
+                        break;
+                    case KEY_PAYLOAD_16_BIT:
+                        key = d.getShort();
+                        payload = (int) d.getShort();
+                        break;
+                    case KEY_32_BIT:
+                        key = d.getInt();
+                        payload = null;
+                        break;
+                    case KEY_PAYLOAD_32_BIT:
+                        key = d.getInt();
+                        payload = d.getInt();
+                        break;
+                    default:
+                        throw new IllegalStateException();
                 }
                 if (header.prefix != null) {
                     key |= header.prefix << header.prefixType.shift;
@@ -353,16 +353,16 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
             }
             if (havePayload) {
                 switch (eieioType) {
-                case KEY_PAYLOAD_16_BIT:
-                case KEY_16_BIT:
-                    payloadBase = toUnsignedInt(buffer.getShort());
-                    break;
-                case KEY_PAYLOAD_32_BIT:
-                case KEY_32_BIT:
-                    payloadBase = buffer.getInt();
-                    break;
-                default:
-                    payloadBase = null;
+                    case KEY_PAYLOAD_16_BIT:
+                    case KEY_16_BIT:
+                        payloadBase = toUnsignedInt(buffer.getShort());
+                        break;
+                    case KEY_PAYLOAD_32_BIT:
+                    case KEY_32_BIT:
+                        payloadBase = buffer.getInt();
+                        break;
+                    default:
+                        payloadBase = null;
                 }
             } else {
                 payloadBase = null;
@@ -455,16 +455,16 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
                 return;
             }
             switch (eieioType) {
-            case KEY_PAYLOAD_16_BIT:
-            case KEY_16_BIT:
-                buffer.putShort((short) payloadBase.intValue());
-                return;
-            case KEY_PAYLOAD_32_BIT:
-            case KEY_32_BIT:
-                buffer.putInt(payloadBase.intValue());
-                return;
-            default:
-                throw new IllegalStateException("unexpected EIEIO type");
+                case KEY_PAYLOAD_16_BIT:
+                case KEY_16_BIT:
+                    buffer.putShort((short) payloadBase.intValue());
+                    return;
+                case KEY_PAYLOAD_32_BIT:
+                case KEY_32_BIT:
+                    buffer.putInt(payloadBase.intValue());
+                    return;
+                default:
+                    throw new IllegalStateException("unexpected EIEIO type");
             }
         }
     }

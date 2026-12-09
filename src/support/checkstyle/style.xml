@@ -98,7 +98,7 @@ limitations under the License.
         <!-- module name="InnerTypeLast"/ TODO -->
         <!-- module name="InterfaceIsType"/ TODO -->
         <!-- module name="MutableException"/ TODO -->
-        <!-- module name="OneTopLevelClass"/ -->
+        <module name="OneTopLevelClass"/>
         <module name="SealedShouldHavePermitsList"/>
         <!-- module name="ThrowsCount"/ TODO -->
         <module name="VisibilityModifier">
@@ -140,7 +140,6 @@ limitations under the License.
         <!-- module name="MissingCtor"/ TODO -->
         <!-- module name="MissingNullCaseInSwitch"/ TODO -->
         <module name="MissingSwitchDefault"/>
-        <module name="MissingSwitchDefault" />
         <!-- module name="ModifiedControlVariable"/ TODO -->
         <!-- module name="MultipleStringLiterals"/ TODO -->
         <!-- module name="MultipleVariableDeclarations"/ TODO -->
@@ -276,8 +275,6 @@ limitations under the License.
         <!-- module name="HexLiteralCase"/ TODO -->
         <module name="Indentation">
             <property name="forceStrictCondition" value="false" />
-            <!-- Current used style Change?? -->
-            <property name="caseIndent" value="0" />
         </module>
 
         <!--  module name="LineEnding"/ Directly under checker -->
