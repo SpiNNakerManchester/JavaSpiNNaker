@@ -1476,7 +1476,6 @@ public class Transceiver extends UDPTransceiver
         return get(new CountState(appID, state));
     }
 
-
     @Override
     @ParallelSafe
     public void execute(HasChipLocation chip, Collection<Integer> processors,

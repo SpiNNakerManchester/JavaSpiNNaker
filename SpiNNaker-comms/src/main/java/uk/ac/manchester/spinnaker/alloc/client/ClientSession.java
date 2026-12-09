@@ -199,7 +199,6 @@ final class ClientSession implements Session {
         return c;
     }
 
-
     /** Time between pings of the websocket. 30s. */
     private static final int PING_DELAY = 30;
 

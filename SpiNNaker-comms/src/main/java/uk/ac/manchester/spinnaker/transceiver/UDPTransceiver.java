@@ -325,7 +325,7 @@ public abstract class UDPTransceiver implements Closeable {
         }
         return Optional.empty();
     }
-    
+
     /** Like a {@link Supplier} but can throw. */
     @FunctionalInterface
     private interface ThrowingSupplier<T> {

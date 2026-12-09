@@ -298,7 +298,6 @@ class BMPCommandProcess {
         /** What request had the exception thrown for it. */
         private BMPRequest<?> errorRequest;
 
-
         /**
          * Create a request handling pipeline.
          *

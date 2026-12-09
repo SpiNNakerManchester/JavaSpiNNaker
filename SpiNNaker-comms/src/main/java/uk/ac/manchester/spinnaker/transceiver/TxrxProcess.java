@@ -152,8 +152,6 @@ public class TxrxProcess {
 
     private final Map<SCPConnection, RequestPipeline> requestPipelines;
 
-
-
     /**
      * The maps of outstanding requests on each connection.
      */
