@@ -56,15 +56,15 @@
 <a class="jxr_linenumber" name="L48" href="#L48">48</a>              CONTEXT.set(ctxt);
 <a class="jxr_linenumber" name="L49" href="#L49">49</a>              PARSER.set(p);
 <a class="jxr_linenumber" name="L50" href="#L50">50</a>              <strong class="jxr_keyword">switch</strong> (p.currentToken()) {
-<a class="jxr_linenumber" name="L51" href="#L51">51</a>              <strong class="jxr_keyword">case</strong> START_ARRAY:
-<a class="jxr_linenumber" name="L52" href="#L52">52</a>                  <strong class="jxr_keyword">return</strong> deserializeArray();
-<a class="jxr_linenumber" name="L53" href="#L53">53</a>              <strong class="jxr_keyword">case</strong> START_OBJECT:
-<a class="jxr_linenumber" name="L54" href="#L54">54</a>                  <strong class="jxr_keyword">return</strong> deserializeObject();
-<a class="jxr_linenumber" name="L55" href="#L55">55</a>              <strong class="jxr_keyword">case</strong> VALUE_STRING:
-<a class="jxr_linenumber" name="L56" href="#L56">56</a>                  <strong class="jxr_keyword">return</strong> deserializeString(p.getValueAsString());
-<a class="jxr_linenumber" name="L57" href="#L57">57</a>              <strong class="jxr_keyword">default</strong>:
-<a class="jxr_linenumber" name="L58" href="#L58">58</a>                  ctxt.handleUnexpectedToken(_valueClass, p);
-<a class="jxr_linenumber" name="L59" href="#L59">59</a>                  <strong class="jxr_keyword">return</strong> <strong class="jxr_keyword">null</strong>;
+<a class="jxr_linenumber" name="L51" href="#L51">51</a>                  <strong class="jxr_keyword">case</strong> START_ARRAY:
+<a class="jxr_linenumber" name="L52" href="#L52">52</a>                      <strong class="jxr_keyword">return</strong> deserializeArray();
+<a class="jxr_linenumber" name="L53" href="#L53">53</a>                  <strong class="jxr_keyword">case</strong> START_OBJECT:
+<a class="jxr_linenumber" name="L54" href="#L54">54</a>                      <strong class="jxr_keyword">return</strong> deserializeObject();
+<a class="jxr_linenumber" name="L55" href="#L55">55</a>                  <strong class="jxr_keyword">case</strong> VALUE_STRING:
+<a class="jxr_linenumber" name="L56" href="#L56">56</a>                      <strong class="jxr_keyword">return</strong> deserializeString(p.getValueAsString());
+<a class="jxr_linenumber" name="L57" href="#L57">57</a>                  <strong class="jxr_keyword">default</strong>:
+<a class="jxr_linenumber" name="L58" href="#L58">58</a>                      ctxt.handleUnexpectedToken(_valueClass, p);
+<a class="jxr_linenumber" name="L59" href="#L59">59</a>                      <strong class="jxr_keyword">return</strong> <strong class="jxr_keyword">null</strong>;
 <a class="jxr_linenumber" name="L60" href="#L60">60</a>              }
 <a class="jxr_linenumber" name="L61" href="#L61">61</a>          } <strong class="jxr_keyword">finally</strong> {
 <a class="jxr_linenumber" name="L62" href="#L62">62</a>              CONTEXT.remove();

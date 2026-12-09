@@ -579,12 +579,12 @@
 <a class="jxr_linenumber" name="L571" href="#L571">571</a>                 log.debug(<span class="jxr_string">"Sending request {} with connection {}"</span>, request,
 <a class="jxr_linenumber" name="L572" href="#L572">572</a>                         connection);
 <a class="jxr_linenumber" name="L573" href="#L573">573</a>                 <strong class="jxr_keyword">switch</strong> (request.sdpHeader.getFlags()) {
-<a class="jxr_linenumber" name="L574" href="#L574">574</a>                 <strong class="jxr_keyword">case</strong> REPLY_EXPECTED:
-<a class="jxr_linenumber" name="L575" href="#L575">575</a>                 <strong class="jxr_keyword">case</strong> REPLY_EXPECTED_NO_P2P:
-<a class="jxr_linenumber" name="L576" href="#L576">576</a>                     connection.send(requestData, seq);
-<a class="jxr_linenumber" name="L577" href="#L577">577</a>                     <strong class="jxr_keyword">break</strong>;
-<a class="jxr_linenumber" name="L578" href="#L578">578</a>                 <strong class="jxr_keyword">default</strong>:
-<a class="jxr_linenumber" name="L579" href="#L579">579</a>                     connection.send(requestData);
+<a class="jxr_linenumber" name="L574" href="#L574">574</a>                     <strong class="jxr_keyword">case</strong> REPLY_EXPECTED:
+<a class="jxr_linenumber" name="L575" href="#L575">575</a>                     <strong class="jxr_keyword">case</strong> REPLY_EXPECTED_NO_P2P:
+<a class="jxr_linenumber" name="L576" href="#L576">576</a>                         connection.send(requestData, seq);
+<a class="jxr_linenumber" name="L577" href="#L577">577</a>                         <strong class="jxr_keyword">break</strong>;
+<a class="jxr_linenumber" name="L578" href="#L578">578</a>                     <strong class="jxr_keyword">default</strong>:
+<a class="jxr_linenumber" name="L579" href="#L579">579</a>                         connection.send(requestData);
 <a class="jxr_linenumber" name="L580" href="#L580">580</a>                 }
 <a class="jxr_linenumber" name="L581" href="#L581">581</a>                 nextSendTime = nanoTime() + INTER_SEND_INTERVAL_NS;
 <a class="jxr_linenumber" name="L582" href="#L582">582</a>             }

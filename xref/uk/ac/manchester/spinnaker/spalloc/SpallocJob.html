@@ -483,19 +483,19 @@
 <a class="jxr_linenumber" name="L475" href="#L475">475</a> <em class="jxr_comment">         */</em>
 <a class="jxr_linenumber" name="L476" href="#L476">476</a>         <strong class="jxr_keyword">var</strong> jobState = getStatus();
 <a class="jxr_linenumber" name="L477" href="#L477">477</a>         <strong class="jxr_keyword">switch</strong> (jobState.getState()) {
-<a class="jxr_linenumber" name="L478" href="#L478">478</a>         <strong class="jxr_keyword">case</strong> DESTROYED:
-<a class="jxr_linenumber" name="L479" href="#L479">479</a>             <strong class="jxr_keyword">if</strong> (nonNull(jobState.getReason())) {
-<a class="jxr_linenumber" name="L480" href="#L480">480</a>                 <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(format(
-<a class="jxr_linenumber" name="L481" href="#L481">481</a>                         <span class="jxr_string">"SpallocJob %d does not exist: %s: %s"</span>, id,
-<a class="jxr_linenumber" name="L482" href="#L482">482</a>                         jobState.getState().name(), jobState.getReason()));
-<a class="jxr_linenumber" name="L483" href="#L483">483</a>             }
-<a class="jxr_linenumber" name="L484" href="#L484">484</a>             <em class="jxr_comment">// fall through</em>
-<a class="jxr_linenumber" name="L485" href="#L485">485</a>         <strong class="jxr_keyword">case</strong> UNKNOWN:
-<a class="jxr_linenumber" name="L486" href="#L486">486</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(
-<a class="jxr_linenumber" name="L487" href="#L487">487</a>                     format(<span class="jxr_string">"SpallocJob %d does not exist: %s"</span>, id,
-<a class="jxr_linenumber" name="L488" href="#L488">488</a>                             jobState.getState().name()));
-<a class="jxr_linenumber" name="L489" href="#L489">489</a>         <strong class="jxr_keyword">default</strong>:
-<a class="jxr_linenumber" name="L490" href="#L490">490</a>             <em class="jxr_comment">// do nothing</em>
+<a class="jxr_linenumber" name="L478" href="#L478">478</a>             <strong class="jxr_keyword">case</strong> DESTROYED:
+<a class="jxr_linenumber" name="L479" href="#L479">479</a>                 <strong class="jxr_keyword">if</strong> (nonNull(jobState.getReason())) {
+<a class="jxr_linenumber" name="L480" href="#L480">480</a>                     <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(format(
+<a class="jxr_linenumber" name="L481" href="#L481">481</a>                             <span class="jxr_string">"SpallocJob %d does not exist: %s: %s"</span>, id,
+<a class="jxr_linenumber" name="L482" href="#L482">482</a>                             jobState.getState().name(), jobState.getReason()));
+<a class="jxr_linenumber" name="L483" href="#L483">483</a>                 }
+<a class="jxr_linenumber" name="L484" href="#L484">484</a>                 <em class="jxr_comment">// fall through</em>
+<a class="jxr_linenumber" name="L485" href="#L485">485</a>             <strong class="jxr_keyword">case</strong> UNKNOWN:
+<a class="jxr_linenumber" name="L486" href="#L486">486</a>                 <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(
+<a class="jxr_linenumber" name="L487" href="#L487">487</a>                         format(<span class="jxr_string">"SpallocJob %d does not exist: %s"</span>, id,
+<a class="jxr_linenumber" name="L488" href="#L488">488</a>                                 jobState.getState().name()));
+<a class="jxr_linenumber" name="L489" href="#L489">489</a>             <strong class="jxr_keyword">default</strong>:
+<a class="jxr_linenumber" name="L490" href="#L490">490</a>                 <em class="jxr_comment">// do nothing</em>
 <a class="jxr_linenumber" name="L491" href="#L491">491</a>         }
 <a class="jxr_linenumber" name="L492" href="#L492">492</a>         <em class="jxr_comment">// Snag the keepalive interval from the job</em>
 <a class="jxr_linenumber" name="L493" href="#L493">493</a>         keepaliveTime = f2ms(jobState.getKeepalive());
@@ -665,20 +665,20 @@
 <a class="jxr_linenumber" name="L657" href="#L657">657</a> <em class="jxr_comment">         * getJobMachineInfo works if the Job is in State.POWER</em>
 <a class="jxr_linenumber" name="L658" href="#L658">658</a> <em class="jxr_comment">         */</em>
 <a class="jxr_linenumber" name="L659" href="#L659">659</a>         <strong class="jxr_keyword">switch</strong> (getState()) {
-<a class="jxr_linenumber" name="L660" href="#L660">660</a>         <strong class="jxr_keyword">case</strong> DESTROYED:
-<a class="jxr_linenumber" name="L661" href="#L661">661</a>             <em class="jxr_comment">// Nothing to do; the job's dead</em>
-<a class="jxr_linenumber" name="L662" href="#L662">662</a>             <strong class="jxr_keyword">return</strong>;
-<a class="jxr_linenumber" name="L663" href="#L663">663</a>         <strong class="jxr_keyword">case</strong> UNKNOWN: <em class="jxr_comment">// Shouldn't be possible, but recheck...</em>
-<a class="jxr_linenumber" name="L664" href="#L664">664</a>         <strong class="jxr_keyword">case</strong> QUEUED:
-<a class="jxr_linenumber" name="L665" href="#L665">665</a>             <em class="jxr_comment">// Double check very latest state.</em>
-<a class="jxr_linenumber" name="L666" href="#L666">666</a>             purgeStatus();
-<a class="jxr_linenumber" name="L667" href="#L667">667</a>             <strong class="jxr_keyword">if</strong> (getState() == QUEUED) {
-<a class="jxr_linenumber" name="L668" href="#L668">668</a>                 <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalStateException(
-<a class="jxr_linenumber" name="L669" href="#L669">669</a>                         <span class="jxr_string">"Job not Ready. Call waitUntilReady first."</span>);
-<a class="jxr_linenumber" name="L670" href="#L670">670</a>             }
-<a class="jxr_linenumber" name="L671" href="#L671">671</a>             <em class="jxr_comment">// fall through</em>
-<a class="jxr_linenumber" name="L672" href="#L672">672</a>         <strong class="jxr_keyword">default</strong>:
-<a class="jxr_linenumber" name="L673" href="#L673">673</a>             machine = client.getJobMachineInfo(id, timeout);
+<a class="jxr_linenumber" name="L660" href="#L660">660</a>             <strong class="jxr_keyword">case</strong> DESTROYED:
+<a class="jxr_linenumber" name="L661" href="#L661">661</a>                 <em class="jxr_comment">// Nothing to do; the job's dead</em>
+<a class="jxr_linenumber" name="L662" href="#L662">662</a>                 <strong class="jxr_keyword">return</strong>;
+<a class="jxr_linenumber" name="L663" href="#L663">663</a>             <strong class="jxr_keyword">case</strong> UNKNOWN: <em class="jxr_comment">// Shouldn't be possible, but recheck...</em>
+<a class="jxr_linenumber" name="L664" href="#L664">664</a>             <strong class="jxr_keyword">case</strong> QUEUED:
+<a class="jxr_linenumber" name="L665" href="#L665">665</a>                 <em class="jxr_comment">// Double check very latest state.</em>
+<a class="jxr_linenumber" name="L666" href="#L666">666</a>                 purgeStatus();
+<a class="jxr_linenumber" name="L667" href="#L667">667</a>                 <strong class="jxr_keyword">if</strong> (getState() == QUEUED) {
+<a class="jxr_linenumber" name="L668" href="#L668">668</a>                     <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalStateException(
+<a class="jxr_linenumber" name="L669" href="#L669">669</a>                             <span class="jxr_string">"Job not Ready. Call waitUntilReady first."</span>);
+<a class="jxr_linenumber" name="L670" href="#L670">670</a>                 }
+<a class="jxr_linenumber" name="L671" href="#L671">671</a>                 <em class="jxr_comment">// fall through</em>
+<a class="jxr_linenumber" name="L672" href="#L672">672</a>             <strong class="jxr_keyword">default</strong>:
+<a class="jxr_linenumber" name="L673" href="#L673">673</a>                 machine = client.getJobMachineInfo(id, timeout);
 <a class="jxr_linenumber" name="L674" href="#L674">674</a>         }
 <a class="jxr_linenumber" name="L675" href="#L675">675</a> 
 <a class="jxr_linenumber" name="L676" href="#L676">676</a>     }
@@ -889,51 +889,52 @@
 <a class="jxr_linenumber" name="L881" href="#L881">881</a> 
 <a class="jxr_linenumber" name="L882" href="#L882">882</a>             <em class="jxr_comment">// Are we ready yet?</em>
 <a class="jxr_linenumber" name="L883" href="#L883">883</a>             <strong class="jxr_keyword">switch</strong> (curState) {
-<a class="jxr_linenumber" name="L884" href="#L884">884</a>             <strong class="jxr_keyword">case</strong> READY:
-<a class="jxr_linenumber" name="L885" href="#L885">885</a>                 log.info(<span class="jxr_string">"job:{} is now ready"</span>, id);
-<a class="jxr_linenumber" name="L886" href="#L886">886</a>                 <em class="jxr_comment">// Now in the ready state!</em>
-<a class="jxr_linenumber" name="L887" href="#L887">887</a>                 <strong class="jxr_keyword">return</strong>;
-<a class="jxr_linenumber" name="L888" href="#L888">888</a>             <strong class="jxr_keyword">case</strong> QUEUED:
-<a class="jxr_linenumber" name="L889" href="#L889">889</a>                 log.info(<span class="jxr_string">"job:{} has been queued by the spalloc server"</span>, id);
-<a class="jxr_linenumber" name="L890" href="#L890">890</a>                 <strong class="jxr_keyword">break</strong>;
-<a class="jxr_linenumber" name="L891" href="#L891">891</a>             <strong class="jxr_keyword">case</strong> POWER:
-<a class="jxr_linenumber" name="L892" href="#L892">892</a>                 log.info(<span class="jxr_string">"waiting for board power commands to "</span>
-<a class="jxr_linenumber" name="L893" href="#L893">893</a>                         + <span class="jxr_string">"complete for job:{}"</span>, id);
-<a class="jxr_linenumber" name="L894" href="#L894">894</a>                 <strong class="jxr_keyword">break</strong>;
-<a class="jxr_linenumber" name="L895" href="#L895">895</a>             <strong class="jxr_keyword">case</strong> DESTROYED:
-<a class="jxr_linenumber" name="L896" href="#L896">896</a>                 <em class="jxr_comment">// In a state which can never become ready</em>
-<a class="jxr_linenumber" name="L897" href="#L897">897</a>                 <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(getDestroyReason());
-<a class="jxr_linenumber" name="L898" href="#L898">898</a>             <strong class="jxr_keyword">default</strong>: <em class="jxr_comment">// UNKNOWN</em>
-<a class="jxr_linenumber" name="L899" href="#L899">899</a>                 <em class="jxr_comment">// Server has forgotten what this job even was...</em>
-<a class="jxr_linenumber" name="L900" href="#L900">900</a>                 <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(
-<a class="jxr_linenumber" name="L901" href="#L901">901</a>                         <span class="jxr_string">"Spalloc server no longer recognises job:"</span> + id);
-<a class="jxr_linenumber" name="L902" href="#L902">902</a>             }
-<a class="jxr_linenumber" name="L903" href="#L903">903</a>             <em class="jxr_comment">// Wait for a state change...</em>
-<a class="jxr_linenumber" name="L904" href="#L904">904</a>             curState = waitForStateChange(curState, timeLeft(finishTime));
-<a class="jxr_linenumber" name="L905" href="#L905">905</a>         }
-<a class="jxr_linenumber" name="L906" href="#L906">906</a>         <em class="jxr_comment">// Timed out!</em>
-<a class="jxr_linenumber" name="L907" href="#L907">907</a>         <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="SpallocStateChangeTimeoutException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/SpallocStateChangeTimeoutException.html#SpallocStateChangeTimeoutException">SpallocStateChangeTimeoutException</a>();
-<a class="jxr_linenumber" name="L908" href="#L908">908</a>     }
-<a class="jxr_linenumber" name="L909" href="#L909">909</a> 
-<a class="jxr_linenumber" name="L910" href="#L910">910</a>     @Override
-<a class="jxr_linenumber" name="L911" href="#L911">911</a>     <strong class="jxr_keyword">public</strong> BoardPhysicalCoordinates whereIs(<a name="HasChipLocation" href="../../../../../uk/ac/manchester/spinnaker/machine/HasChipLocation.html#HasChipLocation">HasChipLocation</a> chip)
-<a class="jxr_linenumber" name="L912" href="#L912">912</a>             <strong class="jxr_keyword">throws</strong> IOException, SpallocServerException, InterruptedException {
-<a class="jxr_linenumber" name="L913" href="#L913">913</a>         <strong class="jxr_keyword">var</strong> result = client.whereIs(id, chip, timeout);
-<a class="jxr_linenumber" name="L914" href="#L914">914</a>         <strong class="jxr_keyword">if</strong> (result == <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L915" href="#L915">915</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalStateException(
-<a class="jxr_linenumber" name="L916" href="#L916">916</a>                     <span class="jxr_string">"received null instead of machine location"</span>);
-<a class="jxr_linenumber" name="L917" href="#L917">917</a>         }
-<a class="jxr_linenumber" name="L918" href="#L918">918</a>         <strong class="jxr_keyword">return</strong> result.getPhysical();
-<a class="jxr_linenumber" name="L919" href="#L919">919</a>     }
-<a class="jxr_linenumber" name="L920" href="#L920">920</a> 
-<a class="jxr_linenumber" name="L921" href="#L921">921</a>     <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L922" href="#L922">922</a> <em class="jxr_javadoccomment">     * {@return The underlying client, allowing access to non-job-related</em>
-<a class="jxr_linenumber" name="L923" href="#L923">923</a> <em class="jxr_javadoccomment">     *         operations}</em>
-<a class="jxr_linenumber" name="L924" href="#L924">924</a> <em class="jxr_javadoccomment">     */</em>
-<a class="jxr_linenumber" name="L925" href="#L925">925</a>     <strong class="jxr_keyword">public</strong> <a name="SpallocClient" href="../../../../../uk/ac/manchester/spinnaker/spalloc/SpallocClient.html#SpallocClient">SpallocClient</a> getClient() {
-<a class="jxr_linenumber" name="L926" href="#L926">926</a>         <strong class="jxr_keyword">return</strong> client;
-<a class="jxr_linenumber" name="L927" href="#L927">927</a>     }
-<a class="jxr_linenumber" name="L928" href="#L928">928</a> }
+<a class="jxr_linenumber" name="L884" href="#L884">884</a>                 <strong class="jxr_keyword">case</strong> READY:
+<a class="jxr_linenumber" name="L885" href="#L885">885</a>                     log.info(<span class="jxr_string">"job:{} is now ready"</span>, id);
+<a class="jxr_linenumber" name="L886" href="#L886">886</a>                     <em class="jxr_comment">// Now in the ready state!</em>
+<a class="jxr_linenumber" name="L887" href="#L887">887</a>                     <strong class="jxr_keyword">return</strong>;
+<a class="jxr_linenumber" name="L888" href="#L888">888</a>                 <strong class="jxr_keyword">case</strong> QUEUED:
+<a class="jxr_linenumber" name="L889" href="#L889">889</a>                     log.info(<span class="jxr_string">"job:{} has been queued by the spalloc server"</span>,
+<a class="jxr_linenumber" name="L890" href="#L890">890</a>                             id);
+<a class="jxr_linenumber" name="L891" href="#L891">891</a>                     <strong class="jxr_keyword">break</strong>;
+<a class="jxr_linenumber" name="L892" href="#L892">892</a>                 <strong class="jxr_keyword">case</strong> POWER:
+<a class="jxr_linenumber" name="L893" href="#L893">893</a>                     log.info(<span class="jxr_string">"waiting for board power commands to "</span>
+<a class="jxr_linenumber" name="L894" href="#L894">894</a>                             + <span class="jxr_string">"complete for job:{}"</span>, id);
+<a class="jxr_linenumber" name="L895" href="#L895">895</a>                     <strong class="jxr_keyword">break</strong>;
+<a class="jxr_linenumber" name="L896" href="#L896">896</a>                 <strong class="jxr_keyword">case</strong> DESTROYED:
+<a class="jxr_linenumber" name="L897" href="#L897">897</a>                     <em class="jxr_comment">// In a state which can never become ready</em>
+<a class="jxr_linenumber" name="L898" href="#L898">898</a>                     <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(getDestroyReason());
+<a class="jxr_linenumber" name="L899" href="#L899">899</a>                 <strong class="jxr_keyword">default</strong>: <em class="jxr_comment">// UNKNOWN</em>
+<a class="jxr_linenumber" name="L900" href="#L900">900</a>                     <em class="jxr_comment">// Server has forgotten what this job even was...</em>
+<a class="jxr_linenumber" name="L901" href="#L901">901</a>                     <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="JobDestroyedException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/JobDestroyedException.html#JobDestroyedException">JobDestroyedException</a>(
+<a class="jxr_linenumber" name="L902" href="#L902">902</a>                             <span class="jxr_string">"Spalloc server no longer recognises job:"</span> + id);
+<a class="jxr_linenumber" name="L903" href="#L903">903</a>             }
+<a class="jxr_linenumber" name="L904" href="#L904">904</a>             <em class="jxr_comment">// Wait for a state change...</em>
+<a class="jxr_linenumber" name="L905" href="#L905">905</a>             curState = waitForStateChange(curState, timeLeft(finishTime));
+<a class="jxr_linenumber" name="L906" href="#L906">906</a>         }
+<a class="jxr_linenumber" name="L907" href="#L907">907</a>         <em class="jxr_comment">// Timed out!</em>
+<a class="jxr_linenumber" name="L908" href="#L908">908</a>         <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="SpallocStateChangeTimeoutException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/SpallocStateChangeTimeoutException.html#SpallocStateChangeTimeoutException">SpallocStateChangeTimeoutException</a>();
+<a class="jxr_linenumber" name="L909" href="#L909">909</a>     }
+<a class="jxr_linenumber" name="L910" href="#L910">910</a> 
+<a class="jxr_linenumber" name="L911" href="#L911">911</a>     @Override
+<a class="jxr_linenumber" name="L912" href="#L912">912</a>     <strong class="jxr_keyword">public</strong> BoardPhysicalCoordinates whereIs(<a name="HasChipLocation" href="../../../../../uk/ac/manchester/spinnaker/machine/HasChipLocation.html#HasChipLocation">HasChipLocation</a> chip)
+<a class="jxr_linenumber" name="L913" href="#L913">913</a>             <strong class="jxr_keyword">throws</strong> IOException, SpallocServerException, InterruptedException {
+<a class="jxr_linenumber" name="L914" href="#L914">914</a>         <strong class="jxr_keyword">var</strong> result = client.whereIs(id, chip, timeout);
+<a class="jxr_linenumber" name="L915" href="#L915">915</a>         <strong class="jxr_keyword">if</strong> (result == <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L916" href="#L916">916</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalStateException(
+<a class="jxr_linenumber" name="L917" href="#L917">917</a>                     <span class="jxr_string">"received null instead of machine location"</span>);
+<a class="jxr_linenumber" name="L918" href="#L918">918</a>         }
+<a class="jxr_linenumber" name="L919" href="#L919">919</a>         <strong class="jxr_keyword">return</strong> result.getPhysical();
+<a class="jxr_linenumber" name="L920" href="#L920">920</a>     }
+<a class="jxr_linenumber" name="L921" href="#L921">921</a> 
+<a class="jxr_linenumber" name="L922" href="#L922">922</a>     <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L923" href="#L923">923</a> <em class="jxr_javadoccomment">     * {@return The underlying client, allowing access to non-job-related</em>
+<a class="jxr_linenumber" name="L924" href="#L924">924</a> <em class="jxr_javadoccomment">     *         operations}</em>
+<a class="jxr_linenumber" name="L925" href="#L925">925</a> <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L926" href="#L926">926</a>     <strong class="jxr_keyword">public</strong> <a name="SpallocClient" href="../../../../../uk/ac/manchester/spinnaker/spalloc/SpallocClient.html#SpallocClient">SpallocClient</a> getClient() {
+<a class="jxr_linenumber" name="L927" href="#L927">927</a>         <strong class="jxr_keyword">return</strong> client;
+<a class="jxr_linenumber" name="L928" href="#L928">928</a>     }
+<a class="jxr_linenumber" name="L929" href="#L929">929</a> }
 </pre>
 <hr/>
 <div id="footer">© 2018–2026 <a href="https://apt.cs.manchester.ac.uk/projects/SpiNNaker/">SpiNNaker Team @ University of Manchester</a></div>

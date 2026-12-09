@@ -72,12 +72,12 @@
 <a class="jxr_linenumber" name="L64" href="#L64">64</a>      <strong class="jxr_keyword">default</strong> <strong class="jxr_keyword">void</strong> send(SCPRequest&lt;?&gt; request) <strong class="jxr_keyword">throws</strong> IOException {
 <a class="jxr_linenumber" name="L65" href="#L65">65</a>          <strong class="jxr_keyword">var</strong> msg = getSCPData(request);
 <a class="jxr_linenumber" name="L66" href="#L66">66</a>          <strong class="jxr_keyword">switch</strong> (request.sdpHeader.getFlags()) {
-<a class="jxr_linenumber" name="L67" href="#L67">67</a>          <strong class="jxr_keyword">case</strong> REPLY_EXPECTED:
-<a class="jxr_linenumber" name="L68" href="#L68">68</a>          <strong class="jxr_keyword">case</strong> REPLY_EXPECTED_NO_P2P:
-<a class="jxr_linenumber" name="L69" href="#L69">69</a>              send(msg, request.scpRequestHeader.getSequence());
-<a class="jxr_linenumber" name="L70" href="#L70">70</a>              <strong class="jxr_keyword">break</strong>;
-<a class="jxr_linenumber" name="L71" href="#L71">71</a>          <strong class="jxr_keyword">default</strong>:
-<a class="jxr_linenumber" name="L72" href="#L72">72</a>              send(msg);
+<a class="jxr_linenumber" name="L67" href="#L67">67</a>              <strong class="jxr_keyword">case</strong> REPLY_EXPECTED:
+<a class="jxr_linenumber" name="L68" href="#L68">68</a>              <strong class="jxr_keyword">case</strong> REPLY_EXPECTED_NO_P2P:
+<a class="jxr_linenumber" name="L69" href="#L69">69</a>                  send(msg, request.scpRequestHeader.getSequence());
+<a class="jxr_linenumber" name="L70" href="#L70">70</a>                  <strong class="jxr_keyword">break</strong>;
+<a class="jxr_linenumber" name="L71" href="#L71">71</a>              <strong class="jxr_keyword">default</strong>:
+<a class="jxr_linenumber" name="L72" href="#L72">72</a>                  send(msg);
 <a class="jxr_linenumber" name="L73" href="#L73">73</a>          }
 <a class="jxr_linenumber" name="L74" href="#L74">74</a>      }
 <a class="jxr_linenumber" name="L75" href="#L75">75</a>  
