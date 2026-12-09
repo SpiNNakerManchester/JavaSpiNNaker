@@ -19,6 +19,10 @@ package uk.ac.manchester.spinnaker.front_end;
  * The descriptions of various parameters to commands, many of which are shared.
  */
 public final class ParamDescriptions {
+
+    private ParamDescriptions(){
+    }
+
     /** Description of {@code gatherFile} parameter. */
     public static final String GATHER =
             "The name of the gatherer description JSON file.";
