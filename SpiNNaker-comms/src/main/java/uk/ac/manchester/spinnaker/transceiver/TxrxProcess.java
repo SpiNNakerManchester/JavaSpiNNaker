@@ -520,8 +520,6 @@ public class TxrxProcess {
 
         private long nextSendTime = 0;
 
-
-
         /**
          * Create a request handling pipeline.
          *
