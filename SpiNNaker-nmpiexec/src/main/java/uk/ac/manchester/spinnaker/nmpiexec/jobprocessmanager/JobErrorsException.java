@@ -39,8 +39,8 @@ class JobErrorsException extends IOException {
      *            The errors to use.
      * @return An exception containing the errors.
      */
-    private static String
-    buildMessage(final Map<String, ? extends Exception> errors) {
+    private static String buildMessage(
+            final Map<String, ? extends Exception> errors) {
         var buffer = new StringWriter();
         var bufferWriter = new PrintWriter(buffer);
         bufferWriter.println(MAIN_MSG);

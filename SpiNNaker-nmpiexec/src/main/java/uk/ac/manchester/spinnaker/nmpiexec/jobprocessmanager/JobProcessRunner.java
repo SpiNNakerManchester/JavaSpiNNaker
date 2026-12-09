@@ -1,4 +1,3 @@
-
 /*
  * Copyright (c) 2026 The University of Manchester
  *
@@ -30,7 +29,7 @@ import uk.ac.manchester.spinnaker.nmpiexec.jobprocess.JobProcess;
 import uk.ac.manchester.spinnaker.nmpiexec.jobprocess.JobProcessFactory;
 import uk.ac.manchester.spinnaker.nmpiexec.jobprocess.PyNNJobProcess;
 
-import javax.swing.*;
+import javax.swing.Timer;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -40,8 +39,9 @@ import java.util.List;
 
 import static com.fasterxml.jackson.databind.PropertyNamingStrategies.SNAKE_CASE;
 import static java.lang.System.exit;
-import static java.util.Objects.*;
 import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+import static java.util.Objects.requireNonNull;
 import static org.apache.commons.io.FileUtils.deleteQuietly;
 import static org.eclipse.jgit.util.FileUtils.createTempDir;
 import static uk.ac.manchester.spinnaker.nmpiexec.utils.FileDownloader.downloadFile;
@@ -298,8 +298,9 @@ class JobProcessRunner {
      *             unreadable or the job being unsupported on the current
      *             architectural configuration.
      */
-    private JobParameters getJobParameters(final File workingDirectory,
-                                           final String setupScript) throws IOException {
+    private JobParameters getJobParameters(
+            final File workingDirectory,
+            final String setupScript) throws IOException {
         final var errors = new HashMap<String, JobParametersFactoryException>();
         final var parameters = JobParametersFactory.getJobParameters(
                 job, workingDirectory, setupScript, errors);
