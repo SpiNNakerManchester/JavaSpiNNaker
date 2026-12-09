@@ -65,7 +65,7 @@ class EpochMap {
      * @return The removed set of epochs. Empty if the key is absent.
      */
     @UsedInJavadocOnly({
-            BiConsumer.class, ConcurrentModificationException.class
+        BiConsumer.class, ConcurrentModificationException.class
     })
     private synchronized Set<Epochs.Epoch> getSet(Integer id) {
         var weakmap = map.get(id);
