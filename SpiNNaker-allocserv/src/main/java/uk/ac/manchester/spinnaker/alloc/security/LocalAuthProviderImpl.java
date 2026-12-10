@@ -902,15 +902,15 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
 
     /** The classes that we know what to do about. */
     private static final Class<?>[] SUPPORTED_AUTH_TOKEN_CLASSES = {
-            UsernamePasswordAuthenticationToken.class,
-            OAuth2AuthenticationToken.class, BearerTokenAuthentication.class,
-            AlreadyDoneMarker.class, TempAuth.class
+        UsernamePasswordAuthenticationToken.class,
+        OAuth2AuthenticationToken.class, BearerTokenAuthentication.class,
+        AlreadyDoneMarker.class, TempAuth.class
     };
 
     /** The classes that we <em>know</em> we don't ever want to handle. */
     private static final Class<?>[] UNSUPPORTED_AUTH_TOKEN_CLASSES = {
-            AnonymousAuthenticationToken.class, RememberMeAuthenticationToken.class,
-            TestingAuthenticationToken.class
+        AnonymousAuthenticationToken.class, RememberMeAuthenticationToken.class,
+        TestingAuthenticationToken.class
     };
 
     private static final class PerformedUsernamePasswordAuthenticationToken
