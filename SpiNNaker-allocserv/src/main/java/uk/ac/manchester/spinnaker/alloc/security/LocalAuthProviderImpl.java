@@ -888,18 +888,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         };
     }
 
-    private static final class SetupException extends RuntimeException {
-        private static final long serialVersionUID = -3915472090182223715L;
-
-        SetupException(String message) {
-            super(message);
-        }
-    }
-
-    /** Marks an authentication that we've already taken a decision about. */
-    private interface AlreadyDoneMarker extends Authentication {
-    }
-
     /** The classes that we know what to do about. */
     private static final Class<?>[] SUPPORTED_AUTH_TOKEN_CLASSES = {
         UsernamePasswordAuthenticationToken.class,
@@ -912,6 +900,18 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         AnonymousAuthenticationToken.class, RememberMeAuthenticationToken.class,
         TestingAuthenticationToken.class
     };
+
+    private static final class SetupException extends RuntimeException {
+        private static final long serialVersionUID = -3915472090182223715L;
+
+        SetupException(String message) {
+            super(message);
+        }
+    }
+
+    /** Marks an authentication that we've already taken a decision about. */
+    private interface AlreadyDoneMarker extends Authentication {
+    }
 
     private static final class PerformedUsernamePasswordAuthenticationToken
             extends UsernamePasswordAuthenticationToken
