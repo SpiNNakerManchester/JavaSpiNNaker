@@ -342,6 +342,47 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * A converter that handles the initial extraction of collabratories
+     *     and organisations.
+     *
+     *     Acts on the info we have available when a user logs in
+     *     explicitly in the web UI}
+     *
+     * @return A converter
+     * @see LocalAuthProviderImpl#mapAuthorities(OidcUserAuthority, Collection)
+     */
+    @Bean("hbp.collab-and-org.user-converter.shim")
+    @Role(ROLE_SUPPORT)
+    GrantedAuthoritiesMapper userAuthoritiesMapper() {
+        var baseMapper = new SimpleAuthorityMapper();
+        return authorities -> {
+            var mappedAuthorities = baseMapper.mapAuthorities(authorities);
+            authorities.forEach(authority -> {
+                /*
+                 * Check for OidcUserAuthority because Spring Security 5.2
+                 * returns each scope as a GrantedAuthority, which we don't care
+                 * about.
+                 */
+                if (authority instanceof OidcUserAuthority) {
+                    localAuthProvider.mapAuthorities(
+                            (OidcUserAuthority) authority, mappedAuthorities);
+                }
+                mappedAuthorities.add(authority);
+            });
+            return mappedAuthorities;
+        };
+    }
+
+    @Bean
+    @Role(ROLE_SUPPORT)
+    LogoutHandler logoutHandler() {
+        var handler = new SecurityContextLogoutHandler();
+        handler.setClearAuthentication(true);
+        handler.setInvalidateHttpSession(true);
+        return handler;
+    }
+
     private final class UserInfoOpaqueTokenIntrospector
             implements OpaqueTokenIntrospector {
 
@@ -417,7 +458,7 @@ public class SecurityConfig {
             headers.setBearerAuth(token);
             var request = new RequestEntity<>(headers, GET,
                     URI.create(
-                        p.getProviderDetails().getUserInfoEndpoint().getUri()));
+                            p.getProviderDetails().getUserInfoEndpoint().getUri()));
 
             var restTemplate = new RestTemplateBuilder().build();
             restTemplate.setErrorHandler(new OAuth2ErrorResponseErrorHandler());
@@ -426,46 +467,5 @@ public class SecurityConfig {
 
             return response.getBody();
         }
-    }
-
-    /**
-     * A converter that handles the initial extraction of collabratories
-     *     and organisations.
-     *
-     *     Acts on the info we have available when a user logs in
-     *     explicitly in the web UI}
-     *
-     * @return A converter
-     * @see LocalAuthProviderImpl#mapAuthorities(OidcUserAuthority, Collection)
-     */
-    @Bean("hbp.collab-and-org.user-converter.shim")
-    @Role(ROLE_SUPPORT)
-    GrantedAuthoritiesMapper userAuthoritiesMapper() {
-        var baseMapper = new SimpleAuthorityMapper();
-        return authorities -> {
-            var mappedAuthorities = baseMapper.mapAuthorities(authorities);
-            authorities.forEach(authority -> {
-                /*
-                 * Check for OidcUserAuthority because Spring Security 5.2
-                 * returns each scope as a GrantedAuthority, which we don't care
-                 * about.
-                 */
-                if (authority instanceof OidcUserAuthority) {
-                    localAuthProvider.mapAuthorities(
-                            (OidcUserAuthority) authority, mappedAuthorities);
-                }
-                mappedAuthorities.add(authority);
-            });
-            return mappedAuthorities;
-        };
-    }
-
-    @Bean
-    @Role(ROLE_SUPPORT)
-    LogoutHandler logoutHandler() {
-        var handler = new SecurityContextLogoutHandler();
-        handler.setClearAuthentication(true);
-        handler.setInvalidateHttpSession(true);
-        return handler;
     }
 }

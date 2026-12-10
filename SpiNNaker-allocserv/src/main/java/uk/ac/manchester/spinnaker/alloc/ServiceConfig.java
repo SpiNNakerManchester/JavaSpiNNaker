@@ -264,67 +264,6 @@ public class ServiceConfig extends Application {
         return factory;
     }
 
-    /**
-     * Handles the upgrade of the CXF endpoint protocol to HTTPS when the
-     * service is behind a reverse proxy like nginx which might be handling
-     * SSL/TLS for us. In theory, CXF should do this itself; this is the kind of
-     * obscure rubbish that frameworks are supposed to handle for us. In
-     * practice, it doesn't. Yuck.
-     */
-    @Component
-    @Role(ROLE_SUPPORT)
-    static class ProtocolUpgraderInterceptor
-            extends AbstractPhaseInterceptor<Message> {
-        ProtocolUpgraderInterceptor() {
-            super(RECEIVE);
-        }
-
-        private static final String FORWARDED_PROTOCOL = "x-forwarded-proto";
-
-        private static final String ENDPOINT_ADDRESS =
-                "org.apache.cxf.transport.endpoint.address";
-
-        @SuppressWarnings("unchecked")
-        private Map<String, List<String>> getHeaders(Message message) {
-            // If we've got one of these in the message, it's of this type
-            return (Map<String, List<String>>) message
-                    .getOrDefault(PROTOCOL_HEADERS, Map.of());
-        }
-
-        @Override
-        public void handleMessage(Message message) throws Fault {
-            var headers = getHeaders(message);
-            if (headers.getOrDefault(FORWARDED_PROTOCOL, List.of())
-                    .contains("https")) {
-                upgradeEndpointProtocol(
-                        (ServletRequest) message.get(HTTP_REQUEST));
-            }
-        }
-
-        /**
-         * Upgrade the endpoint address if necessary; it's dumb that it might
-         * need it, but we're being careful.
-         */
-        private void upgradeEndpointProtocol(ServletRequest request) {
-            var addr = (String) request.getAttribute(ENDPOINT_ADDRESS);
-            if (addr != null && addr.startsWith("http:")) {
-                request.setAttribute(ENDPOINT_ADDRESS,
-                        addr.replace("http:", "https:"));
-            }
-        }
-    }
-
-    @Provider
-    @Component
-    @Role(ROLE_INFRASTRUCTURE)
-    static class ValidationExceptionMapper
-            implements ExceptionMapper<ValidationException> {
-        @Override
-        public Response toResponse(ValidationException exception) {
-            var message = exception.getMessage().replaceAll(".*:\\s*", "");
-            return status(BAD_REQUEST).type(TEXT_PLAIN).entity(message).build();
-        }
-    }
 
     @Bean
     OpenApiFeature openApiFeature() {
@@ -358,71 +297,6 @@ public class ServiceConfig extends Application {
         var s = factory.create();
         s.getEndpoint().setExecutor(executor);
         return s;
-    }
-
-    /**
-     * Used for making paths to things in the service in contexts where we can't
-     * ask for the current request session to help. An example of such a context
-     * is in configuring the access control rules on the paths, which has to be
-     * done prior to any message session existing.
-     */
-    @Component
-    @Role(ROLE_SUPPORT)
-    public static final class URLPathMaker {
-        @Value("${spring.mvc.servlet.path}")
-        private String mvcServletPath;
-
-        @Value("${cxf.path}")
-        private String cxfPath;
-
-        /**
-         * Create a full local URL for the system components, bearing in mind
-         * the deployment configuration.
-         *
-         * @param suffix
-         *            The URL suffix; <em>should not</em> start with {@code /}
-         * @return The full local URL (absolute path, without protocol or host)
-         */
-        public String systemUrl(String suffix) {
-            var prefix = mvcServletPath;
-            if (!prefix.endsWith("/")) {
-                prefix += "/";
-            }
-            prefix += "system/";
-            return prefix + suffix;
-        }
-
-        /**
-         * Provides the base url.
-         *
-         * @param suffix
-         *     End of the URL
-         * @return
-         *     Servlet path + "/" + the suffix
-         */
-        public String baseUrl(String suffix) {
-            var prefix = mvcServletPath;
-            if (!prefix.endsWith("/")) {
-                prefix += "/";
-            }
-            return prefix + suffix;
-        }
-
-        /**
-         * Create a full local URL for web service components, bearing in mind
-         * the deployment configuration.
-         *
-         * @param suffix
-         *            The URL suffix; <em>should not</em> start with {@code /}
-         * @return The full local URL (absolute path, without protocol or host)
-         */
-        public String serviceUrl(String suffix) {
-            var prefix = cxfPath;
-            if (!prefix.endsWith("/")) {
-                prefix += "/";
-            }
-            return prefix + suffix;
-        }
     }
 
     @Autowired
@@ -519,5 +393,132 @@ public class ServiceConfig extends Application {
      */
     public static void main(String[] args) {
         SpringApplication.run(ServiceConfig.class, args);
+    }
+
+    /**
+     * Handles the upgrade of the CXF endpoint protocol to HTTPS when the
+     * service is behind a reverse proxy like nginx which might be handling
+     * SSL/TLS for us. In theory, CXF should do this itself; this is the kind of
+     * obscure rubbish that frameworks are supposed to handle for us. In
+     * practice, it doesn't. Yuck.
+     */
+    @Component
+    @Role(ROLE_SUPPORT)
+    static class ProtocolUpgraderInterceptor
+            extends AbstractPhaseInterceptor<Message> {
+        ProtocolUpgraderInterceptor() {
+            super(RECEIVE);
+        }
+
+        private static final String FORWARDED_PROTOCOL = "x-forwarded-proto";
+
+        private static final String ENDPOINT_ADDRESS =
+                "org.apache.cxf.transport.endpoint.address";
+
+        @SuppressWarnings("unchecked")
+        private Map<String, List<String>> getHeaders(Message message) {
+            // If we've got one of these in the message, it's of this type
+            return (Map<String, List<String>>) message
+                    .getOrDefault(PROTOCOL_HEADERS, Map.of());
+        }
+
+        @Override
+        public void handleMessage(Message message) throws Fault {
+            var headers = getHeaders(message);
+            if (headers.getOrDefault(FORWARDED_PROTOCOL, List.of())
+                    .contains("https")) {
+                upgradeEndpointProtocol(
+                        (ServletRequest) message.get(HTTP_REQUEST));
+            }
+        }
+
+        /**
+         * Upgrade the endpoint address if necessary; it's dumb that it might
+         * need it, but we're being careful.
+         */
+        private void upgradeEndpointProtocol(ServletRequest request) {
+            var addr = (String) request.getAttribute(ENDPOINT_ADDRESS);
+            if (addr != null && addr.startsWith("http:")) {
+                request.setAttribute(ENDPOINT_ADDRESS,
+                        addr.replace("http:", "https:"));
+            }
+        }
+    }
+
+    @Provider
+    @Component
+    @Role(ROLE_INFRASTRUCTURE)
+    static class ValidationExceptionMapper
+            implements ExceptionMapper<ValidationException> {
+        @Override
+        public Response toResponse(ValidationException exception) {
+            var message = exception.getMessage().replaceAll(".*:\\s*", "");
+            return status(BAD_REQUEST).type(TEXT_PLAIN).entity(message).build();
+        }
+    }
+
+    /**
+     * Used for making paths to things in the service in contexts where we can't
+     * ask for the current request session to help. An example of such a context
+     * is in configuring the access control rules on the paths, which has to be
+     * done prior to any message session existing.
+     */
+    @Component
+    @Role(ROLE_SUPPORT)
+    public static final class URLPathMaker {
+        @Value("${spring.mvc.servlet.path}")
+        private String mvcServletPath;
+
+        @Value("${cxf.path}")
+        private String cxfPath;
+
+        /**
+         * Create a full local URL for the system components, bearing in mind
+         * the deployment configuration.
+         *
+         * @param suffix
+         *            The URL suffix; <em>should not</em> start with {@code /}
+         * @return The full local URL (absolute path, without protocol or host)
+         */
+        public String systemUrl(String suffix) {
+            var prefix = mvcServletPath;
+            if (!prefix.endsWith("/")) {
+                prefix += "/";
+            }
+            prefix += "system/";
+            return prefix + suffix;
+        }
+
+        /**
+         * Provides the base url.
+         *
+         * @param suffix
+         *     End of the URL
+         * @return
+         *     Servlet path + "/" + the suffix
+         */
+        public String baseUrl(String suffix) {
+            var prefix = mvcServletPath;
+            if (!prefix.endsWith("/")) {
+                prefix += "/";
+            }
+            return prefix + suffix;
+        }
+
+        /**
+         * Create a full local URL for web service components, bearing in mind
+         * the deployment configuration.
+         *
+         * @param suffix
+         *            The URL suffix; <em>should not</em> start with {@code /}
+         * @return The full local URL (absolute path, without protocol or host)
+         */
+        public String serviceUrl(String suffix) {
+            var prefix = cxfPath;
+            if (!prefix.endsWith("/")) {
+                prefix += "/";
+            }
+            return prefix + suffix;
+        }
     }
 }

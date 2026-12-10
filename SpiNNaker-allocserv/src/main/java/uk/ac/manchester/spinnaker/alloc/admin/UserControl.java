@@ -62,212 +62,6 @@ public class UserControl extends DatabaseAwareBean {
     @Autowired
     private PasswordServices passServices;
 
-    private final class AllUsersSQL extends AbstractSQL {
-        private final Query allUsers = conn.query(LIST_ALL_USERS);
-
-        private final Query allUsersOfType = conn.query(LIST_ALL_USERS_OF_TYPE);
-
-        @Override
-        public void close() {
-            allUsers.close();
-            super.close();
-        }
-
-        List<UserRecord> allUsers() {
-            return allUsers.call(UserControl::sketchUser);
-        }
-
-        List<UserRecord> allUsers(boolean internal) {
-            return allUsersOfType.call(UserControl::sketchUser, internal);
-        }
-    }
-
-    @UsedInJavadocOnly(SQLQueries.class)
-    private class UserCheckSQL extends AbstractSQL {
-        private final Query userCheck = conn.query(GET_USER_ID);
-
-        /** See {@link SQLQueries#GET_USER_DETAILS}. */
-        private final Query getUserDetails = conn.query(GET_USER_DETAILS);
-
-        private final Query getMembershipsOfUser =
-                conn.query(GET_MEMBERSHIPS_OF_USER);
-
-        /** See {@link SQLQueries#GET_USER_DETAILS_BY_NAME}. */
-        private final Query getUserDetailsByName =
-                conn.query(GET_USER_DETAILS_BY_NAME);
-
-        @Override
-        public void close() {
-            userCheck.close();
-            getUserDetails.close();
-            getMembershipsOfUser.close();
-            getUserDetails.close();
-            getUserDetailsByName.close();
-            super.close();
-        }
-
-        Function<UserRecord, UserRecord>
-                populateMemberships(Function<MemberRecord, URI> urlGen) {
-            if (isNull(urlGen)) {
-                return identity();
-            }
-            return user -> {
-                user.setGroups(Row.stream(getMembershipsOfUser.call(
-                        UserControl::member, user.getUserId()))
-                        .toMap(TreeMap::new,
-                                MemberRecord::getGroupName, urlGen));
-                return user;
-            };
-        }
-    }
-
-    private final class CreateSQL extends UserCheckSQL {
-        private final Update createUser = conn.update(CREATE_USER);
-
-        @Override
-        public void close() {
-            createUser.close();
-            super.close();
-        }
-
-        Optional<Integer> createUser(String name, String encPass,
-                TrustLevel trustLevel, boolean disabled, String openIdSubject) {
-            return createUser.key(name, encPass, trustLevel, disabled,
-                    openIdSubject);
-        }
-    }
-
-    private final class UpdateAllSQL extends UserCheckSQL {
-        private final Update setUserName = conn.update(SET_USER_NAME);
-
-        private final Update setUserPass = conn.update(SET_USER_PASS);
-
-        private final Update setUserDisabled = conn.update(SET_USER_DISABLED);
-
-        private final Update setUserLocked = conn.update(SET_USER_LOCKED);
-
-        private final Update setUserTrust = conn.update(SET_USER_TRUST);
-
-        @Override
-        public void close() {
-            setUserName.close();
-            setUserPass.close();
-            setUserDisabled.close();
-            setUserLocked.close();
-            setUserTrust.close();
-            super.close();
-        }
-    }
-
-    private final class UpdatePassSQL extends UserCheckSQL {
-        private final Query getPasswordedUser =
-                conn.query(GET_LOCAL_USER_DETAILS);
-
-        private final Update setPassword = conn.update(SET_USER_PASS);
-
-        @Override
-        public void close() {
-            getPasswordedUser.close();
-            setPassword.close();
-            super.close();
-        }
-    }
-
-    private final class DeleteUserSQL extends UserCheckSQL {
-        private final Query getUserName = conn.query(GET_USER_DETAILS);
-
-        private final Update deleteUser = conn.update(DELETE_USER);
-
-        @Override
-        public void close() {
-            getUserName.close();
-            deleteUser.close();
-            super.close();
-        }
-    }
-
-    private final class GroupsSQL extends AbstractSQL {
-        private final Query listGroups = conn.query(LIST_ALL_GROUPS);
-
-        private final Query listGroupsOfType =
-                conn.query(LIST_ALL_GROUPS_OF_TYPE);
-
-        private final Query getUsers = conn.query(GET_USERS_OF_GROUP);
-
-        private final Query getGroupId = conn.query(GET_GROUP_BY_ID);
-
-        private final Query getGroupName = conn.query(GET_GROUP_BY_NAME);
-
-        private final Update insertGroup = conn.update(CREATE_GROUP);
-
-        private final Update updateGroup = conn.update(UPDATE_GROUP);
-
-        private final Update deleteGroup = conn.update(DELETE_GROUP);
-
-        @Override
-        public void close() {
-            listGroups.close();
-            getUsers.close();
-            getGroupId.close();
-            getGroupName.close();
-            insertGroup.close();
-            updateGroup.close();
-            deleteGroup.close();
-            super.close();
-        }
-
-        List<GroupRecord> listGroups() {
-            return listGroups.call(GroupRecord::new);
-        }
-
-        List<GroupRecord> listGroups(GroupType type) {
-            return listGroupsOfType.call(GroupRecord::new, type);
-        }
-
-        Optional<GroupRecord> getGroupId(int id) {
-            return getGroupId.call1(GroupRecord::new, id);
-        }
-
-        Optional<GroupRecord> getGroupName(String name) {
-            return getGroupName.call1(GroupRecord::new, name);
-        }
-
-        Optional<Integer> insertGroup(String name, Optional<Long> quota,
-                GroupType groupType) {
-            return insertGroup.key(name, quota, groupType);
-        }
-
-        public Optional<GroupRecord> updateGroup(int id, String name,
-                Optional<Long> quota) {
-            if (updateGroup.call(name, quota.orElse(null), id) == 0) {
-                return Optional.empty();
-            }
-            return getGroupId(id);
-        }
-
-        Optional<String> deleteGroup(int id) {
-            return getGroupId.call1(row -> {
-                // Order matters! Get the name before the delete
-                var groupName = row.getString("group_name");
-                return deleteGroup.call(id) == 1 ? groupName : null;
-            }, id);
-        }
-
-        Function<GroupRecord, GroupRecord>
-                populateMemberships(Function<MemberRecord, URI> urlGen) {
-            if (isNull(urlGen)) {
-                return identity();
-            }
-            return group -> {
-                group.setMembers(Row.stream(getUsers.call(
-                        UserControl::member, group.getGroupId()))
-                        .toMap(TreeMap::new,
-                                MemberRecord::getUserName, urlGen));
-                return group;
-            };
-        }
-    }
-
     private static MemberRecord member(Row row) {
         var m = new MemberRecord();
         m.setId(row.getInt("membership_id"));
@@ -591,24 +385,6 @@ public class UserControl extends DatabaseAwareBean {
     }
 
     /**
-     * Just a tuple extracted from a row. Only used in
-     * {@link #updateUser(Principal,PasswordChangeRecord,UpdatePassSQL)}; it's
-     * only not a local class to work around <a href=
-     * "https://bugs.openjdk.java.net/browse/JDK-8144673">JDK-8144673</a> (fixed
-     * by Java 11).
-     */
-    private static class GetUserResult {
-        private final PasswordChangeRecord baseUser;
-
-        private final String oldEncPass;
-
-        GetUserResult(Row row) {
-            baseUser = passChange(row);
-            oldEncPass = row.getString("encrypted_password");
-        }
-    }
-
-    /**
      * Back end of {@link #updateUser(Principal,PasswordChangeRecord)}.
      * <p>
      * <strong>Do not hold a transaction when calling this!</strong> This is a
@@ -907,5 +683,229 @@ public class UserControl extends DatabaseAwareBean {
             }
         });
         return mr;
+    }
+
+    private final class AllUsersSQL extends AbstractSQL {
+        private final Query allUsers = conn.query(LIST_ALL_USERS);
+
+        private final Query allUsersOfType = conn.query(LIST_ALL_USERS_OF_TYPE);
+
+        @Override
+        public void close() {
+            allUsers.close();
+            super.close();
+        }
+
+        List<UserRecord> allUsers() {
+            return allUsers.call(UserControl::sketchUser);
+        }
+
+        List<UserRecord> allUsers(boolean internal) {
+            return allUsersOfType.call(UserControl::sketchUser, internal);
+        }
+    }
+
+    @UsedInJavadocOnly(SQLQueries.class)
+    private class UserCheckSQL extends AbstractSQL {
+        private final Query userCheck = conn.query(GET_USER_ID);
+
+        /** See {@link SQLQueries#GET_USER_DETAILS}. */
+        private final Query getUserDetails = conn.query(GET_USER_DETAILS);
+
+        private final Query getMembershipsOfUser =
+                conn.query(GET_MEMBERSHIPS_OF_USER);
+
+        /** See {@link SQLQueries#GET_USER_DETAILS_BY_NAME}. */
+        private final Query getUserDetailsByName =
+                conn.query(GET_USER_DETAILS_BY_NAME);
+
+        @Override
+        public void close() {
+            userCheck.close();
+            getUserDetails.close();
+            getMembershipsOfUser.close();
+            getUserDetails.close();
+            getUserDetailsByName.close();
+            super.close();
+        }
+
+        Function<UserRecord, UserRecord>
+        populateMemberships(Function<MemberRecord, URI> urlGen) {
+            if (isNull(urlGen)) {
+                return identity();
+            }
+            return user -> {
+                user.setGroups(Row.stream(getMembershipsOfUser.call(
+                                UserControl::member, user.getUserId()))
+                        .toMap(TreeMap::new,
+                                MemberRecord::getGroupName, urlGen));
+                return user;
+            };
+        }
+    }
+
+    private final class CreateSQL extends UserCheckSQL {
+        private final Update createUser = conn.update(CREATE_USER);
+
+        @Override
+        public void close() {
+            createUser.close();
+            super.close();
+        }
+
+        Optional<Integer> createUser(String name, String encPass,
+                                     TrustLevel trustLevel, boolean disabled, String openIdSubject) {
+            return createUser.key(name, encPass, trustLevel, disabled,
+                    openIdSubject);
+        }
+    }
+
+    private final class UpdateAllSQL extends UserCheckSQL {
+        private final Update setUserName = conn.update(SET_USER_NAME);
+
+        private final Update setUserPass = conn.update(SET_USER_PASS);
+
+        private final Update setUserDisabled = conn.update(SET_USER_DISABLED);
+
+        private final Update setUserLocked = conn.update(SET_USER_LOCKED);
+
+        private final Update setUserTrust = conn.update(SET_USER_TRUST);
+
+        @Override
+        public void close() {
+            setUserName.close();
+            setUserPass.close();
+            setUserDisabled.close();
+            setUserLocked.close();
+            setUserTrust.close();
+            super.close();
+        }
+    }
+
+    private final class UpdatePassSQL extends UserCheckSQL {
+        private final Query getPasswordedUser =
+                conn.query(GET_LOCAL_USER_DETAILS);
+
+        private final Update setPassword = conn.update(SET_USER_PASS);
+
+        @Override
+        public void close() {
+            getPasswordedUser.close();
+            setPassword.close();
+            super.close();
+        }
+    }
+
+    private final class DeleteUserSQL extends UserCheckSQL {
+        private final Query getUserName = conn.query(GET_USER_DETAILS);
+
+        private final Update deleteUser = conn.update(DELETE_USER);
+
+        @Override
+        public void close() {
+            getUserName.close();
+            deleteUser.close();
+            super.close();
+        }
+    }
+
+    private final class GroupsSQL extends AbstractSQL {
+        private final Query listGroups = conn.query(LIST_ALL_GROUPS);
+
+        private final Query listGroupsOfType =
+                conn.query(LIST_ALL_GROUPS_OF_TYPE);
+
+        private final Query getUsers = conn.query(GET_USERS_OF_GROUP);
+
+        private final Query getGroupId = conn.query(GET_GROUP_BY_ID);
+
+        private final Query getGroupName = conn.query(GET_GROUP_BY_NAME);
+
+        private final Update insertGroup = conn.update(CREATE_GROUP);
+
+        private final Update updateGroup = conn.update(UPDATE_GROUP);
+
+        private final Update deleteGroup = conn.update(DELETE_GROUP);
+
+        @Override
+        public void close() {
+            listGroups.close();
+            getUsers.close();
+            getGroupId.close();
+            getGroupName.close();
+            insertGroup.close();
+            updateGroup.close();
+            deleteGroup.close();
+            super.close();
+        }
+
+        List<GroupRecord> listGroups() {
+            return listGroups.call(GroupRecord::new);
+        }
+
+        List<GroupRecord> listGroups(GroupType type) {
+            return listGroupsOfType.call(GroupRecord::new, type);
+        }
+
+        Optional<GroupRecord> getGroupId(int id) {
+            return getGroupId.call1(GroupRecord::new, id);
+        }
+
+        Optional<GroupRecord> getGroupName(String name) {
+            return getGroupName.call1(GroupRecord::new, name);
+        }
+
+        Optional<Integer> insertGroup(String name, Optional<Long> quota,
+                                      GroupType groupType) {
+            return insertGroup.key(name, quota, groupType);
+        }
+
+        public Optional<GroupRecord> updateGroup(int id, String name,
+                                                 Optional<Long> quota) {
+            if (updateGroup.call(name, quota.orElse(null), id) == 0) {
+                return Optional.empty();
+            }
+            return getGroupId(id);
+        }
+
+        Optional<String> deleteGroup(int id) {
+            return getGroupId.call1(row -> {
+                // Order matters! Get the name before the delete
+                var groupName = row.getString("group_name");
+                return deleteGroup.call(id) == 1 ? groupName : null;
+            }, id);
+        }
+
+        Function<GroupRecord, GroupRecord>
+        populateMemberships(Function<MemberRecord, URI> urlGen) {
+            if (isNull(urlGen)) {
+                return identity();
+            }
+            return group -> {
+                group.setMembers(Row.stream(getUsers.call(
+                                UserControl::member, group.getGroupId()))
+                        .toMap(TreeMap::new,
+                                MemberRecord::getUserName, urlGen));
+                return group;
+            };
+        }
+    }
+
+    /**
+     * Just a tuple extracted from a row. Only used in
+     * {@link #updateUser(Principal,PasswordChangeRecord,UpdatePassSQL)}; it's
+     * only not a local class to work around <a href=
+     * "https://bugs.openjdk.java.net/browse/JDK-8144673">JDK-8144673</a> (fixed
+     * by Java 11).
+     */
+    private static class GetUserResult {
+        private final PasswordChangeRecord baseUser;
+
+        private final String oldEncPass;
+
+        GetUserResult(Row row) {
+            baseUser = passChange(row);
+            oldEncPass = row.getString("encrypted_password");
+        }
     }
 }

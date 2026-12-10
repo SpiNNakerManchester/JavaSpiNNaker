@@ -272,6 +272,78 @@ public class BMPController extends DatabaseAwareBean {
         }
     }
 
+    /**
+     * Testing method, Do not use outside of tests.
+     *
+     * @return The test interface.
+     * @hidden
+     */
+    @ForTestingOnly
+    @RestrictedApi(explanation = "just for testing", link = "index.html",
+            allowedOnPath = ".*/src/test/java/.*")
+    public final TestAPI getTestAPI() {
+        ForTestingOnly.Utils.checkForTestClassOnStack();
+        return new TestAPI() {
+            @Override
+            public void prepare(boolean useDummyCommsParam) {
+                useDummyComms = useDummyCommsParam;
+            }
+
+            @Override
+            public void resetTransceivers() {
+                for (var worker : workers.values()) {
+                    worker.control = null;
+                }
+                // Recreate in case of new data
+                makeWorkers();
+            }
+
+            @Override
+            public void processRequests(long millis, Collection<Integer> bmps)
+                    throws IOException, SpinnmanException,
+                    InterruptedException {
+                /*
+                 * Runs twice because it takes two cycles to fully process a
+                 * request.
+                 */
+                triggerSearch(bmps);
+                if (millis > 0) {
+                    Thread.sleep(millis);
+                    triggerSearch(bmps);
+                }
+            }
+
+            @Override
+            public void processRequests(long millis) throws IOException,
+                    SpinnmanException, InterruptedException {
+                processRequests(millis, workers.keySet());
+            }
+
+            @Override
+            public Throwable getBmpException() {
+                synchronized (BMPController.this) {
+                    return bmpProcessingException;
+                }
+            }
+
+            @Override
+            public void clearBmpException() {
+                synchronized (BMPController.this) {
+                    bmpProcessingException = null;
+                }
+            }
+
+            @Override
+            public void emergencyResume() {
+                synchronized (guard) {
+                    emergencyStop = false;
+                    workers.clear();
+                }
+                init();
+            }
+        };
+    }
+
     /** An action that may throw any of a range of exceptions. */
     private interface ThrowingAction {
         void act() throws ProcessException, IOException, InterruptedException;
@@ -1299,77 +1371,5 @@ public class BMPController extends DatabaseAwareBean {
          * Resume after emergency stop.
          */
         void emergencyResume();
-    }
-
-    /**
-     * Testing method, Do not use outside of tests.
-     *
-     * @return The test interface.
-     * @hidden
-     */
-    @ForTestingOnly
-    @RestrictedApi(explanation = "just for testing", link = "index.html",
-            allowedOnPath = ".*/src/test/java/.*")
-    public final TestAPI getTestAPI() {
-        ForTestingOnly.Utils.checkForTestClassOnStack();
-        return new TestAPI() {
-            @Override
-            public void prepare(boolean useDummyCommsParam) {
-                useDummyComms = useDummyCommsParam;
-            }
-
-            @Override
-            public void resetTransceivers() {
-                for (var worker : workers.values()) {
-                    worker.control = null;
-                }
-                // Recreate in case of new data
-                makeWorkers();
-            }
-
-            @Override
-            public void processRequests(long millis, Collection<Integer> bmps)
-                    throws IOException, SpinnmanException,
-                    InterruptedException {
-                /*
-                 * Runs twice because it takes two cycles to fully process a
-                 * request.
-                 */
-                triggerSearch(bmps);
-                if (millis > 0) {
-                    Thread.sleep(millis);
-                    triggerSearch(bmps);
-                }
-            }
-
-            @Override
-            public void processRequests(long millis) throws IOException,
-                    SpinnmanException, InterruptedException {
-                processRequests(millis, workers.keySet());
-            }
-
-            @Override
-            public Throwable getBmpException() {
-                synchronized (BMPController.this) {
-                    return bmpProcessingException;
-                }
-            }
-
-            @Override
-            public void clearBmpException() {
-                synchronized (BMPController.this) {
-                    bmpProcessingException = null;
-                }
-            }
-
-            @Override
-            public void emergencyResume() {
-                synchronized (guard) {
-                    emergencyStop = false;
-                    workers.clear();
-                }
-                init();
-            }
-        };
     }
 }

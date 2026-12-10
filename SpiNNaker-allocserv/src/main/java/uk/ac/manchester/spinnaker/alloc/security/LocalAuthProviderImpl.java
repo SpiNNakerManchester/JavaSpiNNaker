@@ -199,14 +199,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         }));
     }
 
-    private static final class SetupException extends RuntimeException {
-        private static final long serialVersionUID = -3915472090182223715L;
-
-        SetupException(String message) {
-            super(message);
-        }
-    }
-
     @Override
     @PreAuthorize(IS_ADMIN)
     public boolean createUser(String username, String password,
@@ -222,10 +214,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
                     () -> sql.createUser(username, encPass, trustLevel, null)
                             .isPresent());
         }
-    }
-
-    /** Marks an authentication that we've already taken a decision about. */
-    private interface AlreadyDoneMarker extends Authentication {
     }
 
     @Override
@@ -309,19 +297,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         return null;
     }
 
-    /** The classes that we know what to do about. */
-    private static final Class<?>[] SUPPORTED_AUTH_TOKEN_CLASSES = {
-        UsernamePasswordAuthenticationToken.class,
-        OAuth2AuthenticationToken.class, BearerTokenAuthentication.class,
-        AlreadyDoneMarker.class, TempAuth.class
-    };
-
-    /** The classes that we <em>know</em> we don't ever want to handle. */
-    private static final Class<?>[] UNSUPPORTED_AUTH_TOKEN_CLASSES = {
-        AnonymousAuthenticationToken.class, RememberMeAuthenticationToken.class,
-        TestingAuthenticationToken.class
-    };
-
     @Override
     public boolean supports(Class<?> cls) {
         for (var c : SUPPORTED_AUTH_TOKEN_CLASSES) {
@@ -351,17 +326,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
             }
         }
         return false;
-    }
-
-    private static final class PerformedUsernamePasswordAuthenticationToken
-            extends UsernamePasswordAuthenticationToken
-            implements AlreadyDoneMarker {
-        private static final long serialVersionUID = -3164620207079316329L;
-
-        PerformedUsernamePasswordAuthenticationToken(String name,
-                String password, List<GrantedAuthority> authorities) {
-            super(name, password, List.copyOf(authorities));
-        }
     }
 
     /**
@@ -441,327 +405,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         }
         // Users from OpenID always have the same permissions
         return new OpenIDDerivedAuthenticationToken(name, credential);
-    }
-
-    /** Holds either a {@link OAuth2User} or a {@link Jwt}. */
-    private static final class OriginatingCredential {
-        private final OAuth2User user;
-
-        private final OAuth2AccessToken token;
-
-        OriginatingCredential(OAuth2AuthenticationToken auth,
-                OAuth2AuthorizedClientService authorizedClientService) {
-            var client = authorizedClientService.loadAuthorizedClient(
-                            auth.getAuthorizedClientRegistrationId(),
-                            auth.getName());
-            this.user = auth.getPrincipal();
-            this.token = client.getAccessToken();
-        }
-
-        OriginatingCredential(BearerTokenAuthentication auth) {
-            this.user = null;
-            this.token = auth.getToken();
-        }
-
-        @Override
-        public String toString() {
-            if (nonNull(user)) {
-                return user.toString();
-            } else {
-                return token.toString();
-            }
-        }
-    }
-
-    private static final class OpenIDDerivedAuthenticationToken
-            extends AbstractAuthenticationToken
-            implements OpenIDUserAware, AlreadyDoneMarker {
-        private static final long serialVersionUID = 970898019896708267L;
-
-        private final String who;
-
-        private final OriginatingCredential credential;
-
-        private OpenIDDerivedAuthenticationToken(String who,
-                OriginatingCredential credential) {
-            super(List.of(new SimpleGrantedAuthority(GRANT_READER),
-                    new SimpleGrantedAuthority(GRANT_USER)));
-            this.who = who;
-            this.credential = credential;
-            setAuthenticated(true);
-        }
-
-        @Override
-        public Object getCredentials() {
-            // We never have credentials available
-            return null;
-        }
-
-        @Override
-        public Object getPrincipal() {
-            return who;
-        }
-
-        /**
-         * {@inheritDoc}
-         *
-         * @return The user information.
-         */
-        @Override
-        public Optional<OAuth2User> getOpenIdUser() {
-            return Optional.ofNullable(credential.user);
-        }
-
-        /**
-         * {@inheritDoc}
-         *
-         * @return The bearer token.
-         */
-        @Override
-        public Optional<OAuth2AccessToken> getBearerToken() {
-            return Optional.ofNullable(credential.token);
-        }
-    }
-
-    /**
-     * Database connection and queries used for authentication and authorization
-     * purposes.
-     */
-    private final class AuthQueries extends AbstractSQL {
-        private final Query getUserBlocked = conn.query(IS_USER_LOCKED);
-
-        private final Query userAuthorities = conn.query(GET_USER_AUTHORITIES);
-
-        private final Update loginSuccess = conn.update(MARK_LOGIN_SUCCESS);
-
-        private final Update loginFailure = conn.update(MARK_LOGIN_FAILURE);
-
-        private final Update createUser = conn.update(CREATE_USER);
-
-        private final Update createGroup =
-                conn.update(CREATE_GROUP_IF_NOT_EXISTS);
-
-        private final Update unlock = conn.update(UNLOCK_LOCKED_USERS);
-
-        @Override
-        public void close() {
-            createGroup.close();
-            createUser.close();
-            loginFailure.close();
-            loginSuccess.close();
-            userAuthorities.close();
-            getUserBlocked.close();
-            unlock.close();
-            super.close();
-        }
-
-        /**
-         * Create a user.
-         *
-         * @param username
-         *            The username to create
-         * @param encPass
-         *            The already-encoded password to use; {@code null} for a
-         *            user that needs to authenticate by another mechanism.
-         * @param trustLevel
-         *            What level of permissions to grant
-         * @param subject
-         *            The real OpenID {@code SUB} claim, if available/known.
-         * @return The user ID if the user was successfully created.
-         */
-        Optional<Integer> createUser(String username, String encPass,
-                TrustLevel trustLevel, String subject) {
-            return createUser.key(username, encPass, trustLevel, false, subject)
-                    .map(userId -> {
-                        log.info("added user {} with trust level {}", username,
-                                trustLevel);
-                        return userId;
-                    });
-        }
-
-        /**
-         * Create a group if it doesn't already exist.
-         *
-         * @param name
-         *            Unique name of the group
-         * @param type
-         *            Type of group
-         * @param quota
-         *            Size of quota
-         * @return Whether a group was created.
-         */
-        boolean createGroup(String name, GroupType type, Long quota) {
-            return createGroup.call(name, quota, type) > 0;
-        }
-
-        /**
-         * Tells the database that the user login worked. This is necessary
-         * because the DB can't perform the password check itself.
-         *
-         * @param userId
-         *            Who logged in?
-         */
-        void noteLoginSuccessForUser(int userId) {
-            if (loginSuccess.call(null, userId) != 1) {
-                log.warn("failed to note success for user {}", userId);
-            }
-        }
-
-        /**
-         * Tells the database that the user login worked. This is necessary
-         * because the DB can't perform the password check itself.
-         *
-         * @param userId
-         *            Who logged in?
-         * @param subject
-         *            What is their OpenID {@code sub} (subject) claim?
-         */
-        void noteLoginSuccessForUser(int userId, String subject) {
-            if (loginSuccess.call(subject, userId) != 1) {
-                log.warn("failed to note success for user {}", userId);
-            }
-        }
-
-        /**
-         * Tells the database that the user login failed. This is necessary
-         * because the DB can't perform the password check itself.
-         *
-         * @param userId
-         *            Who logged in?
-         * @param username
-         *            Who logged in? For the logging message when the account
-         *            gets a temporary lock applied.
-         */
-        void noteLoginFailureForUser(int userId, String username) {
-            loginFailure.call(authProps.getMaxLoginFailures(), userId);
-            // TODO check if that locked; MySQL doesn't have RETURNING clauses
-        }
-
-        void unlock() {
-            unlock.call(authProps.getAccountLockDuration());
-        }
-    }
-
-    /**
-     * Collection of queries for setting the group memberships of a user. These
-     * are queries that would be part of {@link AuthQueries} except for the
-     * dance of handling temporary database tables.
-     * <p>
-     * Use this class by calling {@link #define(String,GroupType)} several
-     * times, and then calling {@link #apply(int)} once. Closing this resource
-     * removes temporary storage; it does not support nested use.
-     *
-     */
-    private final class GroupSynch extends AbstractSQL {
-        private final Update insert;
-
-        private final Update add;
-
-        private final Update remove;
-
-        GroupSynch(AuthQueries sql) {
-            super(sql.getConnection());
-            try (var make = conn.update(GROUP_SYNC_MAKE_TEMP_TABLE)) {
-                make.call();
-            } catch (BadSqlGrammarException e) {
-                if (!e.getMessage().contains("already exists")) {
-                    throw e;
-                }
-                log.warn("Group temp table already exists ("
-                        + e.getMessage() + ")");
-            }
-            insert = conn.update(GROUP_SYNC_INSERT_TEMP_ROW);
-            add = conn.update(GROUP_SYNC_ADD_GROUPS);
-            remove = conn.update(GROUP_SYNC_REMOVE_GROUPS);
-        }
-
-        @Override
-        public void close() {
-            remove.close();
-            add.close();
-            insert.close();
-            /*
-             * Seems we can only drop a temporary table if there are no (other)
-             * open statements that refer to it *AND* there is no transaction
-             * open that used it. Or is that no connection? Either way,
-             * SQLITE_LOCKED is not a desired failure state!
-             *
-             * https://sqlite.org/forum/forumpost/433d2fdb07fc8f13 says some of
-             * the constraints, but not all; the need for the transaction to be
-             * closed comes from elsewhere in that thread.
-             *
-             * Fortunately, we can just delete the contents of the temporary
-             * table instead, and that's just as good *and can be done in the
-             * transaction*.
-             */
-            try (var drop = conn.update(GROUP_SYNC_DROP_TEMP_TABLE)) {
-                drop.call();
-            }
-            super.close();
-        }
-
-        /**
-         * List one of the groups that we want a user to be a member of. We're
-         * building a set of these.
-         *
-         * @param name
-         *            The name of the group
-         * @param type
-         *            The type of the group
-         */
-        void define(String name, GroupType type) {
-            insert.call(name, type);
-        }
-
-        /**
-         * Apply the set of groups to a user. This will become (with minimal
-         * changes) the set of groups that they are members of.
-         *
-         * @param userId
-         *            What user are we talking about
-         */
-        void apply(int userId) {
-            int added = add.call(userId);
-            int removed = remove.call(userId);
-            if (added > 0 || removed > 0) {
-                log.info("changed count of groups for user {}: +{}/-{}", userId,
-                        added, removed);
-            } else {
-                log.debug("no change to groups for user {}", userId);
-            }
-        }
-    }
-
-    @Immutable
-    static final class CollabratoryAuthority extends SimpleGrantedAuthority {
-        private static final long serialVersionUID = 4964366746649162092L;
-
-        private final String collabratory;
-
-        CollabratoryAuthority(String collabClaimed) {
-            super("COLLAB_" + collabClaimed);
-            collabratory = collabClaimed;
-        }
-
-        String getCollabratory() {
-            return collabratory;
-        }
-    }
-
-    @Immutable
-    static final class OrganisationAuthority extends SimpleGrantedAuthority {
-        private static final long serialVersionUID = 8260068770503054502L;
-
-        private final String organisation;
-
-        OrganisationAuthority(String orgClaimed) {
-            super("ORG_" + orgClaimed);
-            organisation = orgClaimed;
-        }
-
-        String getOrganisation() {
-            return organisation;
-        }
     }
 
     private static final Pattern COLLAB_MATCHER =
@@ -876,31 +519,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         mapAuthorities("userinfo", user.getUserInfo(), ga);
     }
 
-    @Immutable
-    private static final class LocalAuthResult {
-        private final int userId;
-
-        private final TrustLevel trustLevel;
-
-        private final String passInfo;
-
-        /**
-         * Auth succeeded.
-         *
-         * @param u
-         *            The user ID
-         * @param t
-         *            The trust level.
-         * @param ep
-         *            The <em>encoded</em> password.
-         */
-        LocalAuthResult(int u, TrustLevel t, String ep) {
-            userId = u;
-            trustLevel = requireNonNull(t);
-            passInfo = requireNonNull(ep);
-        }
-    }
-
     /**
      * Check if a user can log in, and determine what permissions they have.
      *
@@ -938,21 +556,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
                         return true;
                     });
                 }, () -> false);
-    }
-
-    private static class AuthInfo {
-
-        private final String encryptedPassword;
-
-        private final TrustLevel trustLevel;
-
-        private final String openIdSubject;
-
-        AuthInfo(Row row) {
-            encryptedPassword = row.getString("encrypted_password");
-            trustLevel = row.getEnum("trust_level", TrustLevel.class);
-            openIdSubject = row.getString("openid_subject");
-        }
     }
 
     /**
@@ -1265,13 +868,6 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         }
     }
 
-    interface TestAPI {
-        /**
-         * Run the core of the user unlocker.
-         */
-        void unlock();
-    }
-
     /**
      * Testing method, other use not supported.
      *
@@ -1290,5 +886,409 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
                 LocalAuthProviderImpl.this.unlock();
             }
         };
+    }
+
+    private static final class SetupException extends RuntimeException {
+        private static final long serialVersionUID = -3915472090182223715L;
+
+        SetupException(String message) {
+            super(message);
+        }
+    }
+
+    /** Marks an authentication that we've already taken a decision about. */
+    private interface AlreadyDoneMarker extends Authentication {
+    }
+
+    /** The classes that we know what to do about. */
+    private static final Class<?>[] SUPPORTED_AUTH_TOKEN_CLASSES = {
+            UsernamePasswordAuthenticationToken.class,
+            OAuth2AuthenticationToken.class, BearerTokenAuthentication.class,
+            AlreadyDoneMarker.class, TempAuth.class
+    };
+
+    /** The classes that we <em>know</em> we don't ever want to handle. */
+    private static final Class<?>[] UNSUPPORTED_AUTH_TOKEN_CLASSES = {
+            AnonymousAuthenticationToken.class, RememberMeAuthenticationToken.class,
+            TestingAuthenticationToken.class
+    };
+
+    private static final class PerformedUsernamePasswordAuthenticationToken
+            extends UsernamePasswordAuthenticationToken
+            implements AlreadyDoneMarker {
+        private static final long serialVersionUID = -3164620207079316329L;
+
+        PerformedUsernamePasswordAuthenticationToken(String name,
+                                                     String password, List<GrantedAuthority> authorities) {
+            super(name, password, List.copyOf(authorities));
+        }
+    }
+
+    /** Holds either a {@link OAuth2User} or a {@link Jwt}. */
+    private static final class OriginatingCredential {
+        private final OAuth2User user;
+
+        private final OAuth2AccessToken token;
+
+        OriginatingCredential(OAuth2AuthenticationToken auth,
+                              OAuth2AuthorizedClientService authorizedClientService) {
+            var client = authorizedClientService.loadAuthorizedClient(
+                    auth.getAuthorizedClientRegistrationId(),
+                    auth.getName());
+            this.user = auth.getPrincipal();
+            this.token = client.getAccessToken();
+        }
+
+        OriginatingCredential(BearerTokenAuthentication auth) {
+            this.user = null;
+            this.token = auth.getToken();
+        }
+
+        @Override
+        public String toString() {
+            if (nonNull(user)) {
+                return user.toString();
+            } else {
+                return token.toString();
+            }
+        }
+    }
+
+    private static final class OpenIDDerivedAuthenticationToken
+            extends AbstractAuthenticationToken
+            implements OpenIDUserAware, AlreadyDoneMarker {
+        private static final long serialVersionUID = 970898019896708267L;
+
+        private final String who;
+
+        private final OriginatingCredential credential;
+
+        private OpenIDDerivedAuthenticationToken(String who,
+                                                 OriginatingCredential credential) {
+            super(List.of(new SimpleGrantedAuthority(GRANT_READER),
+                    new SimpleGrantedAuthority(GRANT_USER)));
+            this.who = who;
+            this.credential = credential;
+            setAuthenticated(true);
+        }
+
+        @Override
+        public Object getCredentials() {
+            // We never have credentials available
+            return null;
+        }
+
+        @Override
+        public Object getPrincipal() {
+            return who;
+        }
+
+        /**
+         * {@inheritDoc}
+         *
+         * @return The user information.
+         */
+        @Override
+        public Optional<OAuth2User> getOpenIdUser() {
+            return Optional.ofNullable(credential.user);
+        }
+
+        /**
+         * {@inheritDoc}
+         *
+         * @return The bearer token.
+         */
+        @Override
+        public Optional<OAuth2AccessToken> getBearerToken() {
+            return Optional.ofNullable(credential.token);
+        }
+    }
+
+    /**
+     * Database connection and queries used for authentication and authorization
+     * purposes.
+     */
+    private final class AuthQueries extends AbstractSQL {
+        private final Query getUserBlocked = conn.query(IS_USER_LOCKED);
+
+        private final Query userAuthorities = conn.query(GET_USER_AUTHORITIES);
+
+        private final Update loginSuccess = conn.update(MARK_LOGIN_SUCCESS);
+
+        private final Update loginFailure = conn.update(MARK_LOGIN_FAILURE);
+
+        private final Update createUser = conn.update(CREATE_USER);
+
+        private final Update createGroup =
+                conn.update(CREATE_GROUP_IF_NOT_EXISTS);
+
+        private final Update unlock = conn.update(UNLOCK_LOCKED_USERS);
+
+        @Override
+        public void close() {
+            createGroup.close();
+            createUser.close();
+            loginFailure.close();
+            loginSuccess.close();
+            userAuthorities.close();
+            getUserBlocked.close();
+            unlock.close();
+            super.close();
+        }
+
+        /**
+         * Create a user.
+         *
+         * @param username
+         *            The username to create
+         * @param encPass
+         *            The already-encoded password to use; {@code null} for a
+         *            user that needs to authenticate by another mechanism.
+         * @param trustLevel
+         *            What level of permissions to grant
+         * @param subject
+         *            The real OpenID {@code SUB} claim, if available/known.
+         * @return The user ID if the user was successfully created.
+         */
+        Optional<Integer> createUser(String username, String encPass,
+                                     TrustLevel trustLevel, String subject) {
+            return createUser.key(username, encPass, trustLevel, false, subject)
+                    .map(userId -> {
+                        log.info("added user {} with trust level {}", username,
+                                trustLevel);
+                        return userId;
+                    });
+        }
+
+        /**
+         * Create a group if it doesn't already exist.
+         *
+         * @param name
+         *            Unique name of the group
+         * @param type
+         *            Type of group
+         * @param quota
+         *            Size of quota
+         * @return Whether a group was created.
+         */
+        boolean createGroup(String name, GroupType type, Long quota) {
+            return createGroup.call(name, quota, type) > 0;
+        }
+
+        /**
+         * Tells the database that the user login worked. This is necessary
+         * because the DB can't perform the password check itself.
+         *
+         * @param userId
+         *            Who logged in?
+         */
+        void noteLoginSuccessForUser(int userId) {
+            if (loginSuccess.call(null, userId) != 1) {
+                log.warn("failed to note success for user {}", userId);
+            }
+        }
+
+        /**
+         * Tells the database that the user login worked. This is necessary
+         * because the DB can't perform the password check itself.
+         *
+         * @param userId
+         *            Who logged in?
+         * @param subject
+         *            What is their OpenID {@code sub} (subject) claim?
+         */
+        void noteLoginSuccessForUser(int userId, String subject) {
+            if (loginSuccess.call(subject, userId) != 1) {
+                log.warn("failed to note success for user {}", userId);
+            }
+        }
+
+        /**
+         * Tells the database that the user login failed. This is necessary
+         * because the DB can't perform the password check itself.
+         *
+         * @param userId
+         *            Who logged in?
+         * @param username
+         *            Who logged in? For the logging message when the account
+         *            gets a temporary lock applied.
+         */
+        void noteLoginFailureForUser(int userId, String username) {
+            loginFailure.call(authProps.getMaxLoginFailures(), userId);
+            // TODO check if that locked; MySQL doesn't have RETURNING clauses
+        }
+
+        void unlock() {
+            unlock.call(authProps.getAccountLockDuration());
+        }
+    }
+
+    /**
+     * Collection of queries for setting the group memberships of a user. These
+     * are queries that would be part of {@link AuthQueries} except for the
+     * dance of handling temporary database tables.
+     * <p>
+     * Use this class by calling {@link #define(String,GroupType)} several
+     * times, and then calling {@link #apply(int)} once. Closing this resource
+     * removes temporary storage; it does not support nested use.
+     *
+     */
+    private final class GroupSynch extends AbstractSQL {
+        private final Update insert;
+
+        private final Update add;
+
+        private final Update remove;
+
+        GroupSynch(AuthQueries sql) {
+            super(sql.getConnection());
+            try (var make = conn.update(GROUP_SYNC_MAKE_TEMP_TABLE)) {
+                make.call();
+            } catch (BadSqlGrammarException e) {
+                if (!e.getMessage().contains("already exists")) {
+                    throw e;
+                }
+                log.warn("Group temp table already exists ("
+                        + e.getMessage() + ")");
+            }
+            insert = conn.update(GROUP_SYNC_INSERT_TEMP_ROW);
+            add = conn.update(GROUP_SYNC_ADD_GROUPS);
+            remove = conn.update(GROUP_SYNC_REMOVE_GROUPS);
+        }
+
+        @Override
+        public void close() {
+            remove.close();
+            add.close();
+            insert.close();
+            /*
+             * Seems we can only drop a temporary table if there are no (other)
+             * open statements that refer to it *AND* there is no transaction
+             * open that used it. Or is that no connection? Either way,
+             * SQLITE_LOCKED is not a desired failure state!
+             *
+             * https://sqlite.org/forum/forumpost/433d2fdb07fc8f13 says some of
+             * the constraints, but not all; the need for the transaction to be
+             * closed comes from elsewhere in that thread.
+             *
+             * Fortunately, we can just delete the contents of the temporary
+             * table instead, and that's just as good *and can be done in the
+             * transaction*.
+             */
+            try (var drop = conn.update(GROUP_SYNC_DROP_TEMP_TABLE)) {
+                drop.call();
+            }
+            super.close();
+        }
+
+        /**
+         * List one of the groups that we want a user to be a member of. We're
+         * building a set of these.
+         *
+         * @param name
+         *            The name of the group
+         * @param type
+         *            The type of the group
+         */
+        void define(String name, GroupType type) {
+            insert.call(name, type);
+        }
+
+        /**
+         * Apply the set of groups to a user. This will become (with minimal
+         * changes) the set of groups that they are members of.
+         *
+         * @param userId
+         *            What user are we talking about
+         */
+        void apply(int userId) {
+            int added = add.call(userId);
+            int removed = remove.call(userId);
+            if (added > 0 || removed > 0) {
+                log.info("changed count of groups for user {}: +{}/-{}", userId,
+                        added, removed);
+            } else {
+                log.debug("no change to groups for user {}", userId);
+            }
+        }
+    }
+
+    @Immutable
+    static final class CollabratoryAuthority extends SimpleGrantedAuthority {
+        private static final long serialVersionUID = 4964366746649162092L;
+
+        private final String collabratory;
+
+        CollabratoryAuthority(String collabClaimed) {
+            super("COLLAB_" + collabClaimed);
+            collabratory = collabClaimed;
+        }
+
+        String getCollabratory() {
+            return collabratory;
+        }
+    }
+
+    @Immutable
+    static final class OrganisationAuthority extends SimpleGrantedAuthority {
+        private static final long serialVersionUID = 8260068770503054502L;
+
+        private final String organisation;
+
+        OrganisationAuthority(String orgClaimed) {
+            super("ORG_" + orgClaimed);
+            organisation = orgClaimed;
+        }
+
+        String getOrganisation() {
+            return organisation;
+        }
+    }
+
+    @Immutable
+    private static final class LocalAuthResult {
+        private final int userId;
+
+        private final TrustLevel trustLevel;
+
+        private final String passInfo;
+
+        /**
+         * Auth succeeded.
+         *
+         * @param u
+         *            The user ID
+         * @param t
+         *            The trust level.
+         * @param ep
+         *            The <em>encoded</em> password.
+         */
+        LocalAuthResult(int u, TrustLevel t, String ep) {
+            userId = u;
+            trustLevel = requireNonNull(t);
+            passInfo = requireNonNull(ep);
+        }
+    }
+
+    private static class AuthInfo {
+
+        private final String encryptedPassword;
+
+        private final TrustLevel trustLevel;
+
+        private final String openIdSubject;
+
+        AuthInfo(Row row) {
+            encryptedPassword = row.getString("encrypted_password");
+            trustLevel = row.getEnum("trust_level", TrustLevel.class);
+            openIdSubject = row.getString("openid_subject");
+        }
+    }
+
+    interface TestAPI {
+        /**
+         * Run the core of the user unlocker.
+         */
+        void unlock();
     }
 }

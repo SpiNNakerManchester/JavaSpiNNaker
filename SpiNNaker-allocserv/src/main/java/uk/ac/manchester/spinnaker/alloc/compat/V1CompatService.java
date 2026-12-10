@@ -110,36 +110,6 @@ public class V1CompatService {
         };
     }
 
-    /** A class that can reach into a compat service. */
-    abstract static class Aware {
-        private final V1CompatService srv;
-
-        Aware(V1CompatService service) {
-            srv = requireNonNull(service);
-        }
-
-        /**
-         * {@return The executor to use}
-         */
-        protected final ExecutorService getExecutor() {
-            return requireNonNull(srv.executor);
-        }
-
-        /**
-         * {@return The JSON mapper to use if necessary}
-         */
-        protected final ObjectMapper getJsonMapper() {
-            return requireNonNull(srv.mapper);
-        }
-
-        /**
-         * {@return The relevant properties}
-         */
-        protected final CompatibilityProperties getProperties() {
-            return srv.mainProps.getCompat();
-        }
-    }
-
     @PostConstruct
     private void open() throws IOException {
         var props = mainProps.getCompat();
@@ -245,6 +215,58 @@ public class V1CompatService {
     }
 
     /**
+     * Not a public API.
+     *
+     * @return Test interface.
+     * @hidden
+     */
+    @ForTestingOnly
+    @RestrictedApi(explanation = "just for testing", link = "index.html",
+            allowedOnPath = ".*/src/test/java/.*")
+    public TestAPI getTestApi() {
+        ForTestingOnly.Utils.checkForTestClassOnStack();
+        return new TestAPI() {
+            @Override
+            public Future<?> launchInstance(PipedWriter in, PipedReader out)
+                    throws Exception {
+                var service = taskFactory.getObject(V1CompatService.this,
+                        new PipedReader(in), new PipedWriter(out));
+                return executor.submit(() -> service.handleConnection());
+            }
+        };
+    }
+
+    /** A class that can reach into a compat service. */
+    abstract static class Aware {
+        private final V1CompatService srv;
+
+        Aware(V1CompatService service) {
+            srv = requireNonNull(service);
+        }
+
+        /**
+         * {@return The executor to use}
+         */
+        protected final ExecutorService getExecutor() {
+            return requireNonNull(srv.executor);
+        }
+
+        /**
+         * {@return The JSON mapper to use if necessary}
+         */
+        protected final ObjectMapper getJsonMapper() {
+            return requireNonNull(srv.mapper);
+        }
+
+        /**
+         * {@return The relevant properties}
+         */
+        protected final CompatibilityProperties getProperties() {
+            return srv.mainProps.getCompat();
+        }
+    }
+
+    /**
      * Not a public API! Operations for testing only.
      *
      * @hidden
@@ -266,27 +288,5 @@ public class V1CompatService {
          */
         Future<?> launchInstance(PipedWriter in, PipedReader out)
                 throws Exception;
-    }
-
-    /**
-     * Not a public API.
-     *
-     * @return Test interface.
-     * @hidden
-     */
-    @ForTestingOnly
-    @RestrictedApi(explanation = "just for testing", link = "index.html",
-            allowedOnPath = ".*/src/test/java/.*")
-    public TestAPI getTestApi() {
-        ForTestingOnly.Utils.checkForTestClassOnStack();
-        return new TestAPI() {
-            @Override
-            public Future<?> launchInstance(PipedWriter in, PipedReader out)
-                    throws Exception {
-                var service = taskFactory.getObject(V1CompatService.this,
-                        new PipedReader(in), new PipedWriter(out));
-                return executor.submit(() -> service.handleConnection());
-            }
-        };
     }
 }

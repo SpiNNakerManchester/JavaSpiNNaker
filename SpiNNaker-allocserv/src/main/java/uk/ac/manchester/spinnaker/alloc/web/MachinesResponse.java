@@ -34,6 +34,20 @@ import uk.ac.manchester.spinnaker.alloc.model.DownLink;
  * {@link BriefMachineDescription}s.
  */
 public final class MachinesResponse {
+    /** The list of machines known to the service. */
+    public final List<BriefMachineDescription> machines;
+
+    MachinesResponse(Map<String, Machine> machines, UriInfo ui) {
+        var mlist = new ArrayList<BriefMachineDescription>(machines.size());
+        var ub = ui.getAbsolutePathBuilder().path("{name}");
+        machines.forEach((name,
+                machine) -> mlist.add(new BriefMachineDescription(name,
+                        ub.build(name), machine.getWidth(), machine.getHeight(),
+                        machine.getTags(), machine.getDeadBoards(),
+                        machine.getDownLinks())));
+        this.machines = copy(mlist);
+    }
+
     /**
      * A brief, summary description of a machine.
      */
@@ -60,8 +74,8 @@ public final class MachinesResponse {
         public final List<DownLink> deadLinks;
 
         private BriefMachineDescription(String name, URI uri, int width,
-                int height, Set<String> tags, List<BoardCoords> deadBoards,
-                List<DownLink> deadLinks) {
+                                        int height, Set<String> tags, List<BoardCoords> deadBoards,
+                                        List<DownLink> deadLinks) {
             this.name = name;
             this.uri = uri;
             this.width = width;
@@ -70,19 +84,5 @@ public final class MachinesResponse {
             this.deadBoards = copy(deadBoards);
             this.deadLinks = copy(deadLinks);
         }
-    }
-
-    /** The list of machines known to the service. */
-    public final List<BriefMachineDescription> machines;
-
-    MachinesResponse(Map<String, Machine> machines, UriInfo ui) {
-        var mlist = new ArrayList<BriefMachineDescription>(machines.size());
-        var ub = ui.getAbsolutePathBuilder().path("{name}");
-        machines.forEach((name,
-                machine) -> mlist.add(new BriefMachineDescription(name,
-                        ub.build(name), machine.getWidth(), machine.getHeight(),
-                        machine.getTags(), machine.getDeadBoards(),
-                        machine.getDownLinks())));
-        this.machines = copy(mlist);
     }
 }

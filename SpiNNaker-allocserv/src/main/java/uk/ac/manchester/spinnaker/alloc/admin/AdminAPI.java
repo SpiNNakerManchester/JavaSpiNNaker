@@ -94,23 +94,6 @@ public interface AdminAPI {
     }
 
     /**
-     * Where the other resources are. Designed for conversion to JSON.
-     */
-    final class Description {
-        /** Machine definition importing. */
-        public final URI importMachines;
-
-        /** Board control. */
-        public final URI setBoardEnabled;
-
-        private Description(UriInfo ui) {
-            var b = ui.getAbsolutePathBuilder().path("{resource}");
-            importMachines = b.build(IMPORT);
-            setBoardEnabled = b.build(BOARD);
-        }
-    }
-
-    /**
      * Describe the admin interface.
      *
      * @param ui
@@ -546,4 +529,21 @@ public interface AdminAPI {
     @Path(GROUP + "/{groupId}/" + MEMBER + "/{memberId}")
     Response removeMember(@PathParam("groupId") int groupId,
             @PathParam("memberId") int memberId);
+
+    /**
+     * Where the other resources are. Designed for conversion to JSON.
+     */
+    final class Description {
+        /** Machine definition importing. */
+        public final URI importMachines;
+
+        /** Board control. */
+        public final URI setBoardEnabled;
+
+        private Description(UriInfo ui) {
+            var b = ui.getAbsolutePathBuilder().path("{resource}");
+            importMachines = b.build(IMPORT);
+            setBoardEnabled = b.build(BOARD);
+        }
+    }
 }

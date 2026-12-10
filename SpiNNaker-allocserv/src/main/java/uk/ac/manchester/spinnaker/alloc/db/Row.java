@@ -69,24 +69,7 @@ public final class Row {
         }
     }
 
-    /**
-     * Produce a value or throw. Only used in {@link Row}.
-     *
-     * @param <T>
-     *            The type of value to produce.
-     */
-    private interface Getter<T> {
-        /**
-         * Produce a value or throw.
-         *
-         * @return The value produced.
-         * @throws SQLException
-         *             If things fail.
-         */
-        T get() throws SQLException;
-    }
-
-    /**
+   /**
      * Handles exception mapping if an exception is thrown.
      *
      * @param <T>
@@ -544,5 +527,22 @@ public final class Row {
      */
     public static <T> MappableIterable<T> stream(List<T> lst) {
         return () -> lst.iterator();
+    }
+
+    /**
+     * Produce a value or throw. Only used in {@link Row}.
+     *
+     * @param <T>
+     *            The type of value to produce.
+     */
+    private interface Getter<T> {
+        /**
+         * Produce a value or throw.
+         *
+         * @return The value produced.
+         * @throws SQLException
+         *             If things fail.
+         */
+        T get() throws SQLException;
     }
 }

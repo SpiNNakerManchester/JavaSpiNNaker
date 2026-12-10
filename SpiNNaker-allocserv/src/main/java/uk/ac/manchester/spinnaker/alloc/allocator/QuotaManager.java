@@ -111,36 +111,6 @@ public class QuotaManager extends DatabaseAwareBean {
         }
     }
 
-    private final class CreateCheckSQL extends AbstractSQL {
-        // TODO These should be combined (but one is an aggregate so...)
-        private final Query getQuota = conn.query(GET_GROUP_QUOTA);
-
-        private final Query getCurrentUsage = conn.query(GET_CURRENT_USAGE);
-
-        @Override
-        public void close() {
-            getQuota.close();
-            getCurrentUsage.close();
-            super.close();
-        }
-
-        private boolean mayCreateJob(int groupId) {
-            return getQuota.call1(result -> {
-                var quota = result.getInteger("quota");
-                log.debug("Group {} has quota {}", groupId, quota);
-                if (isNull(quota)) {
-                    return true;
-                }
-                // Quota is defined; check if current usage exceeds it
-                int usage = getCurrentUsage.call1(
-                        integer("current_usage"), groupId).orElse(0);
-                log.debug("Group {} has usage {}", groupId, usage);
-                // If board-seconds are left, we're good to go
-                return (quota > usage);
-            }, groupId).orElse(true);
-        }
-    }
-
     /**
      * Has the execution of a job remained within its group's resource
      * allocation at this point.
@@ -167,27 +137,6 @@ public class QuotaManager extends DatabaseAwareBean {
         return !mayLetJobContinue(jobId);
     }
 
-    private final class ContinueCheckSQL extends AbstractSQL {
-        private final Query getUsageAndQuota =
-                conn.query(GET_JOB_USAGE_AND_QUOTA);
-
-        @Override
-        public void close() {
-            getUsageAndQuota.close();
-            super.close();
-        }
-
-        private boolean mayLetJobContinue(int jobId) {
-            return getUsageAndQuota.call1(
-                    // If we have an entry, check if usage <= quota
-                    row -> row.getInt("quota_used") <= row.getInt("quota"),
-                    jobId)
-
-                    // Otherwise, we'll just allow it
-                    .orElse(true);
-        }
-    }
-
     /**
      * Adjust a group's quota.
      *
@@ -201,54 +150,6 @@ public class QuotaManager extends DatabaseAwareBean {
     public Optional<AdjustedQuota> addQuota(int groupId, int delta) {
         try (var sql = new AdjustQuotaSQL()) {
             return sql.transaction(() -> sql.adjustQuota(groupId, delta));
-        }
-    }
-
-    /**
-     * Describes the result of the {@link QuotaManager#addQuota(int,int)}
-     * operation.
-     */
-    public static final class AdjustedQuota {
-        private final String name;
-
-        private final Long quota;
-
-        private AdjustedQuota(Row row) {
-            this.name = row.getString("group_name");
-            this.quota = row.getLong("quota");
-        }
-
-        /**
-         * {@return The name of the group}
-         */
-        public String getName() {
-            return name;
-        }
-
-        /**
-         * {@return The new quota of the group}
-         */
-        public Long getQuota() {
-            return quota;
-        }
-    }
-
-    private final class AdjustQuotaSQL extends AbstractSQL {
-        private final Update adjustQuota = conn.update(ADJUST_QUOTA);
-
-        private final Query getQuota = conn.query(GET_GROUP_QUOTA);
-
-        @Override
-        public void close() {
-            adjustQuota.close();
-            super.close();
-        }
-
-        private Optional<AdjustedQuota> adjustQuota(int groupId, int delta) {
-            if (adjustQuota.call(delta, groupId) == 0) {
-                return Optional.empty();
-            }
-            return getQuota.call1(AdjustedQuota::new, groupId);
         }
     }
 
@@ -276,63 +177,6 @@ public class QuotaManager extends DatabaseAwareBean {
     private void doConsolidate(Connection c) {
         try (var sql = new ConsolidateSQL(c)) {
             sql.transaction(sql::consolidate);
-        }
-    }
-
-    private class ConsolidateSQL extends AbstractSQL {
-        private final Query getConsoldationTargets =
-                conn.query(GET_CONSOLIDATION_TARGETS);
-
-        private final Update decrementQuota = conn.update(DECREMENT_QUOTA);
-
-        private final Update markConsolidated = conn.update(MARK_CONSOLIDATED);
-
-        ConsolidateSQL(Connection c) {
-            super(c);
-        }
-
-        @Override
-        public void close() {
-            getConsoldationTargets.close();
-            decrementQuota.close();
-            markConsolidated.close();
-            super.close();
-        }
-
-        // Result is arbitrary and ignored
-        private Void consolidate() {
-            for (var target : getConsoldationTargets.call(Target::new)) {
-                decrementQuota.call(target.quotaUsed, target.groupId);
-                markConsolidated.call(target.jobId);
-            }
-            return null;
-        }
-
-        private class Target {
-            private final Object quotaUsed;
-
-            private final int groupId;
-
-            private final int jobId;
-
-            Target(Row row) {
-                quotaUsed = row.getObject("quota_used");
-                groupId = row.getInt("group_id");
-                jobId = row.getInt("job_id");
-            }
-        }
-    }
-
-    private static class QuotaInfo {
-        /** The size of quota remaining, in board-seconds. */
-        final long quota;
-
-        /** The units that the quota was measured in on the NMPI. */
-        final String units;
-
-        QuotaInfo(long quota, String units) {
-            this.quota = quota;
-            this.units = units;
         }
     }
 
@@ -414,6 +258,297 @@ public class QuotaManager extends DatabaseAwareBean {
         }
     }
 
+    final Optional<NMPIJobQuotaDetails> mayUseNMPIJob(String user,
+            int nmpiJobId) {
+        // Read job from NMPI to get collab ID
+        var job = nmpi.getJob(nmpiJobId);
+
+        // If it is possible to run this job, we need to associate the user
+        // with it because only special users can run jobs like this.
+        try (var sql = new InflateUser()) {
+            sql.transaction(() -> sql.inflateUser(user, job));
+        }
+
+        // This is now a collab so check there instead
+        var quotaUnits = checkQuota(job.getCollab());
+        if (quotaUnits.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(
+                new NMPIJobQuotaDetails(job.getCollab(), quotaUnits.get()));
+    }
+
+    void associateNMPIJob(int jobId, int nmpiJobId, String quotaUnits) {
+        // Associate NMPI Job with job in database
+        try (var c = getConnection();
+                var setNMPIJob = c.update(SET_JOB_NMPI_JOB)) {
+            c.transaction(() -> setNMPIJob.call(jobId, nmpiJobId, quotaUnits));
+        }
+    }
+
+    private FinishInfo getFinishingInfo(int jobId) {
+        try (var c = getConnection();
+                var getSession = c.query(GET_JOB_SESSION);
+                var getNMPIJob = c.query(GET_JOB_NMPI_JOB);
+                var getUsage = c.query(GET_JOB_USAGE_AND_QUOTA)) {
+            // Get the quota used
+            return c.transaction(false, () -> {
+                var i = new FinishInfo();
+                i.quota = getUsage.call1(r -> r.getLong("quota_used"), jobId);
+                i.session = getSession.call1(Session::new, jobId);
+                i.job = getNMPIJob.call1(NMPIJob::new, jobId);
+                return i;
+            });
+        }
+    }
+
+    final void finishJob(int jobId) {
+        // Get the information about the job from the DB
+        var info = getFinishingInfo(jobId);
+
+        // From here on, we don't touch the DB but we do touch the network
+
+        if (!info.quota.isPresent()) {
+            // No quota? No update!
+            return;
+        }
+
+        // If job has associated session, update quota in session
+        info.session.ifPresent(session -> {
+            try {
+                nmpi.setSessionStatusAndResources(session.id, "finished",
+                        getResourceUsage(info.quota.get(), session.quotaUnits));
+            } catch (BadRequestException e) {
+                log.error(e.getResponse().readEntity(String.class));
+                throw e;
+            }
+        });
+
+        // If job has associated NMPI job, update quota on NMPI job
+        info.job.ifPresent(nmpiJob -> {
+            try {
+                nmpi.setJobResources(nmpiJob.id,
+                        getResourceUsage(info.quota.get(), nmpiJob.quotaUnits));
+            } catch (BadRequestException e) {
+                log.error(e.getResponse().readEntity(String.class));
+                throw e;
+            }
+        });
+    }
+
+    private static ResourceUsage getResourceUsage(long boardSeconds,
+            String units) {
+        var resourceUsage = new ResourceUsage();
+        resourceUsage.setUnits(units);
+        if (units.equals(BOARD_SECONDS)) {
+            resourceUsage.setValue(boardSeconds);
+        } else if (units.equals(CORE_HOURS)) {
+            resourceUsage.setValue(toCoreHours(boardSeconds));
+        } else {
+            throw new IllegalArgumentException("Unknown units " + units);
+        }
+        return resourceUsage;
+    }
+
+    /**
+     * Convert board-seconds to core-hours (approximately).
+     *
+     * @param boardSeconds
+     *            The number of board-seconds to convert.
+     * @return The number of board-hours, which may have fractional values.
+     */
+    private static double toCoreHours(long boardSeconds) {
+        return ((double) (boardSeconds * APPROX_CORES_PER_BOARD))
+                / SECONDS_PER_HOUR;
+    }
+
+    /**
+     * Convert core-hours to board-seconds (approximately).
+     *
+     * @param coreHours
+     *            The number of core-hours to convert.
+     * @return The integer number of board seconds.
+     */
+    private static long toBoardSeconds(double coreHours) {
+        return (long) ((coreHours * SECONDS_PER_HOUR) / APPROX_CORES_PER_BOARD);
+    }
+
+    /**
+     * Testing method, Do not use outside of tests.
+     *
+     * @return The test interface.
+     * @hidden
+     */
+    @ForTestingOnly
+    @RestrictedApi(explanation = "just for testing", link = "index.html",
+            allowedOnPath = ".*/src/test/java/.*")
+    TestAPI getTestAPI() {
+        ForTestingOnly.Utils.checkForTestClassOnStack();
+        return new TestAPI() {
+            @Override
+            public void doConsolidate(Connection c) {
+                QuotaManager.this.doConsolidate(c);
+            }
+        };
+    }
+
+    private final class CreateCheckSQL extends AbstractSQL {
+        // TODO These should be combined (but one is an aggregate so...)
+        private final Query getQuota = conn.query(GET_GROUP_QUOTA);
+
+        private final Query getCurrentUsage = conn.query(GET_CURRENT_USAGE);
+
+        @Override
+        public void close() {
+            getQuota.close();
+            getCurrentUsage.close();
+            super.close();
+        }
+
+        private boolean mayCreateJob(int groupId) {
+            return getQuota.call1(result -> {
+                var quota = result.getInteger("quota");
+                log.debug("Group {} has quota {}", groupId, quota);
+                if (isNull(quota)) {
+                    return true;
+                }
+                // Quota is defined; check if current usage exceeds it
+                int usage = getCurrentUsage.call1(
+                        integer("current_usage"), groupId).orElse(0);
+                log.debug("Group {} has usage {}", groupId, usage);
+                // If board-seconds are left, we're good to go
+                return (quota > usage);
+            }, groupId).orElse(true);
+        }
+    }
+
+    private final class ContinueCheckSQL extends AbstractSQL {
+        private final Query getUsageAndQuota =
+                conn.query(GET_JOB_USAGE_AND_QUOTA);
+
+        @Override
+        public void close() {
+            getUsageAndQuota.close();
+            super.close();
+        }
+
+        private boolean mayLetJobContinue(int jobId) {
+            return getUsageAndQuota.call1(
+                            // If we have an entry, check if usage <= quota
+                            row -> row.getInt("quota_used") <= row.getInt("quota"),
+                            jobId)
+
+                    // Otherwise, we'll just allow it
+                    .orElse(true);
+        }
+    }
+
+    /**
+     * Describes the result of the {@link QuotaManager#addQuota(int,int)}
+     * operation.
+     */
+    public static final class AdjustedQuota {
+        private final String name;
+
+        private final Long quota;
+
+        private AdjustedQuota(Row row) {
+            this.name = row.getString("group_name");
+            this.quota = row.getLong("quota");
+        }
+
+        /**
+         * {@return The name of the group}
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * {@return The new quota of the group}
+         */
+        public Long getQuota() {
+            return quota;
+        }
+    }
+
+    private final class AdjustQuotaSQL extends AbstractSQL {
+        private final Update adjustQuota = conn.update(ADJUST_QUOTA);
+
+        private final Query getQuota = conn.query(GET_GROUP_QUOTA);
+
+        @Override
+        public void close() {
+            adjustQuota.close();
+            super.close();
+        }
+
+        private Optional<AdjustedQuota> adjustQuota(int groupId, int delta) {
+            if (adjustQuota.call(delta, groupId) == 0) {
+                return Optional.empty();
+            }
+            return getQuota.call1(AdjustedQuota::new, groupId);
+        }
+    }
+
+    private class ConsolidateSQL extends AbstractSQL {
+        private final Query getConsoldationTargets =
+                conn.query(GET_CONSOLIDATION_TARGETS);
+
+        private final Update decrementQuota = conn.update(DECREMENT_QUOTA);
+
+        private final Update markConsolidated = conn.update(MARK_CONSOLIDATED);
+
+        ConsolidateSQL(Connection c) {
+            super(c);
+        }
+
+        @Override
+        public void close() {
+            getConsoldationTargets.close();
+            decrementQuota.close();
+            markConsolidated.close();
+            super.close();
+        }
+
+        // Result is arbitrary and ignored
+        private Void consolidate() {
+            for (var target : getConsoldationTargets.call(Target::new)) {
+                decrementQuota.call(target.quotaUsed, target.groupId);
+                markConsolidated.call(target.jobId);
+            }
+            return null;
+        }
+
+        private class Target {
+            private final Object quotaUsed;
+
+            private final int groupId;
+
+            private final int jobId;
+
+            Target(Row row) {
+                quotaUsed = row.getObject("quota_used");
+                groupId = row.getInt("group_id");
+                jobId = row.getInt("job_id");
+            }
+        }
+    }
+
+    private static class QuotaInfo {
+        /** The size of quota remaining, in board-seconds. */
+        final long quota;
+
+        /** The units that the quota was measured in on the NMPI. */
+        final String units;
+
+        QuotaInfo(long quota, String units) {
+            this.quota = quota;
+            this.units = units;
+        }
+    }
+
     private final class InflateUser extends AbstractSQL {
         private final Query getUserByName =
                 conn.query(GET_USER_DETAILS_BY_NAME);
@@ -485,27 +620,6 @@ public class QuotaManager extends DatabaseAwareBean {
         }
     }
 
-    final Optional<NMPIJobQuotaDetails> mayUseNMPIJob(String user,
-            int nmpiJobId) {
-        // Read job from NMPI to get collab ID
-        var job = nmpi.getJob(nmpiJobId);
-
-        // If it is possible to run this job, we need to associate the user
-        // with it because only special users can run jobs like this.
-        try (var sql = new InflateUser()) {
-            sql.transaction(() -> sql.inflateUser(user, job));
-        }
-
-        // This is now a collab so check there instead
-        var quotaUnits = checkQuota(job.getCollab());
-        if (quotaUnits.isEmpty()) {
-            return Optional.empty();
-        }
-
-        return Optional.of(
-                new NMPIJobQuotaDetails(job.getCollab(), quotaUnits.get()));
-    }
-
     static final class NMPIJobQuotaDetails {
         /** The collaboratory ID. */
         final String collabId;
@@ -519,14 +633,6 @@ public class QuotaManager extends DatabaseAwareBean {
         }
     }
 
-    void associateNMPIJob(int jobId, int nmpiJobId, String quotaUnits) {
-        // Associate NMPI Job with job in database
-        try (var c = getConnection();
-                var setNMPIJob = c.update(SET_JOB_NMPI_JOB)) {
-            c.transaction(() -> setNMPIJob.call(jobId, nmpiJobId, quotaUnits));
-        }
-    }
-
     /** Results of database queries. */
     private static final class FinishInfo {
         private Optional<Long> quota;
@@ -534,56 +640,6 @@ public class QuotaManager extends DatabaseAwareBean {
         private Optional<Session> session;
 
         private Optional<NMPIJob> job;
-    }
-
-    private FinishInfo getFinishingInfo(int jobId) {
-        try (var c = getConnection();
-                var getSession = c.query(GET_JOB_SESSION);
-                var getNMPIJob = c.query(GET_JOB_NMPI_JOB);
-                var getUsage = c.query(GET_JOB_USAGE_AND_QUOTA)) {
-            // Get the quota used
-            return c.transaction(false, () -> {
-                var i = new FinishInfo();
-                i.quota = getUsage.call1(r -> r.getLong("quota_used"), jobId);
-                i.session = getSession.call1(Session::new, jobId);
-                i.job = getNMPIJob.call1(NMPIJob::new, jobId);
-                return i;
-            });
-        }
-    }
-
-    final void finishJob(int jobId) {
-        // Get the information about the job from the DB
-        var info = getFinishingInfo(jobId);
-
-        // From here on, we don't touch the DB but we do touch the network
-
-        if (!info.quota.isPresent()) {
-            // No quota? No update!
-            return;
-        }
-
-        // If job has associated session, update quota in session
-        info.session.ifPresent(session -> {
-            try {
-                nmpi.setSessionStatusAndResources(session.id, "finished",
-                        getResourceUsage(info.quota.get(), session.quotaUnits));
-            } catch (BadRequestException e) {
-                log.error(e.getResponse().readEntity(String.class));
-                throw e;
-            }
-        });
-
-        // If job has associated NMPI job, update quota on NMPI job
-        info.job.ifPresent(nmpiJob -> {
-            try {
-                nmpi.setJobResources(nmpiJob.id,
-                        getResourceUsage(info.quota.get(), nmpiJob.quotaUnits));
-            } catch (BadRequestException e) {
-                log.error(e.getResponse().readEntity(String.class));
-                throw e;
-            }
-        });
     }
 
     private static final class Session {
@@ -608,43 +664,6 @@ public class QuotaManager extends DatabaseAwareBean {
         }
     }
 
-    private static ResourceUsage getResourceUsage(long boardSeconds,
-            String units) {
-        var resourceUsage = new ResourceUsage();
-        resourceUsage.setUnits(units);
-        if (units.equals(BOARD_SECONDS)) {
-            resourceUsage.setValue(boardSeconds);
-        } else if (units.equals(CORE_HOURS)) {
-            resourceUsage.setValue(toCoreHours(boardSeconds));
-        } else {
-            throw new IllegalArgumentException("Unknown units " + units);
-        }
-        return resourceUsage;
-    }
-
-    /**
-     * Convert board-seconds to core-hours (approximately).
-     *
-     * @param boardSeconds
-     *            The number of board-seconds to convert.
-     * @return The number of board-hours, which may have fractional values.
-     */
-    private static double toCoreHours(long boardSeconds) {
-        return ((double) (boardSeconds * APPROX_CORES_PER_BOARD))
-                / SECONDS_PER_HOUR;
-    }
-
-    /**
-     * Convert core-hours to board-seconds (approximately).
-     *
-     * @param coreHours
-     *            The number of core-hours to convert.
-     * @return The integer number of board seconds.
-     */
-    private static long toBoardSeconds(double coreHours) {
-        return (long) ((coreHours * SECONDS_PER_HOUR) / APPROX_CORES_PER_BOARD);
-    }
-
     /**
      * Operations for testing only.
      *
@@ -659,25 +678,6 @@ public class QuotaManager extends DatabaseAwareBean {
          *            How to talk to the DB.
          */
         void doConsolidate(Connection c);
-    }
-
-    /**
-     * Testing method, Do not use outside of tests.
-     *
-     * @return The test interface.
-     * @hidden
-     */
-    @ForTestingOnly
-    @RestrictedApi(explanation = "just for testing", link = "index.html",
-            allowedOnPath = ".*/src/test/java/.*")
-    TestAPI getTestAPI() {
-        ForTestingOnly.Utils.checkForTestClassOnStack();
-        return new TestAPI() {
-            @Override
-            public void doConsolidate(Connection c) {
-                QuotaManager.this.doConsolidate(c);
-            }
-        };
     }
 }
 
