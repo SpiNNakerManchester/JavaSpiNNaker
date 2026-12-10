@@ -729,8 +729,8 @@ public class UserControl extends DatabaseAwareBean {
             super.close();
         }
 
-        Function<UserRecord, UserRecord>
-        populateMemberships(Function<MemberRecord, URI> urlGen) {
+        Function<UserRecord, UserRecord> populateMemberships(
+                Function<MemberRecord, URI> urlGen) {
             if (isNull(urlGen)) {
                 return identity();
             }
