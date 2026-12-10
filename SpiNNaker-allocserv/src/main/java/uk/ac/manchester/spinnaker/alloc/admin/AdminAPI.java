@@ -69,30 +69,6 @@ import uk.ac.manchester.spinnaker.utils.validation.IPAddress;
 @PreAuthorize(IS_ADMIN)
 @SuppressWarnings("checkstyle:parameternumber")
 public interface AdminAPI {
-    /** Common paths in the interface. */
-    interface Paths {
-        /** The location of the admin "service". */
-        String BASE_PATH = SERV + "/admin";
-
-        /** Service root. */
-        String ROOT = "/";
-
-        /** Machine definition importing. */
-        String IMPORT = "import";
-
-        /** Board control. */
-        String BOARD = "board";
-
-        /** User account control. */
-        String USER = "users";
-
-        /** User group control. */
-        String GROUP = "groups";
-
-        /** Group membership control. */
-        String MEMBER = "members";
-    }
-
     /**
      * Describe the admin interface.
      *
@@ -529,6 +505,30 @@ public interface AdminAPI {
     @Path(GROUP + "/{groupId}/" + MEMBER + "/{memberId}")
     Response removeMember(@PathParam("groupId") int groupId,
             @PathParam("memberId") int memberId);
+
+    /** Common paths in the interface. */
+    interface Paths {
+        /** The location of the admin "service". */
+        String BASE_PATH = SERV + "/admin";
+
+        /** Service root. */
+        String ROOT = "/";
+
+        /** Machine definition importing. */
+        String IMPORT = "import";
+
+        /** Board control. */
+        String BOARD = "board";
+
+        /** User account control. */
+        String USER = "users";
+
+        /** User group control. */
+        String GROUP = "groups";
+
+        /** Group membership control. */
+        String MEMBER = "members";
+    }
 
     /**
      * Where the other resources are. Designed for conversion to JSON.

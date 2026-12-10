@@ -161,52 +161,6 @@ public class FirmwareLoader {
         this.board = board;
     }
 
-    /** Base class of exceptions thrown by the firmware loader. */
-    public abstract static class FirmwareLoaderException
-            extends RuntimeException {
-        private static final long serialVersionUID = -7057612243855126410L;
-
-        FirmwareLoaderException(String msg) {
-            super(msg);
-        }
-    }
-
-    /** An update of the firmware on a BMP failed. */
-    public static class UpdateFailedException extends FirmwareLoaderException {
-        private static final long serialVersionUID = 7925582707336953554L;
-
-        /** The data read back from the BMP. */
-        public final ByteBuffer data;
-
-        UpdateFailedException(ByteBuffer data) {
-            super("failed to update flash data correctly!");
-            this.data = data.asReadOnlyBuffer();
-            this.data.order(LITTLE_ENDIAN);
-        }
-    }
-
-    /** A CRC check failed. */
-    public static class CRCFailedException extends FirmwareLoaderException {
-        private static final long serialVersionUID = -4111893327837084643L;
-
-        /** The CRC calculated by the BMP. */
-        public final int crc;
-
-        CRCFailedException(int crc) {
-            super(format("CRC by BMP failed to match: 0x%08x", crc));
-            this.crc = crc;
-        }
-    }
-
-    /** A data chunk was too large for the firmware loader to handle. */
-    public static class TooLargeException extends FirmwareLoaderException {
-        private static final long serialVersionUID = -9025065456329109710L;
-
-        TooLargeException(long size) {
-            super(format("Bit file is too large for BMP buffer: 0x%08x", size));
-        }
-    }
-
     private static final int SUB_WORD_MASK = 3;
 
     private static boolean notAligned(int offset) {
@@ -526,6 +480,52 @@ public class FirmwareLoader {
             var loader = new FirmwareLoader(txrx, new BMPBoard(boardId));
             loader.firmware = firmware;
             loader.bitLoad(true);
+        }
+    }
+
+    /** Base class of exceptions thrown by the firmware loader. */
+    public abstract static class FirmwareLoaderException
+            extends RuntimeException {
+        private static final long serialVersionUID = -7057612243855126410L;
+
+        FirmwareLoaderException(String msg) {
+            super(msg);
+        }
+    }
+
+    /** An update of the firmware on a BMP failed. */
+    public static class UpdateFailedException extends FirmwareLoaderException {
+        private static final long serialVersionUID = 7925582707336953554L;
+
+        /** The data read back from the BMP. */
+        public final ByteBuffer data;
+
+        UpdateFailedException(ByteBuffer data) {
+            super("failed to update flash data correctly!");
+            this.data = data.asReadOnlyBuffer();
+            this.data.order(LITTLE_ENDIAN);
+        }
+    }
+
+    /** A CRC check failed. */
+    public static class CRCFailedException extends FirmwareLoaderException {
+        private static final long serialVersionUID = -4111893327837084643L;
+
+        /** The CRC calculated by the BMP. */
+        public final int crc;
+
+        CRCFailedException(int crc) {
+            super(format("CRC by BMP failed to match: 0x%08x", crc));
+            this.crc = crc;
+        }
+    }
+
+    /** A data chunk was too large for the firmware loader to handle. */
+    public static class TooLargeException extends FirmwareLoaderException {
+        private static final long serialVersionUID = -9025065456329109710L;
+
+        TooLargeException(long size) {
+            super(format("Bit file is too large for BMP buffer: 0x%08x", size));
         }
     }
 
