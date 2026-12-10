@@ -467,7 +467,6 @@ public class AllocatorTask extends DatabaseAwareBean
         }
     }
 
-
     /**
      * Implementation of {@link #tombstone()}. This is done as two transactions
      * to help manage the amount of locking (especially multi-DB locking);
@@ -1335,7 +1334,7 @@ public class AllocatorTask extends DatabaseAwareBean
 
         Object[] args() {
             return new Object[] {
-                    allocId, jobId, boardId, allocTimestamp
+                allocId, jobId, boardId, allocTimestamp
             };
         }
     }
@@ -1409,11 +1408,11 @@ public class AllocatorTask extends DatabaseAwareBean
 
         Object[] args() {
             return new Object[] {
-                    jobId, machineId, owner, createTimestamp,
-                    width, height, depth, allocatedRoot, keepaliveInterval,
-                    keepaliveHost, deathReason, deathTimestamp, originalRequest,
-                    allocationTimestamp, allocationSize, machineName, userName,
-                    groupId, groupName, nmpiJobId, nmpiSessionId
+                jobId, machineId, owner, createTimestamp,
+                width, height, depth, allocatedRoot, keepaliveInterval,
+                keepaliveHost, deathReason, deathTimestamp, originalRequest,
+                allocationTimestamp, allocationSize, machineName, userName,
+                groupId, groupName, nmpiJobId, nmpiSessionId
             };
         }
     }

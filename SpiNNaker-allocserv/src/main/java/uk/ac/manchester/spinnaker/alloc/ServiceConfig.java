@@ -264,7 +264,6 @@ public class ServiceConfig extends Application {
         return factory;
     }
 
-
     @Bean
     OpenApiFeature openApiFeature() {
         var openApiFeature = new OpenApiFeature();

@@ -536,7 +536,7 @@ class V1TaskImpl extends V1CompatTask {
         }
 
         private static JobDescription buildJobDescription(V1TaskImpl task,
-                                                          JobListEntryRecord job) {
+                JobListEntryRecord job) {
             var jd = new JobDescription.Builder();
             jd.setJobID(job.getId());
             jd.setOwner(job.getOwner().orElse("<Hidden>"));
@@ -562,7 +562,7 @@ class V1TaskImpl extends V1CompatTask {
             jd.setMachine(job.getMachineName());
             jd.setPower(job.isPowered());
             jd.setBoards(job.getBoards().stream().map(
-                            b -> new BoardCoordinates(b.getX(), b.getY(), b.getZ()))
+                   b -> new BoardCoordinates(b.getX(), b.getY(), b.getZ()))
                     .collect(toList()));
             return jd.build();
         }

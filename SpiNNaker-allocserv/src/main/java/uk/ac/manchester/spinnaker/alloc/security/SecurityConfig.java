@@ -458,7 +458,7 @@ public class SecurityConfig {
             headers.setBearerAuth(token);
             var request = new RequestEntity<>(headers, GET,
                     URI.create(
-                            p.getProviderDetails().getUserInfoEndpoint().getUri()));
+                        p.getProviderDetails().getUserInfoEndpoint().getUri()));
 
             var restTemplate = new RestTemplateBuilder().build();
             restTemplate.setErrorHandler(new OAuth2ErrorResponseErrorHandler());

@@ -546,8 +546,8 @@ public class FirmwareLoader {
         }
 
         static FlashDataSector bitfile(String name, int mtime, int crc,
-                                       FPGA chip, int timestamp, MemoryLocation baseAddress,
-                                       int length) {
+               FPGA chip, int timestamp, MemoryLocation baseAddress,
+               int length) {
             var fds = new FlashDataSector();
             fds.bitfileHeader(mtime, crc, chip, timestamp, baseAddress, length);
             fds.bitfileName(name);

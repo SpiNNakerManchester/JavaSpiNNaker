@@ -328,6 +328,7 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
             }
         };
     }
+
     /**
      * Enumeration of links from a SpiNNaker chip, as used in the old spalloc.
      * <p>
@@ -637,8 +638,8 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
             }
 
             @CanIgnoreReturnValue
-            public Builder
-            withDeadLinks(Map<TriadCoords, EnumSet<Link>> deadLinks) {
+            public Builder withDeadLinks(
+                    Map<TriadCoords, EnumSet<Link>> deadLinks) {
                 this.deadLinks = deadLinks;
                 return this;
             }

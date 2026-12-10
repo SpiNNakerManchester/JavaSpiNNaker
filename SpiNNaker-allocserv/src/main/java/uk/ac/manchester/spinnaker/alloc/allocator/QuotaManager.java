@@ -435,9 +435,9 @@ public class QuotaManager extends DatabaseAwareBean {
 
         private boolean mayLetJobContinue(int jobId) {
             return getUsageAndQuota.call1(
-                            // If we have an entry, check if usage <= quota
-                            row -> row.getInt("quota_used") <= row.getInt("quota"),
-                            jobId)
+                    // If we have an entry, check if usage <= quota
+                   row -> row.getInt("quota_used") <= row.getInt("quota"),
+                    jobId)
 
                     // Otherwise, we'll just allow it
                     .orElse(true);

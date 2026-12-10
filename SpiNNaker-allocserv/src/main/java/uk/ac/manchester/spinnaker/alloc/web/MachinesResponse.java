@@ -74,8 +74,8 @@ public final class MachinesResponse {
         public final List<DownLink> deadLinks;
 
         private BriefMachineDescription(String name, URI uri, int width,
-                                        int height, Set<String> tags, List<BoardCoords> deadBoards,
-                                        List<DownLink> deadLinks) {
+                int height, Set<String> tags, List<BoardCoords> deadBoards,
+                List<DownLink> deadLinks) {
             this.name = name;
             this.uri = uri;
             this.width = width;

@@ -148,7 +148,6 @@ public class BlacklistStore extends DatabaseAwareBean {
         }
     }
 
-
     /**
      * Testing method, Do not use outside of tests.
      *

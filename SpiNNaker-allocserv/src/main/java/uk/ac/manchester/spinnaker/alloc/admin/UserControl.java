@@ -754,7 +754,7 @@ public class UserControl extends DatabaseAwareBean {
         }
 
         Optional<Integer> createUser(String name, String encPass,
-                                     TrustLevel trustLevel, boolean disabled, String openIdSubject) {
+                TrustLevel trustLevel, boolean disabled, String openIdSubject) {
             return createUser.key(name, encPass, trustLevel, disabled,
                     openIdSubject);
         }
@@ -877,7 +877,7 @@ public class UserControl extends DatabaseAwareBean {
         }
 
         Function<GroupRecord, GroupRecord>
-        populateMemberships(Function<MemberRecord, URI> urlGen) {
+                populateMemberships(Function<MemberRecord, URI> urlGen) {
             if (isNull(urlGen)) {
                 return identity();
             }

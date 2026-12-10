@@ -254,7 +254,7 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
 
         @Override
         public synchronized <T> T transaction(boolean lockForWriting,
-                                              TransactedWithResult<T> operation) {
+                TransactedWithResult<T> operation) {
             return transactionTemplate.execute(status -> {
                 try {
                     return operation.act();

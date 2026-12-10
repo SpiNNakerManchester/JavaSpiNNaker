@@ -69,7 +69,7 @@ public final class Row {
         }
     }
 
-   /**
+    /**
      * Handles exception mapping if an exception is thrown.
      *
      * @param <T>

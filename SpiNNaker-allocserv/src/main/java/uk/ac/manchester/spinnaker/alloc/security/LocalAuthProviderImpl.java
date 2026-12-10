@@ -919,7 +919,7 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         private static final long serialVersionUID = -3164620207079316329L;
 
         PerformedUsernamePasswordAuthenticationToken(String name,
-                                                     String password, List<GrantedAuthority> authorities) {
+                String password, List<GrantedAuthority> authorities) {
             super(name, password, List.copyOf(authorities));
         }
     }
@@ -931,7 +931,7 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         private final OAuth2AccessToken token;
 
         OriginatingCredential(OAuth2AuthenticationToken auth,
-                              OAuth2AuthorizedClientService authorizedClientService) {
+                OAuth2AuthorizedClientService authorizedClientService) {
             var client = authorizedClientService.loadAuthorizedClient(
                     auth.getAuthorizedClientRegistrationId(),
                     auth.getName());
@@ -964,7 +964,7 @@ public class LocalAuthProviderImpl extends DatabaseAwareBean
         private final OriginatingCredential credential;
 
         private OpenIDDerivedAuthenticationToken(String who,
-                                                 OriginatingCredential credential) {
+                OriginatingCredential credential) {
             super(List.of(new SimpleGrantedAuthority(GRANT_READER),
                     new SimpleGrantedAuthority(GRANT_USER)));
             this.who = who;
