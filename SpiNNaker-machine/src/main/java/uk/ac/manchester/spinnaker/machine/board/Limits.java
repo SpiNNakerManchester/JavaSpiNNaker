@@ -20,6 +20,10 @@ package uk.ac.manchester.spinnaker.machine.board;
  * dimensions of the coordinates for a chip fit in an unsigned byte.
  */
 final class Limits {
+
+    private Limits(){
+    }
+
     /**
      * Max triad X coordinate. Any larger and the chips become unaddressible.
      */
