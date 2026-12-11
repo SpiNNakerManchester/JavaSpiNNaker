@@ -21,7 +21,7 @@ package uk.ac.manchester.spinnaker.machine.board;
  */
 final class Limits {
 
-    private Limits(){
+    private Limits() {
     }
 
     /**
