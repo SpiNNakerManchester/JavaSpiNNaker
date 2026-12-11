@@ -134,6 +134,10 @@ public final class LogControl {
 
     /** The names of relevant system properties. */
     private final class Props {
+
+        private Props() {
+        }
+
         /** Logging level property. */
         static final String LOGGING_LEVEL_NAME = "logging.level";
 
@@ -143,6 +147,10 @@ public final class LogControl {
 
     /** The names of actual loggers (class names). */
     private final class Classes {
+
+        private Classes() {
+        }
+
         /** Base for logging domains (package name). */
         static final String BASE = "uk.ac.manchester.spinnaker.";
 
@@ -169,6 +177,10 @@ public final class LogControl {
 
     /** The names of various attributes of logger components. */
     private final class Attrs {
+
+        private Attrs() {
+        }
+
         /** Control attribute. */
         static final String ADDITIVITY = "additivity";
 
@@ -187,6 +199,10 @@ public final class LogControl {
 
     /** The patterns used by loggers. */
     private final class  Patterns {
+
+        private Patterns() {
+        }
+
         /** Console log message pattern. */
         static final String CON = "%p: %m%n";
 
