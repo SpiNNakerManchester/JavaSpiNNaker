@@ -89,84 +89,6 @@ public class OutputManagerImpl implements OutputManager {
     private static final Logger logger = getLogger(OutputManagerImpl.class);
 
     /**
-     * A lock token. Initially locked.
-     */
-    private static final class LockToken {
-        /** True if the token is locked. */
-        private boolean locked = true;
-
-        /** True if the token is waiting for a lock. */
-        private boolean waiting = false;
-
-        /**
-         * Wait until the token is unlocked.
-         */
-        private synchronized void waitForUnlock() {
-            waiting = true;
-
-            // Wait until unlocked
-            while (locked) {
-                waitfor(this);
-            }
-
-            // Now lock again
-            locked = true;
-            waiting = false;
-        }
-
-        /**
-         * Unlock the token.
-         *
-         * @return True if the token is waiting again.
-         */
-        private synchronized boolean unlock() {
-            locked = false;
-            notifyAll();
-            return waiting;
-        }
-    }
-
-    /**
-     * A class to lock a job.
-     */
-    private class JobLock implements AutoCloseable {
-        /** The directory being locked by this token. */
-        private File dir;
-
-        /**
-         * Create a new lock for a directory.
-         *
-         * @param dir
-         *            The directory to lock
-         */
-        JobLock(final File dir) {
-            this.dir = dir;
-
-            LockToken lock;
-            synchronized (synchronizers) {
-                if (!synchronizers.containsKey(dir)) {
-                    // Constructed pre-locked
-                    synchronizers.put(dir, new LockToken());
-                    return;
-                }
-                lock = synchronizers.get(dir);
-            }
-
-            lock.waitForUnlock();
-        }
-
-        @Override
-        public void close() {
-            synchronized (synchronizers) {
-                final var lock = synchronizers.get(dir);
-                if (!lock.unlock()) {
-                    synchronizers.remove(dir);
-                }
-            }
-        }
-    }
-
-    /**
      * Instantiate the output manager.
      *
      * @param baseServerUrl
@@ -538,5 +460,83 @@ public class OutputManagerImpl implements OutputManager {
             }
         }
         return allJobsRemoved;
+    }
+
+    /**
+     * A lock token. Initially locked.
+     */
+    private static final class LockToken {
+        /** True if the token is locked. */
+        private boolean locked = true;
+
+        /** True if the token is waiting for a lock. */
+        private boolean waiting = false;
+
+        /**
+         * Wait until the token is unlocked.
+         */
+        private synchronized void waitForUnlock() {
+            waiting = true;
+
+            // Wait until unlocked
+            while (locked) {
+                waitfor(this);
+            }
+
+            // Now lock again
+            locked = true;
+            waiting = false;
+        }
+
+        /**
+         * Unlock the token.
+         *
+         * @return True if the token is waiting again.
+         */
+        private synchronized boolean unlock() {
+            locked = false;
+            notifyAll();
+            return waiting;
+        }
+    }
+
+    /**
+     * A class to lock a job.
+     */
+    private class JobLock implements AutoCloseable {
+        /** The directory being locked by this token. */
+        private File dir;
+
+        /**
+         * Create a new lock for a directory.
+         *
+         * @param dir
+         *            The directory to lock
+         */
+        JobLock(final File dir) {
+            this.dir = dir;
+
+            LockToken lock;
+            synchronized (synchronizers) {
+                if (!synchronizers.containsKey(dir)) {
+                    // Constructed pre-locked
+                    synchronizers.put(dir, new LockToken());
+                    return;
+                }
+                lock = synchronizers.get(dir);
+            }
+
+            lock.waitForUnlock();
+        }
+
+        @Override
+        public void close() {
+            synchronized (synchronizers) {
+                final var lock = synchronizers.get(dir);
+                if (!lock.unlock()) {
+                    synchronizers.remove(dir);
+                }
+            }
+        }
     }
 }

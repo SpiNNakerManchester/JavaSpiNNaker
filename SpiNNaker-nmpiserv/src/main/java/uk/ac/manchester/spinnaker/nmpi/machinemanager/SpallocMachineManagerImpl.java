@@ -143,23 +143,6 @@ public class SpallocMachineManagerImpl implements MachineManager {
     private ScheduledExecutorService scheduler;
 
     /**
-     * Deserialiser for spalloc responses.
-     */
-    @SuppressWarnings("serial")
-    private static final class ResponseDeserializer
-            extends PropertyBasedDeserialiser<Response> {
-        /**
-         * Subclass initialiser.
-         */
-        ResponseDeserializer() {
-            super(Response.class);
-            register("jobs_changed", JobsChangedResponse.class);
-            register("return", ReturnResponse.class);
-            register("exception", ExceptionResponse.class);
-        }
-    }
-
-    /**
      * Make a machine manager that talks to Spalloc to do its work.
      */
     public SpallocMachineManagerImpl() {
@@ -190,267 +173,6 @@ public class SpallocMachineManagerImpl implements MachineManager {
                 PERIOD, PERIOD, SECONDS);
     }
 
-    // ------------------------------ COMMS ------------------------------
-
-    /**
-     * Communications API wrapper.
-     */
-    class Comms {
-        /**
-         * Internal exception for a timeout.
-         */
-        class TimeoutException extends IOException {
-            private static final long serialVersionUID = 1L;
-
-            /**
-             * Create an exception indicating a timeout happened.
-             *
-             * @param message
-             *            The message of the exception
-             */
-            TimeoutException(final String message) {
-                super(message);
-            }
-        }
-
-        /** The responses from spalloc to be read. */
-        private final BlockingQueue<Response> responses =
-                new LinkedBlockingQueue<>();
-
-        /** The notifications from spalloc to be raised. */
-        private final BlockingQueue<JobsChangedResponse> notifications =
-                new LinkedBlockingQueue<>();
-
-        /** Connection to server. */
-        private Socket socket;
-
-        /** Reader from server. */
-        private BufferedReader reader;
-
-        /** Writer to server. */
-        private PrintWriter writer;
-
-        /** True if connected. */
-        private volatile boolean connected = false;
-
-        /**
-         * Get the next response.
-         *
-         * @param <T>
-         *            The type of the response.
-         * @param responseType
-         *            The type expected.
-         * @return The decoded response, or null if cancelled.
-         * @throws IOException
-         *             If the response failed to be read.
-         */
-        private <T> T getNextResponse(final Class<T> responseType)
-                throws IOException {
-            Response response;
-            try {
-                response = responses.poll(TIMEOUT_SECONDS, SECONDS);
-                if (isNull(response)) {
-                    throw new TimeoutException(
-                            "No response from spalloc server");
-                }
-            } catch (final InterruptedException e) {
-                return null;
-            }
-            if (response instanceof ExceptionResponse) {
-                throw new IOException(
-                        ((ExceptionResponse) response).getException());
-            }
-            if (response instanceof ReturnResponse) {
-                if (isNull(responseType)) {
-                    return null;
-                }
-                return mapper.readValue(
-                        ((ReturnResponse) response).getReturnValue(),
-                        responseType);
-            }
-            // Should never happen!
-            throw new IOException("Unknown Response " + response);
-        }
-
-        /**
-         * Wait for the connection to be established.
-         */
-        private synchronized void waitForConnection() {
-            while (!connected) {
-                logger.debug("Waiting for connection");
-                if (waitfor(this)) {
-                    break;
-                }
-            }
-        }
-
-        /**
-         * Write the given command as a request to the server.
-         *
-         * @param request
-         *            The request to issue
-         * @throws IOException
-         *             If an error occurs
-         */
-        private void writeRequest(final Command<?> request) throws IOException {
-            var message = mapper.writeValueAsString(request);
-            logger.trace("Sending message {}", message);
-            writer.println(message);
-            writer.flush();
-        }
-
-        /**
-         * Read a response from the server.
-         *
-         * @throws IOException
-         *             if an error occurred
-         */
-        private void readResponse() throws IOException {
-            // Note, assumes one response per line
-            final var line = reader.readLine();
-            if (isNull(line)) {
-                synchronized (this) {
-                    connected = false;
-                    notifyAll();
-                }
-                return;
-            }
-
-            logger.trace("Received response: {}", line);
-            final var response = mapper.readValue(line, Response.class);
-            logger.trace("Received response of type {}", response);
-            if (response instanceof ReturnResponse
-                    || response instanceof ExceptionResponse) {
-                responses.offer(response);
-            } else if (response instanceof JobsChangedResponse) {
-                notifications.offer((JobsChangedResponse) response);
-            } else {
-                logger.error("Unrecognized response: {}", response);
-            }
-        }
-
-        /**
-         * How long to wait after disconnecting before reconnecting. In
-         * milliseconds.
-         */
-        private static final int POST_DISCONNECT_PAUSE = 1000;
-
-        /**
-         * The main connection management loop. This will reconnect to the
-         * server if it gets disconnected by surprise.
-         */
-        public void mainLoop() {
-            while (!done) {
-                try {
-                    connect();
-                } catch (final IOException e) {
-                    if (!done) {
-                        logger.error("Could not connect to machine server", e);
-                    }
-                }
-                try {
-                    while (connected) {
-                        readResponse();
-                    }
-                } catch (final IOException e) {
-                    if (!done) {
-                        logger.error("Error receiving", e);
-                        disconnect();
-                    }
-                }
-                if (!done) {
-                    logger.warn("Disconnected from machine server...");
-                    sleep(POST_DISCONNECT_PAUSE);
-                }
-            }
-        }
-
-        /**
-         * Connect to the Spalloc server.
-         *
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        public synchronized void connect() throws IOException {
-            socket = new Socket(ipAddress, port);
-            reader = buffer(new InputStreamReader(socket.getInputStream()));
-            writer = new PrintWriter(socket.getOutputStream());
-
-            connected = true;
-            // Send an empty JCR over
-            notifications.offer(new JobsChangedResponse());
-            notifyAll();
-        }
-
-        /**
-         * Disconnect from the Spalloc server.
-         */
-        public void disconnect() {
-            connected = false;
-            closeQuietly(writer);
-            closeQuietly(reader);
-            closeQuietly(socket);
-        }
-
-        /**
-         * Send a request that expects a response that needs to be deserialised.
-         *
-         * @param <T>
-         *            The type of the response.
-         * @param request
-         *            The request to send.
-         * @param responseType
-         *            The expected type of response.
-         * @return The response.
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        public <T> T sendRequest(final Command<?> request,
-                final Class<T> responseType) throws IOException {
-            synchronized (SpallocMachineManagerImpl.this) {
-                int count = 0;
-                while (true) {
-                    try {
-                        waitForConnection();
-                        writeRequest(request);
-                        return getNextResponse(responseType);
-                    } catch (final IOException e) {
-                        // Disconnect on an error to force reconnection
-                        disconnect();
-                        if (++count >= N_RETRIES) {
-                            throw e;
-                        }
-                    }
-                }
-            }
-        }
-
-        /**
-         * Send a request that doesn't expect a response that needs to be
-         * deserialised (that is, a generic OK).
-         *
-         * @param request
-         *            The request to send.
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        public void sendRequest(final Command<?> request) throws IOException {
-            sendRequest(request, null);
-        }
-
-        /**
-         * Get the list of IDs of changed jobs from the next notification in the
-         * notification queue.
-         *
-         * @return list of IDs
-         * @throws InterruptedException
-         *             if interrupted
-         */
-        public List<Integer> getJobsChanged() throws InterruptedException {
-            return notifications.take().getJobsChanged();
-        }
-    }
-
     @Override
     public void close() {
         done = true;
@@ -466,129 +188,6 @@ public class SpallocMachineManagerImpl implements MachineManager {
     }
 
     // ------------------------------ WIRE Job ------------------------------
-
-    /**
-     * Interface to an existing spalloc job.
-     */
-    final class SpallocJob {
-        /** Used for the Hash code. */
-        private static final int MAGIC = 0xbadf00d;
-
-        /** The spalloc job ID. */
-        private final int id;
-
-        /**
-         * Make a job handle.
-         *
-         * @param jobId
-         *            The ID code of the job.
-         */
-        SpallocJob(final int jobId) {
-            this.id = jobId;
-        }
-
-        /**
-         * Get what machine the job has been allocated to.
-         *
-         * @return The machine descriptor.
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        JobMachineInfo getMachineInfo() throws IOException {
-            return comms.sendRequest(new GetJobMachineInfoCommand(id),
-                    JobMachineInfo.class);
-        }
-
-        /**
-         * Get the state of the job.
-         *
-         * @return The state descriptor.
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        JobState getState() throws IOException {
-            return comms.sendRequest(new GetJobStateCommand(id),
-                    JobState.class);
-        }
-
-        /**
-         * Enable or disable notifications about this job's state changes.
-         *
-         * @param enable
-         *            True to turn the notifications on.
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        void notify(final boolean enable) throws IOException {
-            if (enable) {
-                comms.sendRequest(new NotifyJobCommand(id));
-            } else {
-                comms.sendRequest(new NoNotifyJobCommand(id));
-            }
-        }
-
-        /**
-         * Keep the job alive (by sending effectively a NOP).
-         *
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        void keepAlive() throws IOException {
-            comms.sendRequest(new JobKeepAliveCommand(id));
-        }
-
-        /**
-         * Destroy the job.
-         *
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        void destroy() throws IOException {
-            comms.sendRequest(new DestroyJobCommand(id));
-        }
-
-        /**
-         * Turn power on or off for a job's boards.
-         *
-         * @param powerOn
-         *            True to turn the boards on, false to turn them off.
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        void power(final boolean powerOn) throws IOException {
-            if (powerOn) {
-                comms.sendRequest(new PowerOnJobBoardsCommand(id));
-            } else {
-                comms.sendRequest(new PowerOffJobBoardsCommand(id));
-            }
-        }
-
-        /**
-         * Find one of his job's chips.
-         *
-         * @param chipX
-         *            The x coordinate of the chip
-         * @param chipY
-         *            The y coordinate of the chip
-         * @return The location description
-         * @throws IOException
-         *             If anything goes wrong
-         */
-        WhereIs whereIs(final int chipX, final int chipY) throws IOException {
-            return comms.sendRequest(new WhereIsCommand(id, chipX, chipY),
-                    WhereIs.class);
-        }
-
-        @Override
-        public int hashCode() {
-            return id | MAGIC;
-        }
-
-        @Override
-        public boolean equals(final Object o) {
-            return (o instanceof SpallocJob) && (((SpallocJob) o).id == id);
-        }
-    }
 
     /**
      * Get the machines known to the Spalloc server.
@@ -867,6 +466,409 @@ public class SpallocMachineManagerImpl implements MachineManager {
             }
         } catch (final InterruptedException e) {
             logger.warn("interrupt of job state updating");
+        }
+    }
+
+    /**
+     * Deserialiser for spalloc responses.
+     */
+    @SuppressWarnings("serial")
+    private static final class ResponseDeserializer
+            extends PropertyBasedDeserialiser<Response> {
+        /**
+         * Subclass initialiser.
+         */
+        ResponseDeserializer() {
+            super(Response.class);
+            register("jobs_changed", JobsChangedResponse.class);
+            register("return", ReturnResponse.class);
+            register("exception", ExceptionResponse.class);
+        }
+    }
+
+    // ------------------------------ COMMS ------------------------------
+
+    /**
+     * Communications API wrapper.
+     */
+    class Comms {
+        /** The responses from spalloc to be read. */
+        private final BlockingQueue<Response> responses =
+                new LinkedBlockingQueue<>();
+
+        /** The notifications from spalloc to be raised. */
+        private final BlockingQueue<JobsChangedResponse> notifications =
+                new LinkedBlockingQueue<>();
+
+        /** Connection to server. */
+        private Socket socket;
+
+        /** Reader from server. */
+        private BufferedReader reader;
+
+        /** Writer to server. */
+        private PrintWriter writer;
+
+        /** True if connected. */
+        private volatile boolean connected = false;
+
+        /**
+         * Get the next response.
+         *
+         * @param <T>
+         *            The type of the response.
+         * @param responseType
+         *            The type expected.
+         * @return The decoded response, or null if cancelled.
+         * @throws IOException
+         *             If the response failed to be read.
+         */
+        private <T> T getNextResponse(final Class<T> responseType)
+                throws IOException {
+            Response response;
+            try {
+                response = responses.poll(TIMEOUT_SECONDS, SECONDS);
+                if (isNull(response)) {
+                    throw new TimeoutException(
+                            "No response from spalloc server");
+                }
+            } catch (final InterruptedException e) {
+                return null;
+            }
+            if (response instanceof ExceptionResponse) {
+                throw new IOException(
+                        ((ExceptionResponse) response).getException());
+            }
+            if (response instanceof ReturnResponse) {
+                if (isNull(responseType)) {
+                    return null;
+                }
+                return mapper.readValue(
+                        ((ReturnResponse) response).getReturnValue(),
+                        responseType);
+            }
+            // Should never happen!
+            throw new IOException("Unknown Response " + response);
+        }
+
+        /**
+         * Wait for the connection to be established.
+         */
+        private synchronized void waitForConnection() {
+            while (!connected) {
+                logger.debug("Waiting for connection");
+                if (waitfor(this)) {
+                    break;
+                }
+            }
+        }
+
+        /**
+         * Write the given command as a request to the server.
+         *
+         * @param request
+         *            The request to issue
+         * @throws IOException
+         *             If an error occurs
+         */
+        private void writeRequest(final Command<?> request) throws IOException {
+            var message = mapper.writeValueAsString(request);
+            logger.trace("Sending message {}", message);
+            writer.println(message);
+            writer.flush();
+        }
+
+        /**
+         * Read a response from the server.
+         *
+         * @throws IOException
+         *             if an error occurred
+         */
+        private void readResponse() throws IOException {
+            // Note, assumes one response per line
+            final var line = reader.readLine();
+            if (isNull(line)) {
+                synchronized (this) {
+                    connected = false;
+                    notifyAll();
+                }
+                return;
+            }
+
+            logger.trace("Received response: {}", line);
+            final var response = mapper.readValue(line, Response.class);
+            logger.trace("Received response of type {}", response);
+            if (response instanceof ReturnResponse
+                    || response instanceof ExceptionResponse) {
+                responses.offer(response);
+            } else if (response instanceof JobsChangedResponse) {
+                notifications.offer((JobsChangedResponse) response);
+            } else {
+                logger.error("Unrecognized response: {}", response);
+            }
+        }
+
+        /**
+         * How long to wait after disconnecting before reconnecting. In
+         * milliseconds.
+         */
+        private static final int POST_DISCONNECT_PAUSE = 1000;
+
+        /**
+         * The main connection management loop. This will reconnect to the
+         * server if it gets disconnected by surprise.
+         */
+        public void mainLoop() {
+            while (!done) {
+                try {
+                    connect();
+                } catch (final IOException e) {
+                    if (!done) {
+                        logger.error("Could not connect to machine server", e);
+                    }
+                }
+                try {
+                    while (connected) {
+                        readResponse();
+                    }
+                } catch (final IOException e) {
+                    if (!done) {
+                        logger.error("Error receiving", e);
+                        disconnect();
+                    }
+                }
+                if (!done) {
+                    logger.warn("Disconnected from machine server...");
+                    sleep(POST_DISCONNECT_PAUSE);
+                }
+            }
+        }
+
+        /**
+         * Connect to the Spalloc server.
+         *
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        public synchronized void connect() throws IOException {
+            socket = new Socket(ipAddress, port);
+            reader = buffer(new InputStreamReader(socket.getInputStream()));
+            writer = new PrintWriter(socket.getOutputStream());
+
+            connected = true;
+            // Send an empty JCR over
+            notifications.offer(new JobsChangedResponse());
+            notifyAll();
+        }
+
+        /**
+         * Disconnect from the Spalloc server.
+         */
+        public void disconnect() {
+            connected = false;
+            closeQuietly(writer);
+            closeQuietly(reader);
+            closeQuietly(socket);
+        }
+
+        /**
+         * Send a request that expects a response that needs to be deserialised.
+         *
+         * @param <T>
+         *            The type of the response.
+         * @param request
+         *            The request to send.
+         * @param responseType
+         *            The expected type of response.
+         * @return The response.
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        public <T> T sendRequest(final Command<?> request,
+                                 final Class<T> responseType) throws IOException {
+            synchronized (SpallocMachineManagerImpl.this) {
+                int count = 0;
+                while (true) {
+                    try {
+                        waitForConnection();
+                        writeRequest(request);
+                        return getNextResponse(responseType);
+                    } catch (final IOException e) {
+                        // Disconnect on an error to force reconnection
+                        disconnect();
+                        if (++count >= N_RETRIES) {
+                            throw e;
+                        }
+                    }
+                }
+            }
+        }
+
+        /**
+         * Send a request that doesn't expect a response that needs to be
+         * deserialised (that is, a generic OK).
+         *
+         * @param request
+         *            The request to send.
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        public void sendRequest(final Command<?> request) throws IOException {
+            sendRequest(request, null);
+        }
+
+        /**
+         * Get the list of IDs of changed jobs from the next notification in the
+         * notification queue.
+         *
+         * @return list of IDs
+         * @throws InterruptedException
+         *             if interrupted
+         */
+        public List<Integer> getJobsChanged() throws InterruptedException {
+            return notifications.take().getJobsChanged();
+        }
+
+        /**
+         * Internal exception for a timeout.
+         */
+        class TimeoutException extends IOException {
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * Create an exception indicating a timeout happened.
+             *
+             * @param message
+             *            The message of the exception
+             */
+            TimeoutException(final String message) {
+                super(message);
+            }
+        }
+    }
+
+    // ------------------------------ WIRE Job ------------------------------
+
+    /**
+     * Interface to an existing spalloc job.
+     */
+    final class SpallocJob {
+        /** Used for the Hash code. */
+        private static final int MAGIC = 0xbadf00d;
+
+        /** The spalloc job ID. */
+        private final int id;
+
+        /**
+         * Make a job handle.
+         *
+         * @param jobId
+         *            The ID code of the job.
+         */
+        SpallocJob(final int jobId) {
+            this.id = jobId;
+        }
+
+        /**
+         * Get what machine the job has been allocated to.
+         *
+         * @return The machine descriptor.
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        JobMachineInfo getMachineInfo() throws IOException {
+            return comms.sendRequest(new GetJobMachineInfoCommand(id),
+                    JobMachineInfo.class);
+        }
+
+        /**
+         * Get the state of the job.
+         *
+         * @return The state descriptor.
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        JobState getState() throws IOException {
+            return comms.sendRequest(new GetJobStateCommand(id),
+                    JobState.class);
+        }
+
+        /**
+         * Enable or disable notifications about this job's state changes.
+         *
+         * @param enable
+         *            True to turn the notifications on.
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        void notify(final boolean enable) throws IOException {
+            if (enable) {
+                comms.sendRequest(new NotifyJobCommand(id));
+            } else {
+                comms.sendRequest(new NoNotifyJobCommand(id));
+            }
+        }
+
+        /**
+         * Keep the job alive (by sending effectively a NOP).
+         *
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        void keepAlive() throws IOException {
+            comms.sendRequest(new JobKeepAliveCommand(id));
+        }
+
+        /**
+         * Destroy the job.
+         *
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        void destroy() throws IOException {
+            comms.sendRequest(new DestroyJobCommand(id));
+        }
+
+        /**
+         * Turn power on or off for a job's boards.
+         *
+         * @param powerOn
+         *            True to turn the boards on, false to turn them off.
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        void power(final boolean powerOn) throws IOException {
+            if (powerOn) {
+                comms.sendRequest(new PowerOnJobBoardsCommand(id));
+            } else {
+                comms.sendRequest(new PowerOffJobBoardsCommand(id));
+            }
+        }
+
+        /**
+         * Find one of his job's chips.
+         *
+         * @param chipX
+         *            The x coordinate of the chip
+         * @param chipY
+         *            The y coordinate of the chip
+         * @return The location description
+         * @throws IOException
+         *             If anything goes wrong
+         */
+        WhereIs whereIs(final int chipX, final int chipY) throws IOException {
+            return comms.sendRequest(new WhereIsCommand(id, chipX, chipY),
+                    WhereIs.class);
+        }
+
+        @Override
+        public int hashCode() {
+            return id | MAGIC;
+        }
+
+        @Override
+        public boolean equals(final Object o) {
+            return (o instanceof SpallocJob) && (((SpallocJob) o).id == id);
         }
     }
 }
