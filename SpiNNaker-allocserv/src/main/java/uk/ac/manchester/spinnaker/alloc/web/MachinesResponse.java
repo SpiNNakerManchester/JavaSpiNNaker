@@ -34,6 +34,20 @@ import uk.ac.manchester.spinnaker.alloc.model.DownLink;
  * {@link BriefMachineDescription}s.
  */
 public final class MachinesResponse {
+    /** The list of machines known to the service. */
+    public final List<BriefMachineDescription> machines;
+
+    MachinesResponse(Map<String, Machine> machines, UriInfo ui) {
+        var mlist = new ArrayList<BriefMachineDescription>(machines.size());
+        var ub = ui.getAbsolutePathBuilder().path("{name}");
+        machines.forEach((name,
+                machine) -> mlist.add(new BriefMachineDescription(name,
+                        ub.build(name), machine.getWidth(), machine.getHeight(),
+                        machine.getTags(), machine.getDeadBoards(),
+                        machine.getDownLinks())));
+        this.machines = copy(mlist);
+    }
+
     /**
      * A brief, summary description of a machine.
      */
@@ -70,19 +84,5 @@ public final class MachinesResponse {
             this.deadBoards = copy(deadBoards);
             this.deadLinks = copy(deadLinks);
         }
-    }
-
-    /** The list of machines known to the service. */
-    public final List<BriefMachineDescription> machines;
-
-    MachinesResponse(Map<String, Machine> machines, UriInfo ui) {
-        var mlist = new ArrayList<BriefMachineDescription>(machines.size());
-        var ub = ui.getAbsolutePathBuilder().path("{name}");
-        machines.forEach((name,
-                machine) -> mlist.add(new BriefMachineDescription(name,
-                        ub.build(name), machine.getWidth(), machine.getHeight(),
-                        machine.getTags(), machine.getDeadBoards(),
-                        machine.getDownLinks())));
-        this.machines = copy(mlist);
     }
 }

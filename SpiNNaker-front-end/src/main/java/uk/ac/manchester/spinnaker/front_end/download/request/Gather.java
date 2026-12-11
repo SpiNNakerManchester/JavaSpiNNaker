@@ -45,9 +45,6 @@ public class Gather implements HasCoreLocation {
      */
     public static final TypeReference<List<Gather>> LIST = new TR();
 
-    private static final class TR extends TypeReference<List<Gather>> {
-    }
-
     /** The x value of the core this placement is on. */
     @ValidX
     private final int x;
@@ -156,5 +153,8 @@ public class Gather implements HasCoreLocation {
      */
     public List<Monitor> getMonitors() {
         return monitors;
+    }
+
+    private static final class TR extends TypeReference<List<Gather>> {
     }
 }

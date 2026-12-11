@@ -161,41 +161,6 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
         }
     }
 
-    private final class ListMachinesSQL extends AbstractSQL {
-        private final Query listMachines = conn.query(GET_ALL_MACHINES);
-
-        private final Query countMachineThings =
-                conn.query(COUNT_MACHINE_THINGS);
-
-        private final Query getTags = conn.query(GET_TAGS);
-
-        @Override
-        public void close() {
-            listMachines.close();
-            countMachineThings.close();
-            getTags.close();
-            super.close();
-        }
-
-        private MachineListEntryRecord makeMachineListEntryRecord(Row row) {
-            int id = row.getInt("machine_id");
-            var rec = new MachineListEntryRecord();
-            rec.setId(id);
-            rec.setName(row.getString("machine_name"));
-            if (!countMachineThings.call1((m) -> {
-                rec.setNumBoards(m.getInt("board_count"));
-                rec.setNumInUse(m.getInt("in_use"));
-                rec.setNumJobs(m.getInt("num_jobs"));
-                rec.setTags(getTags.call(string("tag"), id));
-                // We have to return something but don't read the result
-                return true;
-            }, id).isPresent()) {
-                throw new AssertionError("No result from count machine things");
-            }
-            return rec;
-        }
-    }
-
     @Override
     public List<MachineListEntryRecord>
             listMachines(boolean allowOutOfService) {
@@ -227,38 +192,6 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
         try (var namedMachine = conn.query(GET_NAMED_MACHINE)) {
             return namedMachine.call1(row -> new MachineImpl(conn, row),
                     name, allowOutOfService);
-        }
-    }
-
-    private final class DescribeMachineSQL extends AbstractSQL {
-        private final Query namedMachine = conn.query(GET_NAMED_MACHINE);
-
-        private final Query countMachineThings = conn.query(
-                COUNT_MACHINE_THINGS);
-
-        private final Query getTags = conn.query(GET_TAGS);
-
-        private final Query getJobs = conn.query(GET_MACHINE_JOBS);
-
-        private final Query getCoords = conn.query(GET_JOB_BOARD_COORDS);
-
-        private final Query getLive = conn.query(GET_LIVE_BOARDS);
-
-        private final Query getDead = conn.query(GET_DEAD_BOARDS);
-
-        private final Query getQuota = conn.query(GET_USER_QUOTA);
-
-        @Override
-        public void close() {
-            namedMachine.close();
-            countMachineThings.close();
-            getTags.close();
-            getJobs.close();
-            getCoords.close();
-            getLive.close();
-            getDead.close();
-            getQuota.close();
-            super.close();
         }
     }
 
@@ -654,17 +587,6 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
         }
     }
 
-    private class BoardLocated {
-        private int boardId;
-
-        private int z;
-
-        BoardLocated(Row row) {
-            boardId = row.getInt("board_id");
-            z = row.getInt("z");
-        }
-    }
-
     /**
      * Resolve a machine name and {@link HasBoardCoords} to a board identifier.
      *
@@ -811,17 +733,6 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
         return description;
     }
 
-    private class Problem {
-        private int boardId;
-
-        private Integer jobId;
-
-        Problem(Row row) {
-            boardId = row.getInt("board_id");
-            jobId = row.getInt("job_id");
-        }
-    }
-
     @Override
     public void reportProblem(String address, HasChipLocation coreLocation,
             String description, Permit permit) {
@@ -859,30 +770,6 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
             email.footer(acted);
             return email;
         });
-    }
-
-    private class Reported {
-        private int boardId;
-
-        private int x;
-
-        private int y;
-
-        private int z;
-
-        private String address;
-
-        private int numReports;
-
-        Reported(Row row) {
-            boardId = row.getInt("board_id");
-            x = row.getInt("x");
-            y = row.getInt("y");
-            z = row.getInt("z");
-            address = row.getString("address");
-            numReports = row.getInt("numReports");
-        }
-
     }
 
     /**
@@ -932,6 +819,119 @@ public class Spalloc extends DatabaseAwareBean implements SpallocAPI {
         allocator.emergencyStop();
         emergencyStop = true;
         log.warn("Emergency stop requested!");
+    }
+
+    private class BoardLocated {
+        private int boardId;
+
+        private int z;
+
+        BoardLocated(Row row) {
+            boardId = row.getInt("board_id");
+            z = row.getInt("z");
+        }
+    }
+
+    private final class DescribeMachineSQL extends AbstractSQL {
+        private final Query namedMachine = conn.query(GET_NAMED_MACHINE);
+
+        private final Query countMachineThings = conn.query(
+                COUNT_MACHINE_THINGS);
+
+        private final Query getTags = conn.query(GET_TAGS);
+
+        private final Query getJobs = conn.query(GET_MACHINE_JOBS);
+
+        private final Query getCoords = conn.query(GET_JOB_BOARD_COORDS);
+
+        private final Query getLive = conn.query(GET_LIVE_BOARDS);
+
+        private final Query getDead = conn.query(GET_DEAD_BOARDS);
+
+        private final Query getQuota = conn.query(GET_USER_QUOTA);
+
+        @Override
+        public void close() {
+            namedMachine.close();
+            countMachineThings.close();
+            getTags.close();
+            getJobs.close();
+            getCoords.close();
+            getLive.close();
+            getDead.close();
+            getQuota.close();
+            super.close();
+        }
+    }
+
+    private final class ListMachinesSQL extends AbstractSQL {
+        private final Query listMachines = conn.query(GET_ALL_MACHINES);
+
+        private final Query countMachineThings =
+                conn.query(COUNT_MACHINE_THINGS);
+
+        private final Query getTags = conn.query(GET_TAGS);
+
+        @Override
+        public void close() {
+            listMachines.close();
+            countMachineThings.close();
+            getTags.close();
+            super.close();
+        }
+
+        private MachineListEntryRecord makeMachineListEntryRecord(Row row) {
+            int id = row.getInt("machine_id");
+            var rec = new MachineListEntryRecord();
+            rec.setId(id);
+            rec.setName(row.getString("machine_name"));
+            if (!countMachineThings.call1((m) -> {
+                rec.setNumBoards(m.getInt("board_count"));
+                rec.setNumInUse(m.getInt("in_use"));
+                rec.setNumJobs(m.getInt("num_jobs"));
+                rec.setTags(getTags.call(string("tag"), id));
+                // We have to return something but don't read the result
+                return true;
+            }, id).isPresent()) {
+                throw new AssertionError("No result from count machine things");
+            }
+            return rec;
+        }
+    }
+
+    private class Problem {
+        private int boardId;
+
+        private Integer jobId;
+
+        Problem(Row row) {
+            boardId = row.getInt("board_id");
+            jobId = row.getInt("job_id");
+        }
+    }
+
+    private class Reported {
+        private int boardId;
+
+        private int x;
+
+        private int y;
+
+        private int z;
+
+        private String address;
+
+        private int numReports;
+
+        Reported(Row row) {
+            boardId = row.getInt("board_id");
+            x = row.getInt("x");
+            y = row.getInt("y");
+            z = row.getInt("z");
+            address = row.getString("address");
+            numReports = row.getInt("numReports");
+        }
+
     }
 
     private class MachineImpl implements Machine {

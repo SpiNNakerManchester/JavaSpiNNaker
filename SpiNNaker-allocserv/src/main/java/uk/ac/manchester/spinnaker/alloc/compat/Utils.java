@@ -48,54 +48,6 @@ abstract class Utils {
     }
 
     /**
-     * The notification handler task core implementation. This is
-     * <em>designed</em> to be interrupted; the task does not complete until it
-     * is interrupted or an exception is thrown!
-     */
-    @FunctionalInterface
-    interface Notifier {
-        /**
-         * How to wait for an event and send a notification about it.
-         *
-         * @throws DataAccessException
-         *             If database access fails.
-         * @throws IOException
-         *             If network access fails.
-         * @throws InterruptedException
-         *             If the wait is interrupted.
-         */
-        void waitAndNotify()
-                throws InterruptedException, DataAccessException, IOException;
-
-        /**
-         * Wrap a notifier into a callable, doing some of the exception
-         * handling.
-         *
-         * @param notifier
-         *            The notifier to wrap.
-         * @return The wrapped notifier.
-         */
-        static Callable<Void> toCallable(Notifier notifier) {
-            return () -> {
-                try {
-                    while (!interrupted()) {
-                        notifier.waitAndNotify();
-                    }
-                } catch (DataAccessException e) {
-                    log.error("SQL failure", e);
-                } catch (IOException e) {
-                    log.warn("failed to notify", e);
-                } catch (InterruptedException ignored) {
-                    // Nothing to do
-                } catch (RuntimeException e) {
-                    log.error("unexpected exception", e);
-                }
-                return null;
-            };
-        }
-    }
-
-    /**
      * Parse a value as non-negative decimal.
      *
      * @param value
@@ -261,5 +213,53 @@ abstract class Utils {
                 downLink.end2.direction.ordinal());
 
         return List.of(bl1, bl2).stream();
+    }
+
+    /**
+     * The notification handler task core implementation. This is
+     * <em>designed</em> to be interrupted; the task does not complete until it
+     * is interrupted or an exception is thrown!
+     */
+    @FunctionalInterface
+    interface Notifier {
+        /**
+         * How to wait for an event and send a notification about it.
+         *
+         * @throws DataAccessException
+         *             If database access fails.
+         * @throws IOException
+         *             If network access fails.
+         * @throws InterruptedException
+         *             If the wait is interrupted.
+         */
+        void waitAndNotify()
+                throws InterruptedException, DataAccessException, IOException;
+
+        /**
+         * Wrap a notifier into a callable, doing some of the exception
+         * handling.
+         *
+         * @param notifier
+         *            The notifier to wrap.
+         * @return The wrapped notifier.
+         */
+        static Callable<Void> toCallable(Notifier notifier) {
+            return () -> {
+                try {
+                    while (!interrupted()) {
+                        notifier.waitAndNotify();
+                    }
+                } catch (DataAccessException e) {
+                    log.error("SQL failure", e);
+                } catch (IOException e) {
+                    log.warn("failed to notify", e);
+                } catch (InterruptedException ignored) {
+                    // Nothing to do
+                } catch (RuntimeException e) {
+                    log.error("unexpected exception", e);
+                }
+                return null;
+            };
+        }
     }
 }

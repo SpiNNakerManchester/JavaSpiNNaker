@@ -77,6 +77,258 @@ import uk.ac.manchester.spinnaker.utils.validation.TCPPort;
 public class MachineDefinitionLoader extends DatabaseAwareBean {
     private static final Logger log = getLogger(MachineDefinitionLoader.class);
 
+    @Autowired
+    private JsonMapper mapper;
+
+    @Autowired
+    private ValidatorFactory validatorFactory;
+
+    @PostConstruct
+    private void setUp() {
+        try (var conn = getConnection()) {
+            DirInfo.load(conn);
+        }
+    }
+
+    /**
+     * Read a JSON-converted traditional spalloc configuration and get the
+     * machine definitions from inside.
+     *
+     * @param file
+     *            The file of JSON.
+     * @return The machines from that file. Not {@code null}.
+     * @throws IOException
+     *             If anything goes wrong with file access.
+     * @throws JsonMappingException
+     *             if the input JSON structure does not match the structure of
+     *             JSONified spalloc configuration
+     * @throws JsonParseException
+     *             if underlying input contains invalid JSON content
+     */
+    public List<Machine> readMachineDefinitions(File file)
+            throws IOException, JsonParseException, JsonMappingException {
+        var cfg = mapper.readValue(file, Configuration.class);
+        validate(cfg);
+        return cfg.getMachines();
+    }
+
+    /**
+     * Read a JSON-converted traditional spalloc configuration and get the
+     * machine definitions from inside.
+     *
+     * @param stream
+     *            The stream of JSON.
+     * @return The machines from that stream.
+     * @throws IOException
+     *             If anything goes wrong with file access.
+     * @throws JsonMappingException
+     *             if the input JSON structure does not match the structure of
+     *             JSONified spalloc configuration
+     * @throws JsonParseException
+     *             if underlying input contains invalid JSON content
+     */
+    public List<Machine> readMachineDefinitions(InputStream stream)
+            throws IOException, JsonParseException, JsonMappingException {
+        var cfg = mapper.readValue(stream, Configuration.class);
+        validate(cfg);
+        return cfg.getMachines();
+    }
+
+    /**
+     * Validates a configuration.
+     *
+     * @param cfg
+     *            The configuration to validate
+     * @throws IOException
+     *             If validation fails. Exception type chosen to fit with
+     *             signature of callers.
+     */
+    private void validate(Configuration cfg) throws IOException {
+        for (var violation : validatorFactory.getValidator().validate(cfg)) {
+            // We ought to also say the other problems...
+            throw new IOException("failed to validate configuration: "
+                    + violation.getMessage());
+        }
+    }
+
+    /**
+     * Add the machine definitions in the given stream to the database.
+     *
+     * @param stream
+     *            The JSON configuration file.
+     * @throws IOException
+     *             If the file can't be read
+     * @throws JsonMappingException
+     *             if the input JSON structure does not match the structure of
+     *             JSONified spalloc configuration
+     * @throws JsonParseException
+     *             if underlying input contains invalid JSON content
+     */
+    public void loadMachineDefinitions(InputStream stream)
+            throws JsonParseException, JsonMappingException, IOException {
+        var machines = readMachineDefinitions(stream);
+        try (var sql = new Updates()) {
+            for (var machine : machines) {
+                sql.transaction(() -> loadMachineDefinition(sql, machine));
+            }
+        }
+    }
+
+    /**
+     * Add the machine definitions in the given configuration to the database.
+     *
+     * @param configuration
+     *            The configuration.
+     */
+    public void loadMachineDefinitions(Configuration configuration) {
+        try (var sql = new Updates()) {
+            for (var machine : configuration.getMachines()) {
+                sql.transaction(() -> loadMachineDefinition(sql, machine));
+            }
+        }
+    }
+
+    /**
+     * Add the machine definition to the database.
+     *
+     * @param machine
+     *            The machine definition.
+     */
+    public void loadMachineDefinition(Machine machine) {
+        try (var sql = new Updates()) {
+            sql.transaction(() -> loadMachineDefinition(sql, machine));
+        }
+    }
+
+    /**
+     * Add a machine definition using the SQL update profile.
+     *
+     * @param sql
+     *            The SQL update profile (encapsulates both connection and
+     *            INSERTs).
+     * @param machine
+     *            The description of the machine to add.
+     * @return The ID of the created machine.
+     * @throws InsertFailedException
+     *             If the machine couldn't be created.
+     */
+    private Integer loadMachineDefinition(Updates sql, Machine machine) {
+        int machineId = makeMachine(sql, machine);
+        var bmpIds = makeBMPs(sql, machine, machineId);
+        var boardIds = makeBoards(sql, machine, machineId, bmpIds);
+        makeLinks(sql, machine, boardIds);
+        return machineId;
+    }
+
+    private int makeMachine(Updates sql, Machine machine)
+            throws InsertFailedException {
+        int machineId = sql.makeMachine.key(machine.getName(),
+                machine.getWidth(), machine.getHeight(), machine.getDepth())
+                .orElseThrow(() -> new InsertFailedException("machines"));
+        // The above will blow up if the machine with that name exists
+        machine.getTags().forEach(tag -> sql.makeTag.key(machineId, tag));
+        return machineId;
+    }
+
+    private Map<BMPCoords, Integer> makeBMPs(Updates sql, Machine machine,
+            int machineId) {
+        var bmpIds = new HashMap<BMPCoords, Integer>();
+        machine.bmpIPs.forEach((bmp, ip) -> sql.makeBMP
+                .key(machineId, ip, bmp.cabinet, bmp.frame)
+                .ifPresent(id -> bmpIds.put(bmp, id)));
+        return bmpIds;
+    }
+
+    private Map<TriadCoords, Integer> makeBoards(Updates sql, Machine machine,
+            int machineId, Map<BMPCoords, Integer> bmpIds) {
+        var boardIds = new HashMap<TriadCoords, Integer>();
+        int maxX = 0, maxY = 0;
+        for (var triad : machine.boardLocations.keySet()) {
+            var phys = machine.boardLocations.get(triad);
+            int bmpID = bmpIds.get(phys.getBmpCoords());
+            var addr = machine.spinnakerIPs.get(triad);
+            var root = triad.asChipLocation();
+            log.debug("making {} board {}",
+                    machine.deadBoards.contains(triad) ? "dead" : "live",
+                    triad);
+            sql.makeBoard
+                    .key(machineId, addr, bmpID, phys.b, triad.x, triad.y,
+                            triad.z, root.getX(), root.getY(),
+                            !machine.deadBoards.contains(triad))
+                    .ifPresent(id -> boardIds.put(triad, id));
+            maxX = max(maxX, triad.x * TRIAD_CHIP_SIZE);
+            maxY = max(maxY, triad.y * TRIAD_CHIP_SIZE);
+        }
+        /*
+         * Note that even in single-board setups, the max coordinates are as if
+         * there's a full triad present. It's just (in that case) that two of
+         * the boards of the triad aren't there.
+         */
+        sql.setMaxCoords.call(maxX + TRIAD_CHIP_SIZE - 1,
+                maxY + TRIAD_CHIP_SIZE - 1, machineId);
+        return boardIds;
+    }
+
+    private void makeLinks(Updates sql, Machine machine,
+            Map<TriadCoords, Integer> boardIds) {
+        for (var here : boardIds.keySet()) {
+            for (var d : Direction.values()) {
+                var there = machine.move(here, d);
+                if (boardIds.containsKey(there)) {
+                    makeLink(sql, machine, boardIds, here, d, there,
+                            d.opposite());
+                }
+            }
+        }
+    }
+
+    private Optional<Integer> makeLink(Updates sql, Machine machine,
+            Map<TriadCoords, Integer> boardIds, TriadCoords here, Direction d1,
+            TriadCoords there, Direction d2) {
+        var b1 = boardIds.get(here);
+        var b2 = boardIds.get(there);
+        if (isNull(b1) || isNull(b2)) {
+            // No such board? Oh well
+            return Optional.empty();
+        }
+
+        /*
+         * A link is dead if it is dead in either direction or if either board
+         * is dead.
+         */
+        boolean dead = machine.deadBoards.contains(here)
+                || machine.hasDeadLinkAt(here, d1)
+                || machine.deadBoards.contains(there)
+                || machine.hasDeadLinkAt(there, d2);
+        log.debug("making {}:{} <-{}-> {}:{}", here, d1, dead ? "/" : "-",
+                there, d2);
+        return sql.makeLink.key(b1, d1, b2, d2, !dead);
+    }
+
+    /**
+     * Testing method do not use.
+     *
+     * @param c
+     *            How to talk to the DB.
+     * @return The test interface.
+     * @hidden
+     */
+    @RestrictedApi(explanation = "just for testing", link = "index.html",
+            allowedOnPath = ".*/src/test/java/.*")
+    @ForTestingOnly
+    TestAPI getTestAPI(Connection c) {
+        ForTestingOnly.Utils.checkForTestClassOnStack();
+        return new TestAPI() {
+            @Override
+            public Integer loadMachineDefinition(Machine machine) {
+                try (var updates = new Updates(c)) {
+                    return MachineDefinitionLoader.this
+                            .loadMachineDefinition(updates, machine);
+                }
+            }
+        };
+    }
+
     /**
      * Enumeration of links from a SpiNNaker chip, as used in the old spalloc.
      * <p>
@@ -386,8 +638,8 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
             }
 
             @CanIgnoreReturnValue
-            public Builder
-                    withDeadLinks(Map<TriadCoords, EnumSet<Link>> deadLinks) {
+            public Builder withDeadLinks(
+                    Map<TriadCoords, EnumSet<Link>> deadLinks) {
                 this.deadLinks = deadLinks;
                 return this;
             }
@@ -553,80 +805,6 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
         }
     }
 
-    @Autowired
-    private JsonMapper mapper;
-
-    @Autowired
-    private ValidatorFactory validatorFactory;
-
-    @PostConstruct
-    private void setUp() {
-        try (var conn = getConnection()) {
-            DirInfo.load(conn);
-        }
-    }
-
-    /**
-     * Read a JSON-converted traditional spalloc configuration and get the
-     * machine definitions from inside.
-     *
-     * @param file
-     *            The file of JSON.
-     * @return The machines from that file. Not {@code null}.
-     * @throws IOException
-     *             If anything goes wrong with file access.
-     * @throws JsonMappingException
-     *             if the input JSON structure does not match the structure of
-     *             JSONified spalloc configuration
-     * @throws JsonParseException
-     *             if underlying input contains invalid JSON content
-     */
-    public List<Machine> readMachineDefinitions(File file)
-            throws IOException, JsonParseException, JsonMappingException {
-        var cfg = mapper.readValue(file, Configuration.class);
-        validate(cfg);
-        return cfg.getMachines();
-    }
-
-    /**
-     * Read a JSON-converted traditional spalloc configuration and get the
-     * machine definitions from inside.
-     *
-     * @param stream
-     *            The stream of JSON.
-     * @return The machines from that stream.
-     * @throws IOException
-     *             If anything goes wrong with file access.
-     * @throws JsonMappingException
-     *             if the input JSON structure does not match the structure of
-     *             JSONified spalloc configuration
-     * @throws JsonParseException
-     *             if underlying input contains invalid JSON content
-     */
-    public List<Machine> readMachineDefinitions(InputStream stream)
-            throws IOException, JsonParseException, JsonMappingException {
-        var cfg = mapper.readValue(stream, Configuration.class);
-        validate(cfg);
-        return cfg.getMachines();
-    }
-
-    /**
-     * Validates a configuration.
-     *
-     * @param cfg
-     *            The configuration to validate
-     * @throws IOException
-     *             If validation fails. Exception type chosen to fit with
-     *             signature of callers.
-     */
-    private void validate(Configuration cfg) throws IOException {
-        for (var violation : validatorFactory.getValidator().validate(cfg)) {
-            // We ought to also say the other problems...
-            throw new IOException("failed to validate configuration: "
-                    + violation.getMessage());
-        }
-    }
-
     /**
      * The various updates used when inserting a machine. This is
      * connection-bound.
@@ -668,55 +846,6 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
     }
 
     /**
-     * Add the machine definitions in the given stream to the database.
-     *
-     * @param stream
-     *            The JSON configuration file.
-     * @throws IOException
-     *             If the file can't be read
-     * @throws JsonMappingException
-     *             if the input JSON structure does not match the structure of
-     *             JSONified spalloc configuration
-     * @throws JsonParseException
-     *             if underlying input contains invalid JSON content
-     */
-    public void loadMachineDefinitions(InputStream stream)
-            throws JsonParseException, JsonMappingException, IOException {
-        var machines = readMachineDefinitions(stream);
-        try (var sql = new Updates()) {
-            for (var machine : machines) {
-                sql.transaction(() -> loadMachineDefinition(sql, machine));
-            }
-        }
-    }
-
-    /**
-     * Add the machine definitions in the given configuration to the database.
-     *
-     * @param configuration
-     *            The configuration.
-     */
-    public void loadMachineDefinitions(Configuration configuration) {
-        try (var sql = new Updates()) {
-            for (var machine : configuration.getMachines()) {
-                sql.transaction(() -> loadMachineDefinition(sql, machine));
-            }
-        }
-    }
-
-    /**
-     * Add the machine definition to the database.
-     *
-     * @param machine
-     *            The machine definition.
-     */
-    public void loadMachineDefinition(Machine machine) {
-        try (var sql = new Updates()) {
-            sql.transaction(() -> loadMachineDefinition(sql, machine));
-        }
-    }
-
-    /**
      * Possible exception when an insert fails.
      */
     public static class InsertFailedException extends RuntimeException {
@@ -725,111 +854,6 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
         InsertFailedException(String table) {
             super("could not insert into " + table);
         }
-    }
-
-    /**
-     * Add a machine definition using the SQL update profile.
-     *
-     * @param sql
-     *            The SQL update profile (encapsulates both connection and
-     *            INSERTs).
-     * @param machine
-     *            The description of the machine to add.
-     * @return The ID of the created machine.
-     * @throws InsertFailedException
-     *             If the machine couldn't be created.
-     */
-    private Integer loadMachineDefinition(Updates sql, Machine machine) {
-        int machineId = makeMachine(sql, machine);
-        var bmpIds = makeBMPs(sql, machine, machineId);
-        var boardIds = makeBoards(sql, machine, machineId, bmpIds);
-        makeLinks(sql, machine, boardIds);
-        return machineId;
-    }
-
-    private int makeMachine(Updates sql, Machine machine)
-            throws InsertFailedException {
-        int machineId = sql.makeMachine.key(machine.getName(),
-                machine.getWidth(), machine.getHeight(), machine.getDepth())
-                .orElseThrow(() -> new InsertFailedException("machines"));
-        // The above will blow up if the machine with that name exists
-        machine.getTags().forEach(tag -> sql.makeTag.key(machineId, tag));
-        return machineId;
-    }
-
-    private Map<BMPCoords, Integer> makeBMPs(Updates sql, Machine machine,
-            int machineId) {
-        var bmpIds = new HashMap<BMPCoords, Integer>();
-        machine.bmpIPs.forEach((bmp, ip) -> sql.makeBMP
-                .key(machineId, ip, bmp.cabinet, bmp.frame)
-                .ifPresent(id -> bmpIds.put(bmp, id)));
-        return bmpIds;
-    }
-
-    private Map<TriadCoords, Integer> makeBoards(Updates sql, Machine machine,
-            int machineId, Map<BMPCoords, Integer> bmpIds) {
-        var boardIds = new HashMap<TriadCoords, Integer>();
-        int maxX = 0, maxY = 0;
-        for (var triad : machine.boardLocations.keySet()) {
-            var phys = machine.boardLocations.get(triad);
-            int bmpID = bmpIds.get(phys.getBmpCoords());
-            var addr = machine.spinnakerIPs.get(triad);
-            var root = triad.asChipLocation();
-            log.debug("making {} board {}",
-                    machine.deadBoards.contains(triad) ? "dead" : "live",
-                    triad);
-            sql.makeBoard
-                    .key(machineId, addr, bmpID, phys.b, triad.x, triad.y,
-                            triad.z, root.getX(), root.getY(),
-                            !machine.deadBoards.contains(triad))
-                    .ifPresent(id -> boardIds.put(triad, id));
-            maxX = max(maxX, triad.x * TRIAD_CHIP_SIZE);
-            maxY = max(maxY, triad.y * TRIAD_CHIP_SIZE);
-        }
-        /*
-         * Note that even in single-board setups, the max coordinates are as if
-         * there's a full triad present. It's just (in that case) that two of
-         * the boards of the triad aren't there.
-         */
-        sql.setMaxCoords.call(maxX + TRIAD_CHIP_SIZE - 1,
-                maxY + TRIAD_CHIP_SIZE - 1, machineId);
-        return boardIds;
-    }
-
-    private void makeLinks(Updates sql, Machine machine,
-            Map<TriadCoords, Integer> boardIds) {
-        for (var here : boardIds.keySet()) {
-            for (var d : Direction.values()) {
-                var there = machine.move(here, d);
-                if (boardIds.containsKey(there)) {
-                    makeLink(sql, machine, boardIds, here, d, there,
-                            d.opposite());
-                }
-            }
-        }
-    }
-
-    private Optional<Integer> makeLink(Updates sql, Machine machine,
-            Map<TriadCoords, Integer> boardIds, TriadCoords here, Direction d1,
-            TriadCoords there, Direction d2) {
-        var b1 = boardIds.get(here);
-        var b2 = boardIds.get(there);
-        if (isNull(b1) || isNull(b2)) {
-            // No such board? Oh well
-            return Optional.empty();
-        }
-
-        /*
-         * A link is dead if it is dead in either direction or if either board
-         * is dead.
-         */
-        boolean dead = machine.deadBoards.contains(here)
-                || machine.hasDeadLinkAt(here, d1)
-                || machine.deadBoards.contains(there)
-                || machine.hasDeadLinkAt(there, d2);
-        log.debug("making {}:{} <-{}-> {}:{}", here, d1, dead ? "/" : "-",
-                there, d2);
-        return sql.makeLink.key(b1, d1, b2, d2, !dead);
     }
 
     /**
@@ -849,29 +873,5 @@ public class MachineDefinitionLoader extends DatabaseAwareBean {
          *             If the machine couldn't be created.
          */
         Integer loadMachineDefinition(Machine machine);
-    }
-
-    /**
-     * Testing method do not use.
-     *
-     * @param c
-     *            How to talk to the DB.
-     * @return The test interface.
-     * @hidden
-     */
-    @RestrictedApi(explanation = "just for testing", link = "index.html",
-            allowedOnPath = ".*/src/test/java/.*")
-    @ForTestingOnly
-    TestAPI getTestAPI(Connection c) {
-        ForTestingOnly.Utils.checkForTestClassOnStack();
-        return new TestAPI() {
-            @Override
-            public Integer loadMachineDefinition(Machine machine) {
-                try (var updates = new Updates(c)) {
-                    return MachineDefinitionLoader.this
-                            .loadMachineDefinition(updates, machine);
-                }
-            }
-        };
     }
 }

@@ -252,92 +252,6 @@ public interface AdminController {
             RedirectAttributes attrs);
 
     /**
-     * Model used when creating a group. No other purpose.
-     */
-    class CreateGroupModel {
-        private String name = "";
-
-        @PositiveOrZero
-        private Long quota = null;
-
-        private boolean quotaDefined = false;
-
-        private static final int DECIMAL = 10;
-
-        /**
-         * {@return The name of the group to create}
-         */
-        @NotBlank
-        public String getName() {
-            return name;
-        }
-
-        /**
-         * Sets the name of the group to create.
-         *
-         * @param name
-         *            The name of the group to create.
-         */
-        public void setName(String name) {
-            this.name = name.strip();
-        }
-
-        /**
-         * the quota of the group to create, as a String.
-         *
-         * Empty if the group is quota-less.
-         *
-         * @return The quota of the group to create
-         */
-        public String getQuota() {
-            return Objects.toString(quota, "");
-        }
-
-        /**
-         * Sets the quota of the group to create, as a {@link String}.
-         *
-         * @param quota
-         *            The quota of the group to create, as a {@link String}.
-         */
-        public void setQuota(String quota) {
-            try {
-                this.quota = Long.parseLong(quota, DECIMAL);
-            } catch (NumberFormatException e) {
-                this.quota = null;
-            }
-        }
-
-        /**
-         * {@return This request, as a partial group record}
-         */
-        public GroupRecord toGroupRecord() {
-            var gr = new GroupRecord();
-            gr.setGroupName(name);
-            if (quotaDefined) {
-                gr.setQuota(quota);
-            }
-            return gr;
-        }
-
-        /**
-         * {@return Whether the group has a quota}
-         */
-        public boolean isQuotad() {
-            return quotaDefined;
-        }
-
-        /**
-         * Sets whether the group has a quota.
-         *
-         * @param value
-         *            Whether the group has a quota.
-         */
-        public void setQuotad(boolean value) {
-            quotaDefined = value;
-        }
-    }
-
-    /**
      * Add a user to a group.
      *
      * @param id
@@ -537,6 +451,92 @@ public interface AdminController {
     @PostMapping(path = MACHINE_PATH)
     ModelAndView defineMachine(
             @NotNull @RequestParam(MACHINE_FILE_PARAM) MultipartFile file);
+
+    /**
+     * Model used when creating a group. No other purpose.
+     */
+    class CreateGroupModel {
+        private String name = "";
+
+        @PositiveOrZero
+        private Long quota = null;
+
+        private boolean quotaDefined = false;
+
+        private static final int DECIMAL = 10;
+
+        /**
+         * {@return The name of the group to create}
+         */
+        @NotBlank
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Sets the name of the group to create.
+         *
+         * @param name
+         *            The name of the group to create.
+         */
+        public void setName(String name) {
+            this.name = name.strip();
+        }
+
+        /**
+         * the quota of the group to create, as a String.
+         *
+         * Empty if the group is quota-less.
+         *
+         * @return The quota of the group to create
+         */
+        public String getQuota() {
+            return Objects.toString(quota, "");
+        }
+
+        /**
+         * Sets the quota of the group to create, as a {@link String}.
+         *
+         * @param quota
+         *            The quota of the group to create, as a {@link String}.
+         */
+        public void setQuota(String quota) {
+            try {
+                this.quota = Long.parseLong(quota, DECIMAL);
+            } catch (NumberFormatException e) {
+                this.quota = null;
+            }
+        }
+
+        /**
+         * {@return This request, as a partial group record}
+         */
+        public GroupRecord toGroupRecord() {
+            var gr = new GroupRecord();
+            gr.setGroupName(name);
+            if (quotaDefined) {
+                gr.setQuota(quota);
+            }
+            return gr;
+        }
+
+        /**
+         * {@return Whether the group has a quota}
+         */
+        public boolean isQuotad() {
+            return quotaDefined;
+        }
+
+        /**
+         * Sets whether the group has a quota.
+         *
+         * @param value
+         *            Whether the group has a quota.
+         */
+        public void setQuotad(boolean value) {
+            quotaDefined = value;
+        }
+    }
 
     /**
      * The model of a blacklist used by the administration web interface.

@@ -331,69 +331,6 @@ class V1TaskImpl extends V1CompatTask {
                 .getPhysical();
     }
 
-    @Component
-    @SuppressWarnings("checkstyle:finalclass")
-    private static class CompatHelper extends DatabaseAwareBean {
-        /** The core spalloc service. */
-        @Autowired
-        private SpallocAPI spalloc;
-
-        private JobDescription[] listJobs(V1TaskImpl task) {
-            // Messy; hits the database many times
-            return spalloc.listJobs(task.permit).stream()
-                    .map(job -> buildJobDescription(task, job))
-                    .collect(collectToArray(JobDescription[]::new));
-        }
-
-        private static JobDescription buildJobDescription(V1TaskImpl task,
-                JobListEntryRecord job) {
-            var jd = new JobDescription.Builder();
-            jd.setJobID(job.getId());
-            jd.setOwner(job.getOwner().orElse("<Hidden>"));
-            jd.setKeepAlive(job.getKeepaliveInterval().getSeconds());
-            jd.setKeepAliveHost(job.getHost().orElse("<Hidden>"));
-            jd.setReason("");
-            jd.setStartTime(
-                    (double) job.getCreationTimestamp().getEpochSecond());
-            jd.setState(state(job.getState()));
-            job.getOriginalRequest().map(task::parseCommand).ifPresent(cmd -> {
-                // In order to get here, this must be safe
-                // Validation was when job was created
-                @SuppressWarnings({ "unchecked", "rawtypes" })
-                List<Integer> args = (List) cmd.getArgs();
-                jd.setArgs(args);
-                jd.setKwargs(cmd.getKwargs());
-                // Override shrouded owner from above
-                Object owner = cmd.getKwargs().get("owner");
-                if (owner != null) {
-                    jd.setOwner(owner.toString());
-                }
-            });
-            jd.setMachine(job.getMachineName());
-            jd.setPower(job.isPowered());
-            jd.setBoards(job.getBoards().stream().map(
-                    b -> new BoardCoordinates(b.getX(), b.getY(), b.getZ()))
-                    .collect(toList()));
-            return jd.build();
-        }
-
-        private Machine[] listMachines() {
-            // Messy; hits the database many times
-            return executeRead(c -> spalloc.getMachines(false).values().stream()
-                    .map(CompatHelper::buildMachineDescription)
-                    .collect(collectToArray(Machine[]::new)));
-        }
-
-        private static Machine buildMachineDescription(SpallocAPI.Machine m) {
-            return new Machine(m.getName(), List.copyOf(m.getTags()),
-                    m.getWidth(), m.getHeight(),
-                    m.getDeadBoards().stream().map(Utils::board)
-                            .collect(toList()),
-                    m.getDownLinks().stream().flatMap(Utils::boardLinks)
-                            .collect(toList()));
-        }
-    }
-
     @Override
     protected final JobDescription[] listJobs() {
         return permit.authorize(() -> helper.listJobs(this));
@@ -581,6 +518,69 @@ class V1TaskImpl extends V1CompatTask {
             if (nonNull(n)) {
                 n.cancel(true);
             }
+        }
+    }
+
+    @Component
+    @SuppressWarnings("checkstyle:finalclass")
+    private static class CompatHelper extends DatabaseAwareBean {
+        /** The core spalloc service. */
+        @Autowired
+        private SpallocAPI spalloc;
+
+        private JobDescription[] listJobs(V1TaskImpl task) {
+            // Messy; hits the database many times
+            return spalloc.listJobs(task.permit).stream()
+                    .map(job -> buildJobDescription(task, job))
+                    .collect(collectToArray(JobDescription[]::new));
+        }
+
+        private static JobDescription buildJobDescription(V1TaskImpl task,
+                JobListEntryRecord job) {
+            var jd = new JobDescription.Builder();
+            jd.setJobID(job.getId());
+            jd.setOwner(job.getOwner().orElse("<Hidden>"));
+            jd.setKeepAlive(job.getKeepaliveInterval().getSeconds());
+            jd.setKeepAliveHost(job.getHost().orElse("<Hidden>"));
+            jd.setReason("");
+            jd.setStartTime(
+                    (double) job.getCreationTimestamp().getEpochSecond());
+            jd.setState(state(job.getState()));
+            job.getOriginalRequest().map(task::parseCommand).ifPresent(cmd -> {
+                // In order to get here, this must be safe
+                // Validation was when job was created
+                @SuppressWarnings({ "unchecked", "rawtypes" })
+                List<Integer> args = (List) cmd.getArgs();
+                jd.setArgs(args);
+                jd.setKwargs(cmd.getKwargs());
+                // Override shrouded owner from above
+                Object owner = cmd.getKwargs().get("owner");
+                if (owner != null) {
+                    jd.setOwner(owner.toString());
+                }
+            });
+            jd.setMachine(job.getMachineName());
+            jd.setPower(job.isPowered());
+            jd.setBoards(job.getBoards().stream().map(
+                   b -> new BoardCoordinates(b.getX(), b.getY(), b.getZ()))
+                    .collect(toList()));
+            return jd.build();
+        }
+
+        private Machine[] listMachines() {
+            // Messy; hits the database many times
+            return executeRead(c -> spalloc.getMachines(false).values().stream()
+                    .map(CompatHelper::buildMachineDescription)
+                    .collect(collectToArray(Machine[]::new)));
+        }
+
+        private static Machine buildMachineDescription(SpallocAPI.Machine m) {
+            return new Machine(m.getName(), List.copyOf(m.getTags()),
+                    m.getWidth(), m.getHeight(),
+                    m.getDeadBoards().stream().map(Utils::board)
+                            .collect(toList()),
+                    m.getDownLinks().stream().flatMap(Utils::boardLinks)
+                            .collect(toList()));
         }
     }
 }

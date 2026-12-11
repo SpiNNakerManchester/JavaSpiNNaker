@@ -59,17 +59,6 @@ public class BlacklistStore extends DatabaseAwareBean {
         return executeRead(conn -> readBlacklist(conn, boardId));
     }
 
-    private class DeadLink {
-        private ChipLocation location;
-
-        private Direction direction;
-
-        DeadLink(Row row) {
-            location = new ChipLocation(row.getInt("x"), row.getInt("y"));
-            direction = row.getEnum("direction", Direction.class);
-        }
-    }
-
     /**
      * Read a blacklist from the database.
      *
@@ -160,6 +149,43 @@ public class BlacklistStore extends DatabaseAwareBean {
     }
 
     /**
+     * Testing method, Do not use outside of tests.
+     *
+     * @return The internal API only used for testing.
+     * @hidden
+     */
+    @RestrictedApi(explanation = "just for testing", link = "index.html",
+            allowedOnPath = ".*/src/test/java/.*")
+    @ForTestingOnly
+    TestAPI getTestAPI() {
+        ForTestingOnly.Utils.checkForTestClassOnStack();
+        return new TestAPI() {
+            @Override
+            public Optional<Blacklist> readBlacklist(Connection conn,
+                    int boardId) {
+                return BlacklistStore.this.readBlacklist(conn, boardId);
+            }
+
+            @Override
+            public void writeBlacklist(Connection conn, int boardId,
+                    Blacklist blacklist) {
+                BlacklistStore.this.writeBlacklist(conn, boardId, blacklist);
+            }
+        };
+    }
+
+    private class DeadLink {
+        private ChipLocation location;
+
+        private Direction direction;
+
+        DeadLink(Row row) {
+            location = new ChipLocation(row.getInt("x"), row.getInt("y"));
+            direction = row.getEnum("direction", Direction.class);
+        }
+    }
+
+    /**
      * API only exposed for testing purposes.
      */
     @ForTestingOnly
@@ -188,31 +214,5 @@ public class BlacklistStore extends DatabaseAwareBean {
          *            The blacklist to save.
          */
         void writeBlacklist(Connection conn, int boardId, Blacklist blacklist);
-    }
-
-    /**
-     * Testing method, Do not use outside of tests.
-     *
-     * @return The internal API only used for testing.
-     * @hidden
-     */
-    @RestrictedApi(explanation = "just for testing", link = "index.html",
-            allowedOnPath = ".*/src/test/java/.*")
-    @ForTestingOnly
-    TestAPI getTestAPI() {
-        ForTestingOnly.Utils.checkForTestClassOnStack();
-        return new TestAPI() {
-            @Override
-            public Optional<Blacklist> readBlacklist(Connection conn,
-                    int boardId) {
-                return BlacklistStore.this.readBlacklist(conn, boardId);
-            }
-
-            @Override
-            public void writeBlacklist(Connection conn, int boardId,
-                    Blacklist blacklist) {
-                BlacklistStore.this.writeBlacklist(conn, boardId, blacklist);
-            }
-        };
     }
 }

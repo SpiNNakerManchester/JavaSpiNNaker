@@ -135,6 +135,58 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
         }
     }
 
+    /**
+     * Simple reader that loads a complex SQL query from a file.
+     *
+     * @param resource
+     *     The resource to load from
+     * @return The content of the resource
+     * @throws UncategorizedScriptException
+     *     If the resource can't be loaded.
+     */
+    private String readSQL(Resource resource) {
+        try (var is = resource.getInputStream()) {
+            var s = IOUtils.toString(is, UTF_8);
+            return s;
+        } catch (IOException e) {
+            throw new UncategorizedScriptException(
+                    "could not load SQL file from " + resource, e);
+        }
+    }
+
+    @Override
+    public Connection getConnection() {
+        return new ConnectionImpl(jdbcTemplate);
+    }
+
+    @Override
+    public boolean isHistoricalDBAvailable() {
+        return tombstoneJdbcTemplate != null;
+    }
+
+    @Override
+    public Connection getHistoricalConnection() {
+        return new ConnectionImpl(tombstoneJdbcTemplate);
+    }
+
+    @Override
+    public void executeVoid(boolean lockForWriting, Connected operation) {
+        try (var conn = getConnection()) {
+            conn.transaction(lockForWriting, () -> {
+                operation.act(conn);
+                return this;
+            });
+        }
+    }
+
+    @Override
+    public <T> T execute(boolean lockForWriting,
+            ConnectedWithResult<T> operation) {
+        try (var conn = getConnection()) {
+            return conn.transaction(lockForWriting, () -> operation.act(conn));
+        }
+    }
+
     private final class ConnectionImpl implements Connection {
         /** Whether a rollback has been requested on a transaction. */
         private boolean doRollback = false;
@@ -285,8 +337,8 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
                     arg = ((Enum<?>) arg).ordinal();
                 } else if (arg != null && arg instanceof Serializable
                         && !(arg instanceof String || arg instanceof Number
-                                || arg instanceof Boolean
-                                || arg instanceof byte[])) {
+                        || arg instanceof Boolean
+                        || arg instanceof byte[])) {
                     try {
                         arg = serialize(arg);
                     } catch (IOException e) {
@@ -366,58 +418,6 @@ public class DatabaseEngineJDBCImpl implements DatabaseAPI {
             }, keyHolder);
             return Optional.ofNullable(keyHolder.getKey())
                     .map(Number::intValue);
-        }
-    }
-
-    /**
-     * Simple reader that loads a complex SQL query from a file.
-     *
-     * @param resource
-     *     The resource to load from
-     * @return The content of the resource
-     * @throws UncategorizedScriptException
-     *     If the resource can't be loaded.
-     */
-    private String readSQL(Resource resource) {
-        try (var is = resource.getInputStream()) {
-            var s = IOUtils.toString(is, UTF_8);
-            return s;
-        } catch (IOException e) {
-            throw new UncategorizedScriptException(
-                    "could not load SQL file from " + resource, e);
-        }
-    }
-
-    @Override
-    public Connection getConnection() {
-        return new ConnectionImpl(jdbcTemplate);
-    }
-
-    @Override
-    public boolean isHistoricalDBAvailable() {
-        return tombstoneJdbcTemplate != null;
-    }
-
-    @Override
-    public Connection getHistoricalConnection() {
-        return new ConnectionImpl(tombstoneJdbcTemplate);
-    }
-
-    @Override
-    public void executeVoid(boolean lockForWriting, Connected operation) {
-        try (var conn = getConnection()) {
-            conn.transaction(lockForWriting, () -> {
-                operation.act(conn);
-                return this;
-            });
-        }
-    }
-
-    @Override
-    public <T> T execute(boolean lockForWriting,
-            ConnectedWithResult<T> operation) {
-        try (var conn = getConnection()) {
-            return conn.transaction(lockForWriting, () -> operation.act(conn));
         }
     }
 }
