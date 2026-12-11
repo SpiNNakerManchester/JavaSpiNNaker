@@ -18,41 +18,46 @@ package uk.ac.manchester.spinnaker.front_end;
 /**
  * The descriptions of various commands.
  */
-interface CommandDescriptions {
+final class CommandDescriptions {
     /** Description of {@code download} command. */
-    String DOWNLOAD_DESC = "Retrieve recording regions using "
+    static final String DOWNLOAD_DESC = "Retrieve recording regions using "
             + "classic SpiNNaker control protocol transfers.";
 
     /** Description of {@code gather} command. */
-    String GATHER_DESC = "Retrieve recording regions using the "
+    static final String GATHER_DESC = "Retrieve recording regions using the "
             + "fast data streaming protocol. "
             + "Requires system cores to be fully configured.";
 
     /** Description of {@code dse} command. */
-    String DSE_DESC = "Evaluate data specifications for all cores and upload "
+    static final String DSE_DESC =
+            "Evaluate data specifications for all cores and upload "
             + "the results to SpiNNaker using the classic protocol.";
 
     /** Description of {@code dse_app} command. */
-    String DSE_APP_DESC = "Evaluate data specifications for application cores "
+    static final String DSE_APP_DESC =
+            "Evaluate data specifications for application cores "
             + "and upload the results to SpiNNaker using the classic protocol.";
 
     /** Description of {@code dse_app_mon} command. */
-    String DSE_MON_DESC = "Evaluate data specifications for application cores "
+    static final String DSE_MON_DESC =
+            "Evaluate data specifications for application cores "
             + "and upload the results to SpiNNaker using the fast data "
             + "streaming protocol. "
             + "Requires system cores to be fully configured, so "
             + "can't be used to set up system cores.";
 
     /** Description of {@code dse_sys} command. */
-    String DSE_SYS_DESC = "Evaluate data specifications for system cores and "
+    static final String DSE_SYS_DESC =
+            "Evaluate data specifications for system cores and "
             + "upload the results to SpiNNaker (always uses the classic "
             + "protocol).";
 
     /** Description of {@code iobuf} command. */
-    String IOBUF_DESC = "Download the contents "
+    static final String IOBUF_DESC = "Download the contents "
             + "of the IOBUF buffers and process them.";
 
     /** Description of {@code listen_for_unbooted} command. */
-    String LISTEN_DESC = "Listen for unbooted SpiNNaker boards on the local "
+    static final String LISTEN_DESC =
+            "Listen for unbooted SpiNNaker boards on the local "
             + "network. Depends on receiving broadcast UDP messages.";
 }

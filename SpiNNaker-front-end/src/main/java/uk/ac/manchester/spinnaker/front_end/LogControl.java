@@ -117,76 +117,84 @@ public final class LogControl {
     }
 
     /** The names of appenders. */
-    private interface Loggers {
+    private final class Loggers {
+
+        Loggers() {
+        }
+
         /** Main log appender. */
-        String MAIN = "tofile";
+        static final String MAIN = "tofile";
 
         /** Console log appender. */
-        String CON = "con";
+        static final String CON = "con";
 
         /** Parallel (board-localised) operation log appender. */
-        String PARALLEL = "parallog";
+        static final String PARALLEL = "parallog";
     }
 
     /** The names of relevant system properties. */
-    private interface Props {
+    private final class Props {
         /** Logging level property. */
-        String LOGGING_LEVEL_NAME = "logging.level";
+        static final String LOGGING_LEVEL_NAME = "logging.level";
 
         /** UDP low-level logging level property. */
-        String UDP_LOGGING = "logging.udp";
+        static final String UDP_LOGGING = "logging.udp";
     }
 
     /** The names of actual loggers (class names). */
-    private interface Classes {
+    private final class Classes {
         /** Base for logging domains (package name). */
-        String BASE = "uk.ac.manchester.spinnaker.";
+        static final String BASE = "uk.ac.manchester.spinnaker.";
 
         /** Gatherer logging domain. */
-        String DATA_GATHERER = BASE + "front_end.download.DataGatherer";
+        static final String DATA_GATHERER =
+                BASE + "front_end.download.DataGatherer";
 
         /** Gatherer logging domain. */
-        String RR_DATA_GATHERER =
+        static final String RR_DATA_GATHERER =
                 BASE + "front_end.download.RecordingRegionDataGatherer";
 
         /** Executor logging domain. */
-        String FAST_EXEC = BASE + "front_end.dse.FastExecuteDataSpecification";
+        static final String FAST_EXEC =
+                BASE + "front_end.dse.FastExecuteDataSpecification";
 
         /** Executor logging domain. */
-        String BASE_EXEC = BASE + "front_end.dse.HostExecuteDataSpecification";
+        static final String BASE_EXEC =
+                BASE + "front_end.dse.HostExecuteDataSpecification";
 
         /** Low-level logging domain. */
-        String UDP_CONN = BASE + "connections.UDPConnection";
+        static final String UDP_CONN = BASE + "connections.UDPConnection";
 
     }
 
     /** The names of various attributes of logger components. */
-    private interface Attrs {
+    private final class Attrs {
         /** Control attribute. */
-        String ADDITIVITY = "additivity";
+        static final String ADDITIVITY = "additivity";
 
         /** Control attribute. */
-        String LEVEL = "level";
+        static final String LEVEL = "level";
 
         /** Control attribute. */
-        String FILE = "fileName";
+        static final String FILE = "fileName";
 
         /** Control attribute. */
-        String PATTERN = "pattern";
+        static final String PATTERN = "pattern";
 
         /** Control attribute. */
-        String TARGET = "target";
+        static final String TARGET = "target";
     }
 
     /** The patterns used by loggers. */
-    private interface Patterns {
+    private final class  Patterns {
         /** Console log message pattern. */
-        String CON = "%p: %m%n";
+        static final String CON = "%p: %m%n";
 
         /** Main log message pattern. */
-        String MAIN = "%d{HH:mm:ss.SSS} %-5p %c{1}:%L - %m%n";
+        static final String MAIN = "%d{HH:mm:ss.SSS} %-5p %c{1}:%L - %m%n";
 
         /** Parallel (board-localised) log message pattern. */
-        String PARALLEL = "%d{HH:mm:ss.SSS} %-5p %c{1}:%L %X{boardRoot} %m%n";
+        static final String PARALLEL =
+                "%d{HH:mm:ss.SSS} %-5p %c{1}:%L %X{boardRoot} %m%n";
     }
 }
