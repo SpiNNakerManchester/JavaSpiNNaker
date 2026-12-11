@@ -19,6 +19,10 @@ package uk.ac.manchester.spinnaker.front_end;
  * The descriptions of various commands.
  */
 final class CommandDescriptions {
+
+    private CommandDescriptions() {
+    }
+
     /** Description of {@code download} command. */
     static final String DOWNLOAD_DESC = "Retrieve recording regions using "
             + "classic SpiNNaker control protocol transfers.";
