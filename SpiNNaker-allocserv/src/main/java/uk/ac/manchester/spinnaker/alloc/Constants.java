@@ -18,10 +18,14 @@ package uk.ac.manchester.spinnaker.alloc;
 /**
  * Miscellaneous constants.
  */
-public interface Constants {
+public final class Constants {
+
+    private Constants() {
+    }
+
     /** The number of boards in a triad. */
-    int TRIAD_DEPTH = 3;
+    static final int TRIAD_DEPTH = 3;
 
     /** The width and height of a triad, in chips. */
-    int TRIAD_CHIP_SIZE = 12;
+    static final int TRIAD_CHIP_SIZE = 12;
 }

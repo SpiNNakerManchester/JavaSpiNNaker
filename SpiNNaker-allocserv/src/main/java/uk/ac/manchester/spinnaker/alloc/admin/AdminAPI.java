@@ -507,27 +507,31 @@ public interface AdminAPI {
             @PathParam("memberId") int memberId);
 
     /** Common paths in the interface. */
-    interface Paths {
+    final class Paths {
+
+        private Paths() {
+        }
+
         /** The location of the admin "service". */
-        String BASE_PATH = SERV + "/admin";
+        static final String BASE_PATH = SERV + "/admin";
 
         /** Service root. */
-        String ROOT = "/";
+        static final String ROOT = "/";
 
         /** Machine definition importing. */
-        String IMPORT = "import";
+        static final String IMPORT = "import";
 
         /** Board control. */
-        String BOARD = "board";
+        static final String BOARD = "board";
 
         /** User account control. */
-        String USER = "users";
+        static final String USER = "users";
 
         /** User group control. */
-        String GROUP = "groups";
+        static final String GROUP = "groups";
 
         /** Group membership control. */
-        String MEMBER = "members";
+        static final String MEMBER = "members";
     }
 
     /**
