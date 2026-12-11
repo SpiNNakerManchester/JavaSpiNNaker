@@ -685,7 +685,7 @@ public class SpallocMachineManagerImpl implements MachineManager {
          *             If anything goes wrong
          */
         public <T> T sendRequest(final Command<?> request,
-                                 final Class<T> responseType) throws IOException {
+                final Class<T> responseType) throws IOException {
             synchronized (SpallocMachineManagerImpl.this) {
                 int count = 0;
                 while (true) {
