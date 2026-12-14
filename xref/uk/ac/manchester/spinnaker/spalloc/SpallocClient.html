@@ -460,40 +460,40 @@
 <a class="jxr_linenumber" name="L452" href="#L452">452</a>         <strong class="jxr_keyword">return</strong> MAPPER.readValue(json, WhereIs.<strong class="jxr_keyword">class</strong>);
 <a class="jxr_linenumber" name="L453" href="#L453">453</a>     }
 <a class="jxr_linenumber" name="L454" href="#L454">454</a> 
-<a class="jxr_linenumber" name="L455" href="#L455">455</a>     <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">class</strong> ResponseDeserializer
-<a class="jxr_linenumber" name="L456" href="#L456">456</a>             <strong class="jxr_keyword">extends</strong> PropertyBasedDeserialiser&lt;Response&gt; {
-<a class="jxr_linenumber" name="L457" href="#L457">457</a>         <em class="jxr_comment">// This class should never be serialised</em>
-<a class="jxr_linenumber" name="L458" href="#L458">458</a>         <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">long</strong> serialVersionUID = 1L;
-<a class="jxr_linenumber" name="L459" href="#L459">459</a> 
-<a class="jxr_linenumber" name="L460" href="#L460">460</a>         ResponseDeserializer() {
-<a class="jxr_linenumber" name="L461" href="#L461">461</a>             <strong class="jxr_keyword">super</strong>(Response.<strong class="jxr_keyword">class</strong>);
-<a class="jxr_linenumber" name="L462" href="#L462">462</a>             register(<span class="jxr_string">"jobs_changed"</span>, JobsChangedNotification.<strong class="jxr_keyword">class</strong>);
-<a class="jxr_linenumber" name="L463" href="#L463">463</a>             register(<span class="jxr_string">"machines_changed"</span>, MachinesChangedNotification.<strong class="jxr_keyword">class</strong>);
-<a class="jxr_linenumber" name="L464" href="#L464">464</a>             register(<span class="jxr_string">"return"</span>, ReturnResponse.<strong class="jxr_keyword">class</strong>);
-<a class="jxr_linenumber" name="L465" href="#L465">465</a>             register(<span class="jxr_string">"exception"</span>, ExceptionResponse.<strong class="jxr_keyword">class</strong>);
-<a class="jxr_linenumber" name="L466" href="#L466">466</a>         }
-<a class="jxr_linenumber" name="L467" href="#L467">467</a>     }
-<a class="jxr_linenumber" name="L468" href="#L468">468</a> 
-<a class="jxr_linenumber" name="L469" href="#L469">469</a>     <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L470" href="#L470">470</a> <em class="jxr_javadoccomment">     * Format a request as a line of newline-free JSON, suitable for sending to</em>
-<a class="jxr_linenumber" name="L471" href="#L471">471</a> <em class="jxr_javadoccomment">     * the spalloc server.</em>
-<a class="jxr_linenumber" name="L472" href="#L472">472</a> <em class="jxr_javadoccomment">     */</em>
-<a class="jxr_linenumber" name="L473" href="#L473">473</a>     @Override
-<a class="jxr_linenumber" name="L474" href="#L474">474</a>     <strong class="jxr_keyword">protected</strong> String formatRequest(Command&lt;?&gt; command) <strong class="jxr_keyword">throws</strong> IOException {
-<a class="jxr_linenumber" name="L475" href="#L475">475</a>         <strong class="jxr_keyword">return</strong> MAPPER.writeValueAsString(command);
-<a class="jxr_linenumber" name="L476" href="#L476">476</a>     }
-<a class="jxr_linenumber" name="L477" href="#L477">477</a> 
-<a class="jxr_linenumber" name="L478" href="#L478">478</a>     <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L479" href="#L479">479</a> <em class="jxr_javadoccomment">     * Parse a line of response from the spalloc server, which should be a</em>
-<a class="jxr_linenumber" name="L480" href="#L480">480</a> <em class="jxr_javadoccomment">     * complete JSON object.</em>
-<a class="jxr_linenumber" name="L481" href="#L481">481</a> <em class="jxr_javadoccomment">     */</em>
-<a class="jxr_linenumber" name="L482" href="#L482">482</a>     @Override
-<a class="jxr_linenumber" name="L483" href="#L483">483</a>     <strong class="jxr_keyword">protected</strong> <a name="Response" href="../../../../../uk/ac/manchester/spinnaker/spalloc/messages/Response.html#Response">Response</a> parseResponse(String line) <strong class="jxr_keyword">throws</strong> IOException {
-<a class="jxr_linenumber" name="L484" href="#L484">484</a>         <strong class="jxr_keyword">var</strong> r = MAPPER.readValue(line, Response.<strong class="jxr_keyword">class</strong>);
-<a class="jxr_linenumber" name="L485" href="#L485">485</a>         <strong class="jxr_keyword">if</strong> (r == <strong class="jxr_keyword">null</strong>) {
-<a class="jxr_linenumber" name="L486" href="#L486">486</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="SpallocProtocolException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/SpallocProtocolException.html#SpallocProtocolException">SpallocProtocolException</a>(<span class="jxr_string">"unexpected response: "</span> + line);
-<a class="jxr_linenumber" name="L487" href="#L487">487</a>         }
-<a class="jxr_linenumber" name="L488" href="#L488">488</a>         <strong class="jxr_keyword">return</strong> r;
+<a class="jxr_linenumber" name="L455" href="#L455">455</a>     <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L456" href="#L456">456</a> <em class="jxr_javadoccomment">     * Format a request as a line of newline-free JSON, suitable for sending to</em>
+<a class="jxr_linenumber" name="L457" href="#L457">457</a> <em class="jxr_javadoccomment">     * the spalloc server.</em>
+<a class="jxr_linenumber" name="L458" href="#L458">458</a> <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L459" href="#L459">459</a>     @Override
+<a class="jxr_linenumber" name="L460" href="#L460">460</a>     <strong class="jxr_keyword">protected</strong> String formatRequest(Command&lt;?&gt; command) <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L461" href="#L461">461</a>         <strong class="jxr_keyword">return</strong> MAPPER.writeValueAsString(command);
+<a class="jxr_linenumber" name="L462" href="#L462">462</a>     }
+<a class="jxr_linenumber" name="L463" href="#L463">463</a> 
+<a class="jxr_linenumber" name="L464" href="#L464">464</a>     <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L465" href="#L465">465</a> <em class="jxr_javadoccomment">     * Parse a line of response from the spalloc server, which should be a</em>
+<a class="jxr_linenumber" name="L466" href="#L466">466</a> <em class="jxr_javadoccomment">     * complete JSON object.</em>
+<a class="jxr_linenumber" name="L467" href="#L467">467</a> <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L468" href="#L468">468</a>     @Override
+<a class="jxr_linenumber" name="L469" href="#L469">469</a>     <strong class="jxr_keyword">protected</strong> <a name="Response" href="../../../../../uk/ac/manchester/spinnaker/spalloc/messages/Response.html#Response">Response</a> parseResponse(String line) <strong class="jxr_keyword">throws</strong> IOException {
+<a class="jxr_linenumber" name="L470" href="#L470">470</a>         <strong class="jxr_keyword">var</strong> r = MAPPER.readValue(line, Response.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L471" href="#L471">471</a>         <strong class="jxr_keyword">if</strong> (r == <strong class="jxr_keyword">null</strong>) {
+<a class="jxr_linenumber" name="L472" href="#L472">472</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> <a name="SpallocProtocolException" href="../../../../../uk/ac/manchester/spinnaker/spalloc/exceptions/SpallocProtocolException.html#SpallocProtocolException">SpallocProtocolException</a>(<span class="jxr_string">"unexpected response: "</span> + line);
+<a class="jxr_linenumber" name="L473" href="#L473">473</a>         }
+<a class="jxr_linenumber" name="L474" href="#L474">474</a>         <strong class="jxr_keyword">return</strong> r;
+<a class="jxr_linenumber" name="L475" href="#L475">475</a>     }
+<a class="jxr_linenumber" name="L476" href="#L476">476</a> 
+<a class="jxr_linenumber" name="L477" href="#L477">477</a>     <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">class</strong> ResponseDeserializer
+<a class="jxr_linenumber" name="L478" href="#L478">478</a>             <strong class="jxr_keyword">extends</strong> PropertyBasedDeserialiser&lt;Response&gt; {
+<a class="jxr_linenumber" name="L479" href="#L479">479</a>         <em class="jxr_comment">// This class should never be serialised</em>
+<a class="jxr_linenumber" name="L480" href="#L480">480</a>         <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">long</strong> serialVersionUID = 1L;
+<a class="jxr_linenumber" name="L481" href="#L481">481</a> 
+<a class="jxr_linenumber" name="L482" href="#L482">482</a>         ResponseDeserializer() {
+<a class="jxr_linenumber" name="L483" href="#L483">483</a>             <strong class="jxr_keyword">super</strong>(Response.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L484" href="#L484">484</a>             register(<span class="jxr_string">"jobs_changed"</span>, JobsChangedNotification.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L485" href="#L485">485</a>             register(<span class="jxr_string">"machines_changed"</span>, MachinesChangedNotification.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L486" href="#L486">486</a>             register(<span class="jxr_string">"return"</span>, ReturnResponse.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L487" href="#L487">487</a>             register(<span class="jxr_string">"exception"</span>, ExceptionResponse.<strong class="jxr_keyword">class</strong>);
+<a class="jxr_linenumber" name="L488" href="#L488">488</a>         }
 <a class="jxr_linenumber" name="L489" href="#L489">489</a>     }
 <a class="jxr_linenumber" name="L490" href="#L490">490</a> }
 </pre>

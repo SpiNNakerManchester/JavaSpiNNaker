@@ -350,131 +350,131 @@
 <a class="jxr_linenumber" name="L342" href="#L342">342</a>         <strong class="jxr_keyword">return</strong> http.build();
 <a class="jxr_linenumber" name="L343" href="#L343">343</a>     }
 <a class="jxr_linenumber" name="L344" href="#L344">344</a> 
-<a class="jxr_linenumber" name="L345" href="#L345">345</a>     <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">class</strong> UserInfoOpaqueTokenIntrospector
-<a class="jxr_linenumber" name="L346" href="#L346">346</a>             <strong class="jxr_keyword">implements</strong> OpaqueTokenIntrospector {
-<a class="jxr_linenumber" name="L347" href="#L347">347</a> 
-<a class="jxr_linenumber" name="L348" href="#L348">348</a>         @Override
-<a class="jxr_linenumber" name="L349" href="#L349">349</a>         <strong class="jxr_keyword">public</strong> OAuth2AuthenticatedPrincipal introspect(String token) {
-<a class="jxr_linenumber" name="L350" href="#L350">350</a>             <strong class="jxr_keyword">for</strong> (<strong class="jxr_keyword">var</strong> p : oauth2Providers) {
-<a class="jxr_linenumber" name="L351" href="#L351">351</a>                 <strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L352" href="#L352">352</a>                     <strong class="jxr_keyword">return</strong> introspect(token, p);
-<a class="jxr_linenumber" name="L353" href="#L353">353</a>                 } <strong class="jxr_keyword">catch</strong> (Exception e) {
-<a class="jxr_linenumber" name="L354" href="#L354">354</a>                     log.warn(<span class="jxr_string">"Failed to introspect token with provider {}: {}"</span>,
-<a class="jxr_linenumber" name="L355" href="#L355">355</a>                             p.getRegistrationId(), e.getMessage());
-<a class="jxr_linenumber" name="L356" href="#L356">356</a>                 }
-<a class="jxr_linenumber" name="L357" href="#L357">357</a>             }
-<a class="jxr_linenumber" name="L358" href="#L358">358</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> BadOpaqueTokenException(
-<a class="jxr_linenumber" name="L359" href="#L359">359</a>                     <span class="jxr_string">"Token not valid for any provider"</span>);
-<a class="jxr_linenumber" name="L360" href="#L360">360</a>         }
-<a class="jxr_linenumber" name="L361" href="#L361">361</a> 
-<a class="jxr_linenumber" name="L362" href="#L362">362</a>         <strong class="jxr_keyword">private</strong> OAuth2AuthenticatedPrincipal introspect(
-<a class="jxr_linenumber" name="L363" href="#L363">363</a>                 String token, ClientRegistration p) {
-<a class="jxr_linenumber" name="L364" href="#L364">364</a>             <strong class="jxr_keyword">var</strong> props = properties.getOpenid().getIntrospectionUris().get(
-<a class="jxr_linenumber" name="L365" href="#L365">365</a>                     p.getRegistrationId());
-<a class="jxr_linenumber" name="L366" href="#L366">366</a>             log.debug(<span class="jxr_string">"Introspecting token with provider {}: {}"</span>,
-<a class="jxr_linenumber" name="L367" href="#L367">367</a>                     p.getRegistrationId(), props.getUri());
-<a class="jxr_linenumber" name="L368" href="#L368">368</a>             <strong class="jxr_keyword">if</strong> (props.getType() == IntrospectionType.SPRING) {
-<a class="jxr_linenumber" name="L369" href="#L369">369</a>                 <strong class="jxr_keyword">var</strong> delegate = SpringOpaqueTokenIntrospector
-<a class="jxr_linenumber" name="L370" href="#L370">370</a>                         .withIntrospectionUri(props.getUri())
-<a class="jxr_linenumber" name="L371" href="#L371">371</a>                         .clientId(p.getClientId())
-<a class="jxr_linenumber" name="L372" href="#L372">372</a>                         .clientSecret(p.getClientSecret()).build();
-<a class="jxr_linenumber" name="L373" href="#L373">373</a>                 <strong class="jxr_keyword">var</strong> authorized = delegate.introspect(token);
-<a class="jxr_linenumber" name="L374" href="#L374">374</a>                 Instant issuedAt = authorized.getAttribute(<span class="jxr_string">"issued-at"</span>);
-<a class="jxr_linenumber" name="L375" href="#L375">375</a>                 Instant expiresAt = authorized.getAttribute(<span class="jxr_string">"expires-at"</span>);
-<a class="jxr_linenumber" name="L376" href="#L376">376</a>                 <strong class="jxr_keyword">return</strong> userinfoPrincipal(token, p, issuedAt, expiresAt, props);
-<a class="jxr_linenumber" name="L377" href="#L377">377</a>             }
-<a class="jxr_linenumber" name="L378" href="#L378">378</a> 
-<a class="jxr_linenumber" name="L379" href="#L379">379</a>             <strong class="jxr_keyword">if</strong> (props.getType() == IntrospectionType.TOKEN) {
-<a class="jxr_linenumber" name="L380" href="#L380">380</a>                 <strong class="jxr_keyword">var</strong> restTemplate = <strong class="jxr_keyword">new</strong> RestTemplate();
-<a class="jxr_linenumber" name="L381" href="#L381">381</a>                 String request = props.getUri() + <span class="jxr_string">"?"</span>
-<a class="jxr_linenumber" name="L382" href="#L382">382</a>                         + props.getTokenParameter() + <span class="jxr_string">"="</span> + token;
-<a class="jxr_linenumber" name="L383" href="#L383">383</a>                 ResponseEntity&lt;Map&lt;String, Object&gt;&gt; response = restTemplate
-<a class="jxr_linenumber" name="L384" href="#L384">384</a>                         .exchange(request,
-<a class="jxr_linenumber" name="L385" href="#L385">385</a>                                 HttpMethod.GET, <strong class="jxr_keyword">null</strong>,
-<a class="jxr_linenumber" name="L386" href="#L386">386</a>                                 PARAMETERIZED_RESPONSE_TYPE);
-<a class="jxr_linenumber" name="L387" href="#L387">387</a>                 <strong class="jxr_keyword">var</strong> attrbutes = response.getBody();
-<a class="jxr_linenumber" name="L388" href="#L388">388</a>                 Instant expiresAt = Instant.ofEpochSecond(
-<a class="jxr_linenumber" name="L389" href="#L389">389</a>                         Long.valueOf(((String) attrbutes.get(<span class="jxr_string">"exp"</span>))));
-<a class="jxr_linenumber" name="L390" href="#L390">390</a>                 <strong class="jxr_keyword">return</strong> userinfoPrincipal(token, p, <strong class="jxr_keyword">null</strong>, expiresAt, props);
-<a class="jxr_linenumber" name="L391" href="#L391">391</a>             }
-<a class="jxr_linenumber" name="L392" href="#L392">392</a> 
-<a class="jxr_linenumber" name="L393" href="#L393">393</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalArgumentException(
-<a class="jxr_linenumber" name="L394" href="#L394">394</a>                     <span class="jxr_string">"Unknown introspection type: "</span> + props.getType());
-<a class="jxr_linenumber" name="L395" href="#L395">395</a>         }
-<a class="jxr_linenumber" name="L396" href="#L396">396</a> 
-<a class="jxr_linenumber" name="L397" href="#L397">397</a>         <strong class="jxr_keyword">private</strong> OAuth2AuthenticatedPrincipal userinfoPrincipal(
-<a class="jxr_linenumber" name="L398" href="#L398">398</a>                 String token, ClientRegistration p, Instant issuedAt,
-<a class="jxr_linenumber" name="L399" href="#L399">399</a>                 Instant expiresAt, IntrospectionProperties props) {
-<a class="jxr_linenumber" name="L400" href="#L400">400</a>             <strong class="jxr_keyword">var</strong> userAttributes = userinfo(token, p);
-<a class="jxr_linenumber" name="L401" href="#L401">401</a>             <strong class="jxr_keyword">var</strong> authorities = <strong class="jxr_keyword">new</strong> LinkedHashSet&lt;GrantedAuthority&gt;();
-<a class="jxr_linenumber" name="L402" href="#L402">402</a>             <strong class="jxr_keyword">var</strong> auth = <strong class="jxr_keyword">new</strong> OidcUserAuthority(
-<a class="jxr_linenumber" name="L403" href="#L403">403</a>                     <strong class="jxr_keyword">new</strong> OidcIdToken(token, issuedAt, expiresAt,
-<a class="jxr_linenumber" name="L404" href="#L404">404</a>                             userAttributes),
-<a class="jxr_linenumber" name="L405" href="#L405">405</a>                     <strong class="jxr_keyword">new</strong> OidcUserInfo(userAttributes));
-<a class="jxr_linenumber" name="L406" href="#L406">406</a>             localAuthProvider.mapAuthorities(auth, authorities);
-<a class="jxr_linenumber" name="L407" href="#L407">407</a>             <strong class="jxr_keyword">return</strong> <strong class="jxr_keyword">new</strong> DefaultOAuth2User(authorities, userAttributes,
-<a class="jxr_linenumber" name="L408" href="#L408">408</a>                     props.getUsernameProperty());
-<a class="jxr_linenumber" name="L409" href="#L409">409</a>         }
-<a class="jxr_linenumber" name="L410" href="#L410">410</a> 
-<a class="jxr_linenumber" name="L411" href="#L411">411</a>         <strong class="jxr_keyword">private</strong> Map&lt;String, Object&gt; userinfo(
-<a class="jxr_linenumber" name="L412" href="#L412">412</a>                 String token, ClientRegistration p) {
-<a class="jxr_linenumber" name="L413" href="#L413">413</a>             log.debug(<span class="jxr_string">"Fetching user info from {}"</span>,
-<a class="jxr_linenumber" name="L414" href="#L414">414</a>                     p.getProviderDetails().getUserInfoEndpoint().getUri());
-<a class="jxr_linenumber" name="L415" href="#L415">415</a>             <strong class="jxr_keyword">var</strong> headers = <strong class="jxr_keyword">new</strong> HttpHeaders();
-<a class="jxr_linenumber" name="L416" href="#L416">416</a>             headers.setAccept(List.of(APPLICATION_JSON));
-<a class="jxr_linenumber" name="L417" href="#L417">417</a>             headers.setBearerAuth(token);
-<a class="jxr_linenumber" name="L418" href="#L418">418</a>             <strong class="jxr_keyword">var</strong> request = <strong class="jxr_keyword">new</strong> RequestEntity&lt;&gt;(headers, GET,
-<a class="jxr_linenumber" name="L419" href="#L419">419</a>                     URI.create(
-<a class="jxr_linenumber" name="L420" href="#L420">420</a>                         p.getProviderDetails().getUserInfoEndpoint().getUri()));
-<a class="jxr_linenumber" name="L421" href="#L421">421</a> 
-<a class="jxr_linenumber" name="L422" href="#L422">422</a>             <strong class="jxr_keyword">var</strong> restTemplate = <strong class="jxr_keyword">new</strong> RestTemplateBuilder().build();
-<a class="jxr_linenumber" name="L423" href="#L423">423</a>             restTemplate.setErrorHandler(<strong class="jxr_keyword">new</strong> OAuth2ErrorResponseErrorHandler());
-<a class="jxr_linenumber" name="L424" href="#L424">424</a>             <strong class="jxr_keyword">var</strong> response =
-<a class="jxr_linenumber" name="L425" href="#L425">425</a>                     restTemplate.exchange(request, PARAMETERIZED_RESPONSE_TYPE);
-<a class="jxr_linenumber" name="L426" href="#L426">426</a> 
-<a class="jxr_linenumber" name="L427" href="#L427">427</a>             <strong class="jxr_keyword">return</strong> response.getBody();
-<a class="jxr_linenumber" name="L428" href="#L428">428</a>         }
-<a class="jxr_linenumber" name="L429" href="#L429">429</a>     }
-<a class="jxr_linenumber" name="L430" href="#L430">430</a> 
-<a class="jxr_linenumber" name="L431" href="#L431">431</a>     <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L432" href="#L432">432</a> <em class="jxr_javadoccomment">     * A converter that handles the initial extraction of collabratories</em>
-<a class="jxr_linenumber" name="L433" href="#L433">433</a> <em class="jxr_javadoccomment">     *     and organisations.</em>
-<a class="jxr_linenumber" name="L434" href="#L434">434</a> <em class="jxr_javadoccomment">     *</em>
-<a class="jxr_linenumber" name="L435" href="#L435">435</a> <em class="jxr_javadoccomment">     *     Acts on the info we have available when a user logs in</em>
-<a class="jxr_linenumber" name="L436" href="#L436">436</a> <em class="jxr_javadoccomment">     *     explicitly in the web UI}</em>
-<a class="jxr_linenumber" name="L437" href="#L437">437</a> <em class="jxr_javadoccomment">     *</em>
-<a class="jxr_linenumber" name="L438" href="#L438">438</a> <em class="jxr_javadoccomment">     * @return A converter</em>
-<a class="jxr_linenumber" name="L439" href="#L439">439</a> <em class="jxr_javadoccomment">     * @see LocalAuthProviderImpl#mapAuthorities(OidcUserAuthority, Collection)</em>
-<a class="jxr_linenumber" name="L440" href="#L440">440</a> <em class="jxr_javadoccomment">     */</em>
-<a class="jxr_linenumber" name="L441" href="#L441">441</a>     @Bean(<span class="jxr_string">"hbp.collab-and-org.user-converter.shim"</span>)
-<a class="jxr_linenumber" name="L442" href="#L442">442</a>     @Role(ROLE_SUPPORT)
-<a class="jxr_linenumber" name="L443" href="#L443">443</a>     GrantedAuthoritiesMapper userAuthoritiesMapper() {
-<a class="jxr_linenumber" name="L444" href="#L444">444</a>         <strong class="jxr_keyword">var</strong> baseMapper = <strong class="jxr_keyword">new</strong> SimpleAuthorityMapper();
-<a class="jxr_linenumber" name="L445" href="#L445">445</a>         <strong class="jxr_keyword">return</strong> authorities -&gt; {
-<a class="jxr_linenumber" name="L446" href="#L446">446</a>             <strong class="jxr_keyword">var</strong> mappedAuthorities = baseMapper.mapAuthorities(authorities);
-<a class="jxr_linenumber" name="L447" href="#L447">447</a>             authorities.forEach(authority -&gt; {
-<a class="jxr_linenumber" name="L448" href="#L448">448</a>                 <em class="jxr_comment">/*</em>
-<a class="jxr_linenumber" name="L449" href="#L449">449</a> <em class="jxr_comment">                 * Check for OidcUserAuthority because Spring Security 5.2</em>
-<a class="jxr_linenumber" name="L450" href="#L450">450</a> <em class="jxr_comment">                 * returns each scope as a GrantedAuthority, which we don't care</em>
-<a class="jxr_linenumber" name="L451" href="#L451">451</a> <em class="jxr_comment">                 * about.</em>
-<a class="jxr_linenumber" name="L452" href="#L452">452</a> <em class="jxr_comment">                 */</em>
-<a class="jxr_linenumber" name="L453" href="#L453">453</a>                 <strong class="jxr_keyword">if</strong> (authority instanceof OidcUserAuthority) {
-<a class="jxr_linenumber" name="L454" href="#L454">454</a>                     localAuthProvider.mapAuthorities(
-<a class="jxr_linenumber" name="L455" href="#L455">455</a>                             (OidcUserAuthority) authority, mappedAuthorities);
-<a class="jxr_linenumber" name="L456" href="#L456">456</a>                 }
-<a class="jxr_linenumber" name="L457" href="#L457">457</a>                 mappedAuthorities.add(authority);
-<a class="jxr_linenumber" name="L458" href="#L458">458</a>             });
-<a class="jxr_linenumber" name="L459" href="#L459">459</a>             <strong class="jxr_keyword">return</strong> mappedAuthorities;
-<a class="jxr_linenumber" name="L460" href="#L460">460</a>         };
-<a class="jxr_linenumber" name="L461" href="#L461">461</a>     }
+<a class="jxr_linenumber" name="L345" href="#L345">345</a>     <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L346" href="#L346">346</a> <em class="jxr_javadoccomment">     * A converter that handles the initial extraction of collabratories</em>
+<a class="jxr_linenumber" name="L347" href="#L347">347</a> <em class="jxr_javadoccomment">     *     and organisations.</em>
+<a class="jxr_linenumber" name="L348" href="#L348">348</a> <em class="jxr_javadoccomment">     *</em>
+<a class="jxr_linenumber" name="L349" href="#L349">349</a> <em class="jxr_javadoccomment">     *     Acts on the info we have available when a user logs in</em>
+<a class="jxr_linenumber" name="L350" href="#L350">350</a> <em class="jxr_javadoccomment">     *     explicitly in the web UI}</em>
+<a class="jxr_linenumber" name="L351" href="#L351">351</a> <em class="jxr_javadoccomment">     *</em>
+<a class="jxr_linenumber" name="L352" href="#L352">352</a> <em class="jxr_javadoccomment">     * @return A converter</em>
+<a class="jxr_linenumber" name="L353" href="#L353">353</a> <em class="jxr_javadoccomment">     * @see LocalAuthProviderImpl#mapAuthorities(OidcUserAuthority, Collection)</em>
+<a class="jxr_linenumber" name="L354" href="#L354">354</a> <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L355" href="#L355">355</a>     @Bean(<span class="jxr_string">"hbp.collab-and-org.user-converter.shim"</span>)
+<a class="jxr_linenumber" name="L356" href="#L356">356</a>     @Role(ROLE_SUPPORT)
+<a class="jxr_linenumber" name="L357" href="#L357">357</a>     GrantedAuthoritiesMapper userAuthoritiesMapper() {
+<a class="jxr_linenumber" name="L358" href="#L358">358</a>         <strong class="jxr_keyword">var</strong> baseMapper = <strong class="jxr_keyword">new</strong> SimpleAuthorityMapper();
+<a class="jxr_linenumber" name="L359" href="#L359">359</a>         <strong class="jxr_keyword">return</strong> authorities -&gt; {
+<a class="jxr_linenumber" name="L360" href="#L360">360</a>             <strong class="jxr_keyword">var</strong> mappedAuthorities = baseMapper.mapAuthorities(authorities);
+<a class="jxr_linenumber" name="L361" href="#L361">361</a>             authorities.forEach(authority -&gt; {
+<a class="jxr_linenumber" name="L362" href="#L362">362</a>                 <em class="jxr_comment">/*</em>
+<a class="jxr_linenumber" name="L363" href="#L363">363</a> <em class="jxr_comment">                 * Check for OidcUserAuthority because Spring Security 5.2</em>
+<a class="jxr_linenumber" name="L364" href="#L364">364</a> <em class="jxr_comment">                 * returns each scope as a GrantedAuthority, which we don't care</em>
+<a class="jxr_linenumber" name="L365" href="#L365">365</a> <em class="jxr_comment">                 * about.</em>
+<a class="jxr_linenumber" name="L366" href="#L366">366</a> <em class="jxr_comment">                 */</em>
+<a class="jxr_linenumber" name="L367" href="#L367">367</a>                 <strong class="jxr_keyword">if</strong> (authority instanceof OidcUserAuthority) {
+<a class="jxr_linenumber" name="L368" href="#L368">368</a>                     localAuthProvider.mapAuthorities(
+<a class="jxr_linenumber" name="L369" href="#L369">369</a>                             (OidcUserAuthority) authority, mappedAuthorities);
+<a class="jxr_linenumber" name="L370" href="#L370">370</a>                 }
+<a class="jxr_linenumber" name="L371" href="#L371">371</a>                 mappedAuthorities.add(authority);
+<a class="jxr_linenumber" name="L372" href="#L372">372</a>             });
+<a class="jxr_linenumber" name="L373" href="#L373">373</a>             <strong class="jxr_keyword">return</strong> mappedAuthorities;
+<a class="jxr_linenumber" name="L374" href="#L374">374</a>         };
+<a class="jxr_linenumber" name="L375" href="#L375">375</a>     }
+<a class="jxr_linenumber" name="L376" href="#L376">376</a> 
+<a class="jxr_linenumber" name="L377" href="#L377">377</a>     @Bean
+<a class="jxr_linenumber" name="L378" href="#L378">378</a>     @Role(ROLE_SUPPORT)
+<a class="jxr_linenumber" name="L379" href="#L379">379</a>     LogoutHandler logoutHandler() {
+<a class="jxr_linenumber" name="L380" href="#L380">380</a>         <strong class="jxr_keyword">var</strong> handler = <strong class="jxr_keyword">new</strong> SecurityContextLogoutHandler();
+<a class="jxr_linenumber" name="L381" href="#L381">381</a>         handler.setClearAuthentication(<strong class="jxr_keyword">true</strong>);
+<a class="jxr_linenumber" name="L382" href="#L382">382</a>         handler.setInvalidateHttpSession(<strong class="jxr_keyword">true</strong>);
+<a class="jxr_linenumber" name="L383" href="#L383">383</a>         <strong class="jxr_keyword">return</strong> handler;
+<a class="jxr_linenumber" name="L384" href="#L384">384</a>     }
+<a class="jxr_linenumber" name="L385" href="#L385">385</a> 
+<a class="jxr_linenumber" name="L386" href="#L386">386</a>     <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">final</strong> <strong class="jxr_keyword">class</strong> UserInfoOpaqueTokenIntrospector
+<a class="jxr_linenumber" name="L387" href="#L387">387</a>             <strong class="jxr_keyword">implements</strong> OpaqueTokenIntrospector {
+<a class="jxr_linenumber" name="L388" href="#L388">388</a> 
+<a class="jxr_linenumber" name="L389" href="#L389">389</a>         @Override
+<a class="jxr_linenumber" name="L390" href="#L390">390</a>         <strong class="jxr_keyword">public</strong> OAuth2AuthenticatedPrincipal introspect(String token) {
+<a class="jxr_linenumber" name="L391" href="#L391">391</a>             <strong class="jxr_keyword">for</strong> (<strong class="jxr_keyword">var</strong> p : oauth2Providers) {
+<a class="jxr_linenumber" name="L392" href="#L392">392</a>                 <strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L393" href="#L393">393</a>                     <strong class="jxr_keyword">return</strong> introspect(token, p);
+<a class="jxr_linenumber" name="L394" href="#L394">394</a>                 } <strong class="jxr_keyword">catch</strong> (Exception e) {
+<a class="jxr_linenumber" name="L395" href="#L395">395</a>                     log.warn(<span class="jxr_string">"Failed to introspect token with provider {}: {}"</span>,
+<a class="jxr_linenumber" name="L396" href="#L396">396</a>                             p.getRegistrationId(), e.getMessage());
+<a class="jxr_linenumber" name="L397" href="#L397">397</a>                 }
+<a class="jxr_linenumber" name="L398" href="#L398">398</a>             }
+<a class="jxr_linenumber" name="L399" href="#L399">399</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> BadOpaqueTokenException(
+<a class="jxr_linenumber" name="L400" href="#L400">400</a>                     <span class="jxr_string">"Token not valid for any provider"</span>);
+<a class="jxr_linenumber" name="L401" href="#L401">401</a>         }
+<a class="jxr_linenumber" name="L402" href="#L402">402</a> 
+<a class="jxr_linenumber" name="L403" href="#L403">403</a>         <strong class="jxr_keyword">private</strong> OAuth2AuthenticatedPrincipal introspect(
+<a class="jxr_linenumber" name="L404" href="#L404">404</a>                 String token, ClientRegistration p) {
+<a class="jxr_linenumber" name="L405" href="#L405">405</a>             <strong class="jxr_keyword">var</strong> props = properties.getOpenid().getIntrospectionUris().get(
+<a class="jxr_linenumber" name="L406" href="#L406">406</a>                     p.getRegistrationId());
+<a class="jxr_linenumber" name="L407" href="#L407">407</a>             log.debug(<span class="jxr_string">"Introspecting token with provider {}: {}"</span>,
+<a class="jxr_linenumber" name="L408" href="#L408">408</a>                     p.getRegistrationId(), props.getUri());
+<a class="jxr_linenumber" name="L409" href="#L409">409</a>             <strong class="jxr_keyword">if</strong> (props.getType() == IntrospectionType.SPRING) {
+<a class="jxr_linenumber" name="L410" href="#L410">410</a>                 <strong class="jxr_keyword">var</strong> delegate = SpringOpaqueTokenIntrospector
+<a class="jxr_linenumber" name="L411" href="#L411">411</a>                         .withIntrospectionUri(props.getUri())
+<a class="jxr_linenumber" name="L412" href="#L412">412</a>                         .clientId(p.getClientId())
+<a class="jxr_linenumber" name="L413" href="#L413">413</a>                         .clientSecret(p.getClientSecret()).build();
+<a class="jxr_linenumber" name="L414" href="#L414">414</a>                 <strong class="jxr_keyword">var</strong> authorized = delegate.introspect(token);
+<a class="jxr_linenumber" name="L415" href="#L415">415</a>                 Instant issuedAt = authorized.getAttribute(<span class="jxr_string">"issued-at"</span>);
+<a class="jxr_linenumber" name="L416" href="#L416">416</a>                 Instant expiresAt = authorized.getAttribute(<span class="jxr_string">"expires-at"</span>);
+<a class="jxr_linenumber" name="L417" href="#L417">417</a>                 <strong class="jxr_keyword">return</strong> userinfoPrincipal(token, p, issuedAt, expiresAt, props);
+<a class="jxr_linenumber" name="L418" href="#L418">418</a>             }
+<a class="jxr_linenumber" name="L419" href="#L419">419</a> 
+<a class="jxr_linenumber" name="L420" href="#L420">420</a>             <strong class="jxr_keyword">if</strong> (props.getType() == IntrospectionType.TOKEN) {
+<a class="jxr_linenumber" name="L421" href="#L421">421</a>                 <strong class="jxr_keyword">var</strong> restTemplate = <strong class="jxr_keyword">new</strong> RestTemplate();
+<a class="jxr_linenumber" name="L422" href="#L422">422</a>                 String request = props.getUri() + <span class="jxr_string">"?"</span>
+<a class="jxr_linenumber" name="L423" href="#L423">423</a>                         + props.getTokenParameter() + <span class="jxr_string">"="</span> + token;
+<a class="jxr_linenumber" name="L424" href="#L424">424</a>                 ResponseEntity&lt;Map&lt;String, Object&gt;&gt; response = restTemplate
+<a class="jxr_linenumber" name="L425" href="#L425">425</a>                         .exchange(request,
+<a class="jxr_linenumber" name="L426" href="#L426">426</a>                                 HttpMethod.GET, <strong class="jxr_keyword">null</strong>,
+<a class="jxr_linenumber" name="L427" href="#L427">427</a>                                 PARAMETERIZED_RESPONSE_TYPE);
+<a class="jxr_linenumber" name="L428" href="#L428">428</a>                 <strong class="jxr_keyword">var</strong> attrbutes = response.getBody();
+<a class="jxr_linenumber" name="L429" href="#L429">429</a>                 Instant expiresAt = Instant.ofEpochSecond(
+<a class="jxr_linenumber" name="L430" href="#L430">430</a>                         Long.valueOf(((String) attrbutes.get(<span class="jxr_string">"exp"</span>))));
+<a class="jxr_linenumber" name="L431" href="#L431">431</a>                 <strong class="jxr_keyword">return</strong> userinfoPrincipal(token, p, <strong class="jxr_keyword">null</strong>, expiresAt, props);
+<a class="jxr_linenumber" name="L432" href="#L432">432</a>             }
+<a class="jxr_linenumber" name="L433" href="#L433">433</a> 
+<a class="jxr_linenumber" name="L434" href="#L434">434</a>             <strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalArgumentException(
+<a class="jxr_linenumber" name="L435" href="#L435">435</a>                     <span class="jxr_string">"Unknown introspection type: "</span> + props.getType());
+<a class="jxr_linenumber" name="L436" href="#L436">436</a>         }
+<a class="jxr_linenumber" name="L437" href="#L437">437</a> 
+<a class="jxr_linenumber" name="L438" href="#L438">438</a>         <strong class="jxr_keyword">private</strong> OAuth2AuthenticatedPrincipal userinfoPrincipal(
+<a class="jxr_linenumber" name="L439" href="#L439">439</a>                 String token, ClientRegistration p, Instant issuedAt,
+<a class="jxr_linenumber" name="L440" href="#L440">440</a>                 Instant expiresAt, IntrospectionProperties props) {
+<a class="jxr_linenumber" name="L441" href="#L441">441</a>             <strong class="jxr_keyword">var</strong> userAttributes = userinfo(token, p);
+<a class="jxr_linenumber" name="L442" href="#L442">442</a>             <strong class="jxr_keyword">var</strong> authorities = <strong class="jxr_keyword">new</strong> LinkedHashSet&lt;GrantedAuthority&gt;();
+<a class="jxr_linenumber" name="L443" href="#L443">443</a>             <strong class="jxr_keyword">var</strong> auth = <strong class="jxr_keyword">new</strong> OidcUserAuthority(
+<a class="jxr_linenumber" name="L444" href="#L444">444</a>                     <strong class="jxr_keyword">new</strong> OidcIdToken(token, issuedAt, expiresAt,
+<a class="jxr_linenumber" name="L445" href="#L445">445</a>                             userAttributes),
+<a class="jxr_linenumber" name="L446" href="#L446">446</a>                     <strong class="jxr_keyword">new</strong> OidcUserInfo(userAttributes));
+<a class="jxr_linenumber" name="L447" href="#L447">447</a>             localAuthProvider.mapAuthorities(auth, authorities);
+<a class="jxr_linenumber" name="L448" href="#L448">448</a>             <strong class="jxr_keyword">return</strong> <strong class="jxr_keyword">new</strong> DefaultOAuth2User(authorities, userAttributes,
+<a class="jxr_linenumber" name="L449" href="#L449">449</a>                     props.getUsernameProperty());
+<a class="jxr_linenumber" name="L450" href="#L450">450</a>         }
+<a class="jxr_linenumber" name="L451" href="#L451">451</a> 
+<a class="jxr_linenumber" name="L452" href="#L452">452</a>         <strong class="jxr_keyword">private</strong> Map&lt;String, Object&gt; userinfo(
+<a class="jxr_linenumber" name="L453" href="#L453">453</a>                 String token, ClientRegistration p) {
+<a class="jxr_linenumber" name="L454" href="#L454">454</a>             log.debug(<span class="jxr_string">"Fetching user info from {}"</span>,
+<a class="jxr_linenumber" name="L455" href="#L455">455</a>                     p.getProviderDetails().getUserInfoEndpoint().getUri());
+<a class="jxr_linenumber" name="L456" href="#L456">456</a>             <strong class="jxr_keyword">var</strong> headers = <strong class="jxr_keyword">new</strong> HttpHeaders();
+<a class="jxr_linenumber" name="L457" href="#L457">457</a>             headers.setAccept(List.of(APPLICATION_JSON));
+<a class="jxr_linenumber" name="L458" href="#L458">458</a>             headers.setBearerAuth(token);
+<a class="jxr_linenumber" name="L459" href="#L459">459</a>             <strong class="jxr_keyword">var</strong> request = <strong class="jxr_keyword">new</strong> RequestEntity&lt;&gt;(headers, GET,
+<a class="jxr_linenumber" name="L460" href="#L460">460</a>                     URI.create(
+<a class="jxr_linenumber" name="L461" href="#L461">461</a>                         p.getProviderDetails().getUserInfoEndpoint().getUri()));
 <a class="jxr_linenumber" name="L462" href="#L462">462</a> 
-<a class="jxr_linenumber" name="L463" href="#L463">463</a>     @Bean
-<a class="jxr_linenumber" name="L464" href="#L464">464</a>     @Role(ROLE_SUPPORT)
-<a class="jxr_linenumber" name="L465" href="#L465">465</a>     LogoutHandler logoutHandler() {
-<a class="jxr_linenumber" name="L466" href="#L466">466</a>         <strong class="jxr_keyword">var</strong> handler = <strong class="jxr_keyword">new</strong> SecurityContextLogoutHandler();
-<a class="jxr_linenumber" name="L467" href="#L467">467</a>         handler.setClearAuthentication(<strong class="jxr_keyword">true</strong>);
-<a class="jxr_linenumber" name="L468" href="#L468">468</a>         handler.setInvalidateHttpSession(<strong class="jxr_keyword">true</strong>);
-<a class="jxr_linenumber" name="L469" href="#L469">469</a>         <strong class="jxr_keyword">return</strong> handler;
+<a class="jxr_linenumber" name="L463" href="#L463">463</a>             <strong class="jxr_keyword">var</strong> restTemplate = <strong class="jxr_keyword">new</strong> RestTemplateBuilder().build();
+<a class="jxr_linenumber" name="L464" href="#L464">464</a>             restTemplate.setErrorHandler(<strong class="jxr_keyword">new</strong> OAuth2ErrorResponseErrorHandler());
+<a class="jxr_linenumber" name="L465" href="#L465">465</a>             <strong class="jxr_keyword">var</strong> response =
+<a class="jxr_linenumber" name="L466" href="#L466">466</a>                     restTemplate.exchange(request, PARAMETERIZED_RESPONSE_TYPE);
+<a class="jxr_linenumber" name="L467" href="#L467">467</a> 
+<a class="jxr_linenumber" name="L468" href="#L468">468</a>             <strong class="jxr_keyword">return</strong> response.getBody();
+<a class="jxr_linenumber" name="L469" href="#L469">469</a>         }
 <a class="jxr_linenumber" name="L470" href="#L470">470</a>     }
 <a class="jxr_linenumber" name="L471" href="#L471">471</a> }
 </pre>
