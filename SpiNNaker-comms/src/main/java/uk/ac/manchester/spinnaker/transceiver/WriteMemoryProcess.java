@@ -80,29 +80,6 @@ class WriteMemoryProcess extends TxrxProcess {
     }
 
     /**
-     * A general source of messages to write to an address.
-     *
-     * @param <T>
-     *            The type of messages provided.
-     */
-    @FunctionalInterface
-    interface MessageProvider<T> {
-        /**
-         * Provide a message.
-         *
-         * @param baseAddress
-         *            The base address to write to.
-         * @param data
-         *            The block of data to write with this message. Note that it
-         *            is important that this method does not change the position
-         *            or limit of this buffer; the relevant message constructors
-         *            have this property.
-         * @return The message to send.
-         */
-        T getMessage(MemoryLocation baseAddress, ByteBuffer data);
-    }
-
-    /**
      * Writes memory across a SpiNNaker link from a buffer.
      *
      * @param core
@@ -334,5 +311,28 @@ class WriteMemoryProcess extends TxrxProcess {
             bytesToWrite -= tmp.remaining();
         }
         finishBatch();
+    }
+
+    /**
+     * A general source of messages to write to an address.
+     *
+     * @param <T>
+     *            The type of messages provided.
+     */
+    @FunctionalInterface
+    interface MessageProvider<T> {
+        /**
+         * Provide a message.
+         *
+         * @param baseAddress
+         *            The base address to write to.
+         * @param data
+         *            The block of data to write with this message. Note that it
+         *            is important that this method does not change the position
+         *            or limit of this buffer; the relevant message constructors
+         *            have this property.
+         * @return The message to send.
+         */
+        T getMessage(MemoryLocation baseAddress, ByteBuffer data);
     }
 }

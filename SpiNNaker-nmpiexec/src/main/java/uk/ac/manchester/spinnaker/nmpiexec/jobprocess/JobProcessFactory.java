@@ -55,19 +55,6 @@ public class JobProcessFactory {
     }
 
     /**
-     * A version of {@link Supplier} that builds a job process. Required to work
-     * around type inference rules.
-     *
-     * @param <P>
-     *            The type of job parameters handled by the job process this
-     *            supplier produces.
-     */
-    @FunctionalInterface
-    public interface ProcessSupplier<P extends JobParameters>
-            extends Supplier<JobProcess<P>> {
-    }
-
-    /**
      * A map between parameter types and process suppliers. Note that the type
      * is guaranteed by the {@link #addMapping(Class,ProcessSupplier)} method,
      * which is the only place that this map should be modified.
@@ -175,5 +162,18 @@ public class JobProcessFactory {
                 | IllegalArgumentException | IllegalAccessException e) {
             // Treat any exception as just a simple refusal to set the field.
         }
+    }
+
+    /**
+     * A version of {@link Supplier} that builds a job process. Required to work
+     * around type inference rules.
+     *
+     * @param <P>
+     *            The type of job parameters handled by the job process this
+     *            supplier produces.
+     */
+    @FunctionalInterface
+    public interface ProcessSupplier<P extends JobParameters>
+            extends Supplier<JobProcess<P>> {
     }
 }

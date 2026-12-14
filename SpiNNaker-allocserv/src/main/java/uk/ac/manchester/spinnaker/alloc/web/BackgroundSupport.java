@@ -39,33 +39,6 @@ public abstract class BackgroundSupport {
     private Executor executor;
 
     /**
-     * An action that produces a response, usually handled asynchronously. Care
-     * should be taken as the action may be run on a thread other than the
-     * thread that creates it.
-     */
-    @FunctionalInterface
-    protected interface BackgroundAction {
-        /**
-         * Does the action that produces the result.
-         *
-         * @return The result of the action. A {@code null} is mapped as a
-         *         generic 404 with no special message. Custom messages should
-         *         be supported by throwing a suitable
-         *         {@link RequestFailedException}. If the result is not a
-         *         {@link Response} and not a {@link Throwable}, it will be
-         *         returned as the entity that populates a {@code 200 OK} (and
-         *         so must be convertible to JSON).
-         * @throws Exception
-         *             If anything goes wrong. This is reported as an
-         *             <em>unexpected</em> exception and logged.
-         * @throws RequestFailedException
-         *             If anything goes wrong. This is the <em>expected</em>
-         *             exception type; it is <em>not</em> logged.
-         */
-        Object respond() throws RequestFailedException, Exception;
-    }
-
-    /**
      * Run the action in the background and wrap it into the response when it
      * completes.
      *
@@ -122,5 +95,32 @@ public abstract class BackgroundSupport {
         } catch (Exception e) {
             response.resume(new RequestFailedException(e));
         }
+    }
+
+    /**
+     * An action that produces a response, usually handled asynchronously. Care
+     * should be taken as the action may be run on a thread other than the
+     * thread that creates it.
+     */
+    @FunctionalInterface
+    protected interface BackgroundAction {
+        /**
+         * Does the action that produces the result.
+         *
+         * @return The result of the action. A {@code null} is mapped as a
+         *         generic 404 with no special message. Custom messages should
+         *         be supported by throwing a suitable
+         *         {@link RequestFailedException}. If the result is not a
+         *         {@link Response} and not a {@link Throwable}, it will be
+         *         returned as the entity that populates a {@code 200 OK} (and
+         *         so must be convertible to JSON).
+         * @throws Exception
+         *             If anything goes wrong. This is reported as an
+         *             <em>unexpected</em> exception and logged.
+         * @throws RequestFailedException
+         *             If anything goes wrong. This is the <em>expected</em>
+         *             exception type; it is <em>not</em> logged.
+         */
+        Object respond() throws RequestFailedException, Exception;
     }
 }

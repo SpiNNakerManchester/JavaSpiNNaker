@@ -199,6 +199,187 @@ final class ClientSession implements Session {
         return c;
     }
 
+    /** Time between pings of the websocket. 30s. */
+    private static final int PING_DELAY = 30;
+
+    @Override
+    public ProxyProtocolClient websocket(URI url)
+            throws InterruptedException, IOException {
+        var wsc = new ProxyProtocolClientImpl(url);
+        if (nonNull(session)) {
+            log.debug("Attaching websocket to session {}", session);
+            wsc.addHeader(COOKIE, SESSION_NAME + "=" + session);
+        }
+        if (nonNull(csrfHeader) && nonNull(csrf)) {
+            log.debug("Marking websocket with token {}={}", csrfHeader, csrf);
+            wsc.addHeader(csrfHeader, csrf);
+        }
+        if (!wsc.connectBlocking()) {
+            if (nonNull(wsc.failure)) {
+                wsc.rethrowFailure();
+            }
+            // Don't know what went wrong! Log might say
+            throw new IOException("undiagnosed connection failure");
+        }
+        wsc.setConnectionLostTimeout(PING_DELAY);
+        return wsc;
+    }
+
+    private synchronized void authorizeConnection(HttpURLConnection c,
+                                                  boolean forStateChange) {
+        /*
+         * For some really stupid reason, Java doesn't let you set a cookie
+         * manager on a per-connection basis, so we need to manage the session
+         * cookie ourselves.
+         */
+        if (session != null) {
+            log.debug("Attaching to session {}", session);
+            c.setRequestProperty(COOKIE, SESSION_NAME + "=" + session);
+        }
+
+        if (csrfHeader != null && csrf != null && forStateChange) {
+            log.debug("Marking session with token {}={}", csrfHeader, csrf);
+            c.setRequestProperty(csrfHeader, csrf);
+        }
+        c.setInstanceFollowRedirects(false);
+    }
+
+    /**
+     * Check for and handle any session cookie changes.
+     * <p>
+     * Assumes that the session key is in the {@code JSESSIONID} cookie.
+     *
+     * @param conn
+     *            Connection that's had a transaction processed.
+     * @return Whether the session cookie was set. Normally uninteresting.
+     */
+    @Override
+    public synchronized boolean trackCookie(HttpURLConnection conn) {
+        // Careful: spec allows for multiple Set-Cookie fields
+        boolean found = false;
+        var headerFields = conn.getHeaderFields();
+        var cookiesHeader = headerFields.get(SET_COOKIE);
+        if (cookiesHeader != null) {
+            for (String setCookie : cookiesHeader) {
+                log.debug("Cookie header: {}", setCookie);
+                var m = SESSION_ID_RE.matcher(setCookie);
+                if (m.find()) {
+                    session = m.group(1);
+                    found = true;
+                }
+            }
+        }
+        return found;
+    }
+
+    /** Helper for digging CSRF token info out of HTML. */
+    private Stream<String> getCSRF(String line) {
+        var m = CSRF_ID_RE.matcher(line);
+        return m.find() ? Stream.of(m.group(1)) : Stream.empty();
+    }
+
+    /**
+     * Initialise a new anonymous temporary session.
+     *
+     * @return The temporary CSRF token. Allows us to log in.
+     * @throws IOException
+     *             If things go wrong.
+     */
+    private String makeTemporarySession() throws IOException {
+        var c = connection(LOGIN_FORM);
+        try (var is = checkForError(c, "couldn't get login form")) {
+            // There's a session cookie at this point; we need it!
+            if (!trackCookie(c)) {
+                throw new IOException("could not establish session");
+            }
+            // This is nasty; parsing the HTML source
+            return readLines(is, UTF_8).stream().flatMap(this::getCSRF)
+                    .findFirst().orElseThrow(() -> new IOException(
+                            "could not parse CSRF token"));
+        }
+    }
+
+    /**
+     * Upgrade an anonymous session to a logged-in one.
+     *
+     * @param tempCsrf
+     *            The temporary CSRF token.
+     * @throws IOException
+     *             If things go wrong.
+     */
+    private void logSessionIn(String tempCsrf) throws IOException {
+        var c = connection(LOGIN_HANDLER, true);
+        c.setRequestMethod("POST");
+        writeForm(c, ofEntries(entry("_csrf", tempCsrf),
+                entry("submit", "submit"), entry("username", username),
+                entry("password", password)));
+        try (var ignored = checkForError(c, "login failed")) {
+            /*
+             * The result should be a redirect; the body is irrelevant but the
+             * headers matter. In particular, there should be a new session
+             * cookie after login.
+             */
+            if (!trackCookie(c)) {
+                throw new IOException("could not establish session");
+            }
+        }
+    }
+
+    /**
+     * Renew the session credentials.
+     *
+     * @param postRenew
+     *            Whether to rediscover the root data after session renewal.
+     * @throws IOException
+     *             If things go wrong.
+     */
+    private synchronized void renew(boolean postRenew) throws IOException {
+
+        // Create a temporary session so we can log in
+        var tempCsrf = makeTemporarySession();
+
+        // If we didn't use a bearer token, we need to log in properly
+        logSessionIn(tempCsrf);
+
+        if (postRenew) {
+            discoverRoot();
+        }
+    }
+
+    @Override
+    public <T, Exn extends Exception> T withRenewal(Action<T, Exn> action)
+            throws Exn, IOException {
+        try {
+            return action.call();
+        } catch (SpallocException e) {
+            if (e.getResponseCode() == HTTP_UNAUTHORIZED) {
+                renew(true);
+                return action.call();
+            }
+            throw e;
+        } catch (IOException e) {
+            // Need to read the error message, like a barbarian!
+            if (e.getMessage().contains(HTTP_UNAUTHORIZED_MESSAGE)) {
+                renew(true);
+                return action.call();
+            }
+            throw e;
+        }
+    }
+
+    @Override
+    public synchronized RootInfo discoverRoot() throws IOException {
+        var conn = connection(SPALLOC_ROOT);
+        try (var is = checkForError(conn, "couldn't read service root")) {
+            var root = readJson(is, RootInfo.class);
+            this.csrfHeader = root.csrfHeader;
+            this.csrf = root.csrfToken;
+            root.csrfHeader = null;
+            root.csrfToken = null;
+            return root;
+        }
+    }
+
     /**
      * A websocket client that implements the Spalloc-proxied protocol.
      */
@@ -571,184 +752,4 @@ final class ClientSession implements Session {
         }
     }
 
-    /** Time between pings of the websocket. 30s. */
-    private static final int PING_DELAY = 30;
-
-    @Override
-    public ProxyProtocolClient websocket(URI url)
-            throws InterruptedException, IOException {
-        var wsc = new ProxyProtocolClientImpl(url);
-        if (nonNull(session)) {
-            log.debug("Attaching websocket to session {}", session);
-            wsc.addHeader(COOKIE, SESSION_NAME + "=" + session);
-        }
-        if (nonNull(csrfHeader) && nonNull(csrf)) {
-            log.debug("Marking websocket with token {}={}", csrfHeader, csrf);
-            wsc.addHeader(csrfHeader, csrf);
-        }
-        if (!wsc.connectBlocking()) {
-            if (nonNull(wsc.failure)) {
-                wsc.rethrowFailure();
-            }
-            // Don't know what went wrong! Log might say
-            throw new IOException("undiagnosed connection failure");
-        }
-        wsc.setConnectionLostTimeout(PING_DELAY);
-        return wsc;
-    }
-
-    private synchronized void authorizeConnection(HttpURLConnection c,
-            boolean forStateChange) {
-        /*
-         * For some really stupid reason, Java doesn't let you set a cookie
-         * manager on a per-connection basis, so we need to manage the session
-         * cookie ourselves.
-         */
-        if (session != null) {
-            log.debug("Attaching to session {}", session);
-            c.setRequestProperty(COOKIE, SESSION_NAME + "=" + session);
-        }
-
-        if (csrfHeader != null && csrf != null && forStateChange) {
-            log.debug("Marking session with token {}={}", csrfHeader, csrf);
-            c.setRequestProperty(csrfHeader, csrf);
-        }
-        c.setInstanceFollowRedirects(false);
-    }
-
-    /**
-     * Check for and handle any session cookie changes.
-     * <p>
-     * Assumes that the session key is in the {@code JSESSIONID} cookie.
-     *
-     * @param conn
-     *            Connection that's had a transaction processed.
-     * @return Whether the session cookie was set. Normally uninteresting.
-     */
-    @Override
-    public synchronized boolean trackCookie(HttpURLConnection conn) {
-        // Careful: spec allows for multiple Set-Cookie fields
-        boolean found = false;
-        var headerFields = conn.getHeaderFields();
-        var cookiesHeader = headerFields.get(SET_COOKIE);
-        if (cookiesHeader != null) {
-            for (String setCookie : cookiesHeader) {
-                log.debug("Cookie header: {}", setCookie);
-                var m = SESSION_ID_RE.matcher(setCookie);
-                if (m.find()) {
-                    session = m.group(1);
-                    found = true;
-                }
-            }
-        }
-        return found;
-    }
-
-    /** Helper for digging CSRF token info out of HTML. */
-    private Stream<String> getCSRF(String line) {
-        var m = CSRF_ID_RE.matcher(line);
-        return m.find() ? Stream.of(m.group(1)) : Stream.empty();
-    }
-
-    /**
-     * Initialise a new anonymous temporary session.
-     *
-     * @return The temporary CSRF token. Allows us to log in.
-     * @throws IOException
-     *             If things go wrong.
-     */
-    private String makeTemporarySession() throws IOException {
-        var c = connection(LOGIN_FORM);
-        try (var is = checkForError(c, "couldn't get login form")) {
-            // There's a session cookie at this point; we need it!
-            if (!trackCookie(c)) {
-                throw new IOException("could not establish session");
-            }
-            // This is nasty; parsing the HTML source
-            return readLines(is, UTF_8).stream().flatMap(this::getCSRF)
-                    .findFirst().orElseThrow(() -> new IOException(
-                            "could not parse CSRF token"));
-        }
-    }
-
-    /**
-     * Upgrade an anonymous session to a logged-in one.
-     *
-     * @param tempCsrf
-     *            The temporary CSRF token.
-     * @throws IOException
-     *             If things go wrong.
-     */
-    private void logSessionIn(String tempCsrf) throws IOException {
-        var c = connection(LOGIN_HANDLER, true);
-        c.setRequestMethod("POST");
-        writeForm(c, ofEntries(entry("_csrf", tempCsrf),
-                entry("submit", "submit"), entry("username", username),
-                entry("password", password)));
-        try (var ignored = checkForError(c, "login failed")) {
-            /*
-             * The result should be a redirect; the body is irrelevant but the
-             * headers matter. In particular, there should be a new session
-             * cookie after login.
-             */
-            if (!trackCookie(c)) {
-                throw new IOException("could not establish session");
-            }
-        }
-    }
-
-    /**
-     * Renew the session credentials.
-     *
-     * @param postRenew
-     *            Whether to rediscover the root data after session renewal.
-     * @throws IOException
-     *             If things go wrong.
-     */
-    private synchronized void renew(boolean postRenew) throws IOException {
-
-        // Create a temporary session so we can log in
-        var tempCsrf = makeTemporarySession();
-
-        // If we didn't use a bearer token, we need to log in properly
-        logSessionIn(tempCsrf);
-
-        if (postRenew) {
-            discoverRoot();
-        }
-    }
-
-    @Override
-    public <T, Exn extends Exception> T withRenewal(Action<T, Exn> action)
-            throws Exn, IOException {
-        try {
-            return action.call();
-        } catch (SpallocException e) {
-            if (e.getResponseCode() == HTTP_UNAUTHORIZED) {
-                renew(true);
-                return action.call();
-            }
-            throw e;
-        } catch (IOException e) {
-            // Need to read the error message, like a barbarian!
-            if (e.getMessage().contains(HTTP_UNAUTHORIZED_MESSAGE)) {
-                renew(true);
-                return action.call();
-            }
-            throw e;
-        }
-    }
-
-    @Override
-    public synchronized RootInfo discoverRoot() throws IOException {
-        var conn = connection(SPALLOC_ROOT);
-        try (var is = checkForError(conn, "couldn't read service root")) {
-            var root = readJson(is, RootInfo.class);
-            this.csrfHeader = root.csrfHeader;
-            this.csrf = root.csrfToken;
-            root.csrfHeader = null;
-            root.csrfToken = null;
-            return root;
-        }
-    }
 }

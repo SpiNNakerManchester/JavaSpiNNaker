@@ -156,17 +156,6 @@ class SpiNNaker1 implements SpiNNakerControl {
         txrx.bind(ROOT_BMP);
     }
 
-    /** Notes that a board probably needs its FPGA definitions reloading. */
-    private static class FPGAReloadRequired extends Exception {
-        private static final long serialVersionUID = 1L;
-
-        private final BMPBoard board;
-
-        FPGAReloadRequired(BMPBoard board) {
-            this.board = board;
-        }
-    }
-
     /**
      * Check whether an FPGA has come up in a good state.
      *
@@ -372,6 +361,17 @@ class SpiNNaker1 implements SpiNNakerControl {
         } catch (IOException e) {
             log.warn("Exception closing BMP transceiver for {}: {}",
                     machine.getName(), e.getMessage(), e);
+        }
+    }
+
+    /** Notes that a board probably needs its FPGA definitions reloading. */
+    private static class FPGAReloadRequired extends Exception {
+        private static final long serialVersionUID = 1L;
+
+        private final BMPBoard board;
+
+        FPGAReloadRequired(BMPBoard board) {
+            this.board = board;
         }
     }
 }

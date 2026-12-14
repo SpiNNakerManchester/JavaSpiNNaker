@@ -161,181 +161,10 @@ public class FirmwareLoader {
         this.board = board;
     }
 
-    /** Base class of exceptions thrown by the firmware loader. */
-    public abstract static class FirmwareLoaderException
-            extends RuntimeException {
-        private static final long serialVersionUID = -7057612243855126410L;
-
-        FirmwareLoaderException(String msg) {
-            super(msg);
-        }
-    }
-
-    /** An update of the firmware on a BMP failed. */
-    public static class UpdateFailedException extends FirmwareLoaderException {
-        private static final long serialVersionUID = 7925582707336953554L;
-
-        /** The data read back from the BMP. */
-        public final ByteBuffer data;
-
-        UpdateFailedException(ByteBuffer data) {
-            super("failed to update flash data correctly!");
-            this.data = data.asReadOnlyBuffer();
-            this.data.order(LITTLE_ENDIAN);
-        }
-    }
-
-    /** A CRC check failed. */
-    public static class CRCFailedException extends FirmwareLoaderException {
-        private static final long serialVersionUID = -4111893327837084643L;
-
-        /** The CRC calculated by the BMP. */
-        public final int crc;
-
-        CRCFailedException(int crc) {
-            super(format("CRC by BMP failed to match: 0x%08x", crc));
-            this.crc = crc;
-        }
-    }
-
-    /** A data chunk was too large for the firmware loader to handle. */
-    public static class TooLargeException extends FirmwareLoaderException {
-        private static final long serialVersionUID = -9025065456329109710L;
-
-        TooLargeException(long size) {
-            super(format("Bit file is too large for BMP buffer: 0x%08x", size));
-        }
-    }
-
     private static final int SUB_WORD_MASK = 3;
 
     private static boolean notAligned(int offset) {
         return (offset & SUB_WORD_MASK) != 0;
-    }
-
-    private static class FlashDataSector {
-        private final ByteBuffer buf;
-
-        FlashDataSector() {
-            buf = ByteBuffer.allocate(DATA_SECTOR_LENGTH);
-            buf.order(LITTLE_ENDIAN);
-        }
-
-        static FlashDataSector registers(int numItems, List<Integer> data) {
-            var fds = new FlashDataSector();
-            fds.registersHeader(numItems);
-            fds.registersPayload(data);
-            fds.buf.flip();
-            return fds;
-        }
-
-        static FlashDataSector bitfile(String name, int mtime, int crc,
-                FPGA chip, int timestamp, MemoryLocation baseAddress,
-                int length) {
-            var fds = new FlashDataSector();
-            fds.bitfileHeader(mtime, crc, chip, timestamp, baseAddress, length);
-            fds.bitfileName(name);
-            fds.buf.flip();
-            return fds;
-        }
-
-        private void pad(int targetLength, int value) {
-            while (buf.position() < targetLength
-                    && notAligned(buf.position())) {
-                buf.put((byte) value);
-            }
-            while (buf.position() < targetLength) {
-                buf.putInt(value);
-            }
-        }
-
-        private void registersHeader(int numItems) {
-            buf.put(REGISTER.value);
-            buf.put((byte) numItems);
-            pad(DATA_SECTOR_HEADER_BYTES, 0);
-        }
-
-        private void registersPayload(List<Integer> data) {
-            for (int item : data) {
-                buf.putInt(item);
-            }
-            pad(buf.capacity(), PAD);
-        }
-
-        private void bitfileHeader(int mtime, int crc, FPGA chip, int timestamp,
-                MemoryLocation baseAddress, int length) {
-            buf.put(BITFILE.value);
-
-            buf.put((byte) 0);
-            buf.putShort((short) (BITFILE_ENABLED_FLAG + chip.bits));
-            buf.putInt(timestamp);
-            buf.putInt(crc);
-            buf.putInt(baseAddress.address);
-            buf.putInt(length);
-            buf.putInt(mtime);
-
-            buf.putInt(PAD);
-            buf.putInt(PAD);
-        }
-
-        private void bitfileName(String name) {
-            var namedata = name.getBytes(StandardCharsets.UTF_8);
-            int namesize = min(namedata.length, BITFILE_NAME_MAX_LENGTH);
-            buf.put(1, (byte) namesize);
-            buf.put(namedata, 0, namesize);
-            while (buf.position() < buf.capacity()) {
-                buf.put((byte) 0);
-            }
-        }
-    }
-
-    /**
-     * Instructions to set a register on one or more FPGAs. This is done not
-     * just immediately, but also during BMP boot.
-     */
-    public static class RegisterSet {
-        private final FPGA fpga;
-
-        private final MemoryLocation address;
-
-        private final int value;
-
-        /**
-         * Constructs the instructions to set a register
-         *     with the default bank.
-         *
-         * @param fpga
-         *            Which FPGA's registers to set
-         * @param register
-         *            Which register is this
-         * @param value
-         *            The value to set
-         */
-        public RegisterSet(FPGA fpga, FPGAMainRegisters register, int value) {
-            this.fpga = fpga;
-            this.address = register.getAddress();
-            this.value = value;
-        }
-
-        /**
-         * Constructs the instructions to set a register
-         *     with the specified bank.
-         *
-         * @param fpga
-         *            Which FPGA's registers to set
-         * @param register
-         *            Which register is this
-         * @param bank
-         *            In which register bank (i.e., for which link)
-         * @param value
-         *            The value to set
-         */
-        public RegisterSet(FPGA fpga, FPGALinkRegisters register, int bank,
-                int value) {
-            this.fpga = fpga;
-            this.address = register.address(bank);
-            this.value = value;
-        }
     }
 
     private static void putBuffer(ByteBuffer target, ByteBuffer source,
@@ -651,6 +480,177 @@ public class FirmwareLoader {
             var loader = new FirmwareLoader(txrx, new BMPBoard(boardId));
             loader.firmware = firmware;
             loader.bitLoad(true);
+        }
+    }
+
+    /** Base class of exceptions thrown by the firmware loader. */
+    public abstract static class FirmwareLoaderException
+            extends RuntimeException {
+        private static final long serialVersionUID = -7057612243855126410L;
+
+        FirmwareLoaderException(String msg) {
+            super(msg);
+        }
+    }
+
+    /** An update of the firmware on a BMP failed. */
+    public static class UpdateFailedException extends FirmwareLoaderException {
+        private static final long serialVersionUID = 7925582707336953554L;
+
+        /** The data read back from the BMP. */
+        public final ByteBuffer data;
+
+        UpdateFailedException(ByteBuffer data) {
+            super("failed to update flash data correctly!");
+            this.data = data.asReadOnlyBuffer();
+            this.data.order(LITTLE_ENDIAN);
+        }
+    }
+
+    /** A CRC check failed. */
+    public static class CRCFailedException extends FirmwareLoaderException {
+        private static final long serialVersionUID = -4111893327837084643L;
+
+        /** The CRC calculated by the BMP. */
+        public final int crc;
+
+        CRCFailedException(int crc) {
+            super(format("CRC by BMP failed to match: 0x%08x", crc));
+            this.crc = crc;
+        }
+    }
+
+    /** A data chunk was too large for the firmware loader to handle. */
+    public static class TooLargeException extends FirmwareLoaderException {
+        private static final long serialVersionUID = -9025065456329109710L;
+
+        TooLargeException(long size) {
+            super(format("Bit file is too large for BMP buffer: 0x%08x", size));
+        }
+    }
+
+    private static class FlashDataSector {
+        private final ByteBuffer buf;
+
+        FlashDataSector() {
+            buf = ByteBuffer.allocate(DATA_SECTOR_LENGTH);
+            buf.order(LITTLE_ENDIAN);
+        }
+
+        static FlashDataSector registers(int numItems, List<Integer> data) {
+            var fds = new FlashDataSector();
+            fds.registersHeader(numItems);
+            fds.registersPayload(data);
+            fds.buf.flip();
+            return fds;
+        }
+
+        static FlashDataSector bitfile(String name, int mtime, int crc,
+               FPGA chip, int timestamp, MemoryLocation baseAddress,
+               int length) {
+            var fds = new FlashDataSector();
+            fds.bitfileHeader(mtime, crc, chip, timestamp, baseAddress, length);
+            fds.bitfileName(name);
+            fds.buf.flip();
+            return fds;
+        }
+
+        private void pad(int targetLength, int value) {
+            while (buf.position() < targetLength
+                    && notAligned(buf.position())) {
+                buf.put((byte) value);
+            }
+            while (buf.position() < targetLength) {
+                buf.putInt(value);
+            }
+        }
+
+        private void registersHeader(int numItems) {
+            buf.put(REGISTER.value);
+            buf.put((byte) numItems);
+            pad(DATA_SECTOR_HEADER_BYTES, 0);
+        }
+
+        private void registersPayload(List<Integer> data) {
+            for (int item : data) {
+                buf.putInt(item);
+            }
+            pad(buf.capacity(), PAD);
+        }
+
+        private void bitfileHeader(int mtime, int crc, FPGA chip, int timestamp,
+                                   MemoryLocation baseAddress, int length) {
+            buf.put(BITFILE.value);
+
+            buf.put((byte) 0);
+            buf.putShort((short) (BITFILE_ENABLED_FLAG + chip.bits));
+            buf.putInt(timestamp);
+            buf.putInt(crc);
+            buf.putInt(baseAddress.address);
+            buf.putInt(length);
+            buf.putInt(mtime);
+
+            buf.putInt(PAD);
+            buf.putInt(PAD);
+        }
+
+        private void bitfileName(String name) {
+            var namedata = name.getBytes(StandardCharsets.UTF_8);
+            int namesize = min(namedata.length, BITFILE_NAME_MAX_LENGTH);
+            buf.put(1, (byte) namesize);
+            buf.put(namedata, 0, namesize);
+            while (buf.position() < buf.capacity()) {
+                buf.put((byte) 0);
+            }
+        }
+    }
+
+    /**
+     * Instructions to set a register on one or more FPGAs. This is done not
+     * just immediately, but also during BMP boot.
+     */
+    public static class RegisterSet {
+        private final FPGA fpga;
+
+        private final MemoryLocation address;
+
+        private final int value;
+
+        /**
+         * Constructs the instructions to set a register
+         *     with the default bank.
+         *
+         * @param fpga
+         *            Which FPGA's registers to set
+         * @param register
+         *            Which register is this
+         * @param value
+         *            The value to set
+         */
+        public RegisterSet(FPGA fpga, FPGAMainRegisters register, int value) {
+            this.fpga = fpga;
+            this.address = register.getAddress();
+            this.value = value;
+        }
+
+        /**
+         * Constructs the instructions to set a register
+         *     with the specified bank.
+         *
+         * @param fpga
+         *            Which FPGA's registers to set
+         * @param register
+         *            Which register is this
+         * @param bank
+         *            In which register bank (i.e., for which link)
+         * @param value
+         *            The value to set
+         */
+        public RegisterSet(FPGA fpga, FPGALinkRegisters register, int bank,
+                           int value) {
+            this.fpga = fpga;
+            this.address = register.address(bank);
+            this.value = value;
         }
     }
 }

@@ -103,22 +103,6 @@ public class BootMessages {
         }
     }
 
-    /**
-     * A problem with loading a boot image.
-     */
-    private static final class BootImageException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        private BootImageException(String msg, Throwable cause) {
-            super(msg, cause);
-        }
-
-        @FormatMethod
-        private BootImageException(String format, Object... args) {
-            super(format(format, args));
-        }
-    }
-
     private static ByteBuffer readBootImage(URL bootImage) {
         // NB: This data is BIG endian!
         var buffer =
@@ -225,5 +209,21 @@ public class BootMessages {
         return concat(Stream.of(start),
                 concat(range(0, numDataPackets).mapToObj(this::getBootMessage),
                         Stream.of(finish)));
+    }
+
+    /**
+     * A problem with loading a boot image.
+     */
+    private static final class BootImageException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        private BootImageException(String msg, Throwable cause) {
+            super(msg, cause);
+        }
+
+        @FormatMethod
+        private BootImageException(String format, Object... args) {
+            super(format(format, args));
+        }
     }
 }

@@ -421,54 +421,6 @@ public class SpallocClientFactory {
             return v;
         }
 
-        /**
-         * Slightly convoluted class to fetch jobs. The complication means we
-         * get the initial failure exception nice and early, while we're ready
-         * for it. This code would be quite a lot simpler if we didn't want to
-         * get the exception during construction.
-         */
-        private class JobLister extends ListFetchingIter<URI> {
-            private URI next;
-
-            private List<URI> first;
-
-            JobLister(URI initial) throws IOException {
-                var first = getJobList(s.connection(initial));
-                next = first.next;
-                this.first = first.jobs;
-            }
-
-            private Jobs getJobList(HttpURLConnection conn) throws IOException {
-                try (var is = checkForError(conn, "couldn't list jobs")) {
-                    return readJson(is, Jobs.class);
-                } finally {
-                    s.trackCookie(conn);
-                }
-            }
-
-            @Override
-            List<URI> fetchNext() throws IOException {
-                if (nonNull(first)) {
-                    try {
-                        return first;
-                    } finally {
-                        first = null;
-                    }
-                }
-                var j = getJobList(s.connection(next));
-                next = j.next;
-                return j.jobs;
-            }
-
-            @Override
-            boolean canFetchMore() {
-                if (nonNull(first)) {
-                    return true;
-                }
-                return nonNull(next);
-            }
-        }
-
         private Stream<Job> listJobs(URI flags) throws IOException {
             var basicData = new JobLister(
                     nonNull(flags) ? jobs.resolve(flags) : jobs);
@@ -533,6 +485,54 @@ public class SpallocClientFactory {
                     s.trackCookie(conn);
                 }
             });
+        }
+
+        /**
+         * Slightly convoluted class to fetch jobs. The complication means we
+         * get the initial failure exception nice and early, while we're ready
+         * for it. This code would be quite a lot simpler if we didn't want to
+         * get the exception during construction.
+         */
+        private class JobLister extends ListFetchingIter<URI> {
+            private URI next;
+
+            private List<URI> first;
+
+            JobLister(URI initial) throws IOException {
+                var first = getJobList(s.connection(initial));
+                next = first.next;
+                this.first = first.jobs;
+            }
+
+            private Jobs getJobList(HttpURLConnection conn) throws IOException {
+                try (var is = checkForError(conn, "couldn't list jobs")) {
+                    return readJson(is, Jobs.class);
+                } finally {
+                    s.trackCookie(conn);
+                }
+            }
+
+            @Override
+            List<URI> fetchNext() throws IOException {
+                if (nonNull(first)) {
+                    try {
+                        return first;
+                    } finally {
+                        first = null;
+                    }
+                }
+                var j = getJobList(s.connection(next));
+                next = j.next;
+                return j.jobs;
+            }
+
+            @Override
+            boolean canFetchMore() {
+                if (nonNull(first)) {
+                    return true;
+                }
+                return nonNull(next);
+            }
         }
     }
 

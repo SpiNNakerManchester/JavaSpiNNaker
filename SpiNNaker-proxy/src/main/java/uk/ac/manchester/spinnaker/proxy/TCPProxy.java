@@ -148,6 +148,22 @@ public class TCPProxy {
     }
 
     /**
+     * The main method.
+     *
+     * @param args
+     *            {@code args[0]}: The local port to listen on <br>
+     *            {@code args[1]}: The remote host to proxy <br>
+     *            {@code args[2]}: The remote port to proxy
+     * @throws IOException
+     *             If we can't start the server.
+     * @throws IllegalArgumentException
+     *             If the wrong number of arguments are given.
+     */
+    public static void main(String[] args) throws IOException {
+        System.exit(new CommandLine(new CLI()).execute(args));
+    }
+
+    /**
      * Implementation of the command line handler.
      */
     @Command(name = "spinnaker-proxy", mixinStandardHelpOptions = true, //
@@ -192,26 +208,10 @@ public class TCPProxy {
         @Override
         public String[] getVersion() throws Exception {
             return new String[] {
-                requireNonNullElse(
-                        getClass().getPackage().getImplementationVersion(),
-                        DEFAULT)
+                    requireNonNullElse(
+                            getClass().getPackage().getImplementationVersion(),
+                            DEFAULT)
             };
         }
-    }
-
-    /**
-     * The main method.
-     *
-     * @param args
-     *            {@code args[0]}: The local port to listen on <br>
-     *            {@code args[1]}: The remote host to proxy <br>
-     *            {@code args[2]}: The remote port to proxy
-     * @throws IOException
-     *             If we can't start the server.
-     * @throws IllegalArgumentException
-     *             If the wrong number of arguments are given.
-     */
-    public static void main(String[] args) throws IOException {
-        System.exit(new CommandLine(new CLI()).execute(args));
     }
 }

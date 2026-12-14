@@ -153,83 +153,6 @@ public class TxrxProcess {
     private final Map<SCPConnection, RequestPipeline> requestPipelines;
 
     /**
-     * The API of a single request.
-     */
-    private interface Req {
-        /**
-         * Tests whether the reasons for resending are consistently
-         * timeouts.
-         *
-         * @return True if all reasons are timeouts.
-         */
-        boolean allTimeoutFailures();
-
-        /**
-         * Get the command being sent in the request.
-         *
-         * @return The request's SCP command.
-         */
-        CommandCode getCommand();
-
-        /**
-         * Which core is the destination of the request.
-         *
-         * @return The core location.
-         */
-        HasCoreLocation getDestination();
-
-        /**
-         * Number of retries remaining for the packet.
-         *
-         * @return The number of retries that may still be performed.
-         */
-        int getRetries();
-
-        /**
-         * Get the list of reasons why a message was retried.
-         *
-         * @return The retry reasons.
-         */
-        List<String> getRetryReasons();
-
-        /**
-         * Report a failure to the process.
-         *
-         * @param exception
-         *            The problem that is being reported.
-         */
-        void handleError(Exception exception);
-
-        /**
-         * Handle the reception of a message.
-         *
-         * @param msg
-         *            the content of the message, in a little-endian buffer.
-         * @throws Exception
-         *             If something goes wrong.
-         */
-        void parseReceivedResponse(SCPResultMessage msg) throws Exception;
-
-        /**
-         * Send the request again.
-         *
-         * @param reason
-         *            Why the request is being sent again.
-         * @throws IOException
-         *             If the connection throws.
-         */
-        void resend(Object reason) throws IOException;
-
-        /**
-         * Send the request.
-         *
-         * @throws IOException
-         *             If the connection throws.
-         */
-        void send() throws IOException;
-    }
-
-    /**
      * The maps of outstanding requests on each connection.
      */
     private static final Map<SCPConnection,
@@ -472,6 +395,83 @@ public class TxrxProcess {
     }
 
     /**
+     * The API of a single request.
+     */
+    private interface Req {
+        /**
+         * Tests whether the reasons for resending are consistently
+         * timeouts.
+         *
+         * @return True if all reasons are timeouts.
+         */
+        boolean allTimeoutFailures();
+
+        /**
+         * Get the command being sent in the request.
+         *
+         * @return The request's SCP command.
+         */
+        CommandCode getCommand();
+
+        /**
+         * Which core is the destination of the request.
+         *
+         * @return The core location.
+         */
+        HasCoreLocation getDestination();
+
+        /**
+         * Number of retries remaining for the packet.
+         *
+         * @return The number of retries that may still be performed.
+         */
+        int getRetries();
+
+        /**
+         * Get the list of reasons why a message was retried.
+         *
+         * @return The retry reasons.
+         */
+        List<String> getRetryReasons();
+
+        /**
+         * Report a failure to the process.
+         *
+         * @param exception
+         *            The problem that is being reported.
+         */
+        void handleError(Exception exception);
+
+        /**
+         * Handle the reception of a message.
+         *
+         * @param msg
+         *            the content of the message, in a little-endian buffer.
+         * @throws Exception
+         *             If something goes wrong.
+         */
+        void parseReceivedResponse(SCPResultMessage msg) throws Exception;
+
+        /**
+         * Send the request again.
+         *
+         * @param reason
+         *            Why the request is being sent again.
+         * @throws IOException
+         *             If the connection throws.
+         */
+        void resend(Object reason) throws IOException;
+
+        /**
+         * Send the request.
+         *
+         * @throws IOException
+         *             If the connection throws.
+         */
+        void send() throws IOException;
+    }
+
+    /**
      * States that a particular request failed with a particular exception. The
      * request should not be retried once this has been generated.
      */
@@ -519,118 +519,6 @@ public class TxrxProcess {
         private final Map<Integer, Req> outstandingRequests;
 
         private long nextSendTime = 0;
-
-        /**
-         * Per message record.
-         *
-         * @param <T>
-         *            The type of response expected to the request in the
-         *            message.
-         */
-        private final class Request<T extends SCPResponse> implements Req {
-            /** Request in progress. */
-            private final SCPRequest<T> request;
-
-            /** Payload of request in progress. */
-            private final ByteBuffer requestData;
-
-            private int seq;
-
-            /** Callback function for response. */
-            private final Consumer<T> callback;
-
-            /** Retry reasons. */
-            private final List<String> retryReason;
-
-            /** Number of retries remaining for the packet. */
-            private int retries;
-
-            /**
-             * Make a record.
-             *
-             * @param request
-             *            The request.
-             * @param callback
-             *            The success callback.
-             */
-            private Request(SCPRequest<T> request, Consumer<T> callback) {
-                this.request = request;
-                this.requestData = request.getMessageData(connection.getChip());
-                this.seq = request.scpRequestHeader.getSequence();
-                this.callback = callback;
-                retryReason = new ArrayList<>();
-                retries = numRetries;
-            }
-
-            @Override
-            public void send() throws IOException {
-                if (waitUntil(nextSendTime)) {
-                    throw new InterruptedIOException(
-                            "interrupted while waiting to send");
-                }
-                log.debug("Sending request {} with connection {}", request,
-                        connection);
-                switch (request.sdpHeader.getFlags()) {
-                    case REPLY_EXPECTED:
-                    case REPLY_EXPECTED_NO_P2P:
-                        connection.send(requestData, seq);
-                        break;
-                    default:
-                        connection.send(requestData);
-                }
-                nextSendTime = nanoTime() + INTER_SEND_INTERVAL_NS;
-            }
-
-            @Override
-            public void resend(Object reason) throws IOException {
-                retries--;
-                retryReason.add(reason.toString());
-                if (retryTracker != null) {
-                    retryTracker.retryNeeded();
-                }
-                requestData.rewind();
-                send();
-            }
-
-            @Override
-            public boolean allTimeoutFailures() {
-                return retryReason.stream().allMatch(REASON_TIMEOUT::equals);
-            }
-
-            @Override
-            public void parseReceivedResponse(SCPResultMessage msg)
-                    throws Exception {
-                var response = msg.parsePayload(request);
-                if (callback != null) {
-                    callback.accept(response);
-                }
-            }
-
-            @Override
-            public SDPLocation getDestination() {
-                return request.sdpHeader.getDestination();
-            }
-
-            @Override
-            public void handleError(Exception exception) {
-                failure = new Failure(request, exception);
-            }
-
-            @Override
-            public CommandCode getCommand() {
-                return request.scpRequestHeader.command;
-            }
-
-            @Override
-            public int getRetries() {
-                return retries;
-            }
-
-            @Override
-            public List<String> getRetryReasons() {
-                return retryReason;
-            }
-        }
 
         /**
          * Create a request handling pipeline.
@@ -937,6 +825,118 @@ public class TxrxProcess {
                         super.toString(), numRequests,
                         outstandingRequests.size(),
                         numResent, numRetryCodeResent, numTimeouts);
+            }
+        }
+
+        /**
+         * Per message record.
+         *
+         * @param <T>
+         *            The type of response expected to the request in the
+         *            message.
+         */
+        private final class Request<T extends SCPResponse> implements Req {
+            /** Request in progress. */
+            private final SCPRequest<T> request;
+
+            /** Payload of request in progress. */
+            private final ByteBuffer requestData;
+
+            private int seq;
+
+            /** Callback function for response. */
+            private final Consumer<T> callback;
+
+            /** Retry reasons. */
+            private final List<String> retryReason;
+
+            /** Number of retries remaining for the packet. */
+            private int retries;
+
+            /**
+             * Make a record.
+             *
+             * @param request
+             *            The request.
+             * @param callback
+             *            The success callback.
+             */
+            private Request(SCPRequest<T> request, Consumer<T> callback) {
+                this.request = request;
+                this.requestData = request.getMessageData(connection.getChip());
+                this.seq = request.scpRequestHeader.getSequence();
+                this.callback = callback;
+                retryReason = new ArrayList<>();
+                retries = numRetries;
+            }
+
+            @Override
+            public void send() throws IOException {
+                if (waitUntil(nextSendTime)) {
+                    throw new InterruptedIOException(
+                            "interrupted while waiting to send");
+                }
+                log.debug("Sending request {} with connection {}", request,
+                        connection);
+                switch (request.sdpHeader.getFlags()) {
+                    case REPLY_EXPECTED:
+                    case REPLY_EXPECTED_NO_P2P:
+                        connection.send(requestData, seq);
+                        break;
+                    default:
+                        connection.send(requestData);
+                }
+                nextSendTime = nanoTime() + INTER_SEND_INTERVAL_NS;
+            }
+
+            @Override
+            public void resend(Object reason) throws IOException {
+                retries--;
+                retryReason.add(reason.toString());
+                if (retryTracker != null) {
+                    retryTracker.retryNeeded();
+                }
+                requestData.rewind();
+                send();
+            }
+
+            @Override
+            public boolean allTimeoutFailures() {
+                return retryReason.stream().allMatch(REASON_TIMEOUT::equals);
+            }
+
+            @Override
+            public void parseReceivedResponse(SCPResultMessage msg)
+                    throws Exception {
+                var response = msg.parsePayload(request);
+                if (callback != null) {
+                    callback.accept(response);
+                }
+            }
+
+            @Override
+            public SDPLocation getDestination() {
+                return request.sdpHeader.getDestination();
+            }
+
+            @Override
+            public void handleError(Exception exception) {
+                failure = new Failure(request, exception);
+            }
+
+            @Override
+            public CommandCode getCommand() {
+                return request.scpRequestHeader.command;
+            }
+
+            @Override
+            public int getRetries() {
+                return retries;
+            }
+
+            @Override
+            public List<String> getRetryReasons() {
+                return retryReason;
             }
         }
     }

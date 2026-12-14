@@ -29,28 +29,6 @@ import com.google.errorprone.annotations.Immutable;
 @Immutable
 @JsonFormat(shape = ARRAY)
 public final class DownLink {
-    /**
-     * Describes one end of a link that is disabled.
-     */
-    @Immutable
-    public static final class End {
-        private End(BoardCoords board, Direction direction) {
-            this.board = board;
-            this.direction = direction;
-        }
-
-        /**
-         * On what board is this end of the link.
-         */
-        @Valid
-        public final BoardCoords board;
-
-        /**
-         * In which direction does this end of the link go.
-         */
-        @NotNull
-        public final Direction direction;
-    }
 
     /**
      * Create a down link description.
@@ -77,4 +55,27 @@ public final class DownLink {
     /** The other end of the down link. */
     @Valid
     public final DownLink.End end2;
+
+    /**
+     * Describes one end of a link that is disabled.
+     */
+    @Immutable
+    public static final class End {
+        private End(BoardCoords board, Direction direction) {
+            this.board = board;
+            this.direction = direction;
+        }
+
+        /**
+         * On what board is this end of the link.
+         */
+        @Valid
+        public final BoardCoords board;
+
+        /**
+         * In which direction does this end of the link go.
+         */
+        @NotNull
+        public final Direction direction;
+    }
 }

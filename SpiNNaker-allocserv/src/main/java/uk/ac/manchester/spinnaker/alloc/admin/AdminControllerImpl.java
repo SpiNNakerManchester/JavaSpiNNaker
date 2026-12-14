@@ -168,17 +168,6 @@ public class AdminControllerImpl extends DatabaseAwareBean
     @Autowired
     private URLPathMaker urlMaker;
 
-    private class MachineName {
-        private String name;
-
-        private boolean inService;
-
-        MachineName(Row row) {
-            name = row.getString("machine_name");
-            inService = row.getBoolean("in_service");
-        }
-    }
-
     private Map<String, Boolean> getMachineNames(boolean allowOutOfService) {
         try (var conn = getConnection();
                 var listMachines = conn.query(LIST_MACHINE_NAMES)) {
@@ -338,38 +327,6 @@ public class AdminControllerImpl extends DatabaseAwareBean
             log.warn("database access issue", e);
         }
         return errors(e);
-    }
-
-    private static class AdminException extends RuntimeException {
-        private static final long serialVersionUID = 8401068773689159840L;
-
-        AdminException(String message) {
-            super(message);
-        }
-    }
-
-    private static final class NoUser extends AdminException {
-        private static final long serialVersionUID = 6430674580385445089L;
-
-        private NoUser() {
-            super("no such user");
-        }
-    }
-
-    private static final class NoGroup extends AdminException {
-        private static final long serialVersionUID = -4593707687103047377L;
-
-        private NoGroup() {
-            super("no such group");
-        }
-    }
-
-    private static final class NoBoard extends AdminException {
-        private static final long serialVersionUID = -4017368969526085002L;
-
-        private NoBoard() {
-            super("no such board");
-        }
     }
 
     /**
@@ -901,6 +858,49 @@ public class AdminControllerImpl extends DatabaseAwareBean
         } catch (IOException e) {
             throw new AdminException(
                     "problem with processing file: " + e.getMessage());
+        }
+    }
+
+    private class MachineName {
+        private String name;
+
+        private boolean inService;
+
+        MachineName(Row row) {
+            name = row.getString("machine_name");
+            inService = row.getBoolean("in_service");
+        }
+    }
+
+    private static class AdminException extends RuntimeException {
+        private static final long serialVersionUID = 8401068773689159840L;
+
+        AdminException(String message) {
+            super(message);
+        }
+    }
+
+    private static final class NoUser extends AdminException {
+        private static final long serialVersionUID = 6430674580385445089L;
+
+        private NoUser() {
+            super("no such user");
+        }
+    }
+
+    private static final class NoGroup extends AdminException {
+        private static final long serialVersionUID = -4593707687103047377L;
+
+        private NoGroup() {
+            super("no such group");
+        }
+    }
+
+    private static final class NoBoard extends AdminException {
+        private static final long serialVersionUID = -4017368969526085002L;
+
+        private NoBoard() {
+            super("no such board");
         }
     }
 }

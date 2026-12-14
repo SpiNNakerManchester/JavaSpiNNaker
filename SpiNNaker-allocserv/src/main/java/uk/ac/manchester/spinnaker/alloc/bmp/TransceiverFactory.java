@@ -66,31 +66,6 @@ public class TransceiverFactory
         implements TransceiverFactoryAPI<BMPTransceiverInterface> {
     private static final Logger log = getLogger(TransceiverFactory.class);
 
-    private static final class Key {
-        private final String machine;
-
-        private final BMPCoords bmp;
-
-        Key(String machine, BMPCoords bmp) {
-            this.machine = machine;
-            this.bmp = bmp;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (o instanceof Key) {
-                var other = (Key) o;
-                return machine.equals(other.machine) && bmp.equals(other.bmp);
-            }
-            return false;
-        }
-
-        @Override
-        public int hashCode() {
-            return hash(machine, bmp);
-        }
-    }
-
     @GuardedBy("itself")
     private final Map<Key, BMPTransceiverInterface> txrxMap = new HashMap<>();
 
@@ -136,14 +111,6 @@ public class TransceiverFactory
                 throw (InterruptedException) t;
             }
             throw e;
-        }
-    }
-
-    private static class TransceiverFactoryException extends RuntimeException {
-        private static final long serialVersionUID = 2102592240724419836L;
-
-        TransceiverFactoryException(String msg, Exception e) {
-            super(msg, e);
         }
     }
 
@@ -234,6 +201,68 @@ public class TransceiverFactory
     }
 
     /**
+     * Not a public API! Do not call outside of test code.
+     *
+     * @return The test interface.
+     * @hidden
+     */
+    @ForTestingOnly
+    @RestrictedApi(explanation = "just for testing", link = "index.html",
+            allowedOnPath = ".*/src/test/java/.*")
+    public final TestAPI getTestAPI() {
+        ForTestingOnly.Utils.checkForTestClassOnStack();
+        return new TestAPI() {
+            @Override
+            public Blacklist getCurrentBlacklist() {
+                synchronized (setBlacklist) {
+                    return setBlacklist.getValue();
+                }
+            }
+
+            @Override
+            public void setFactory(TestTransceiverFactory factory) {
+                testFactory = factory;
+                synchronized (txrxMap) {
+                    txrxMap.clear();
+                }
+            }
+        };
+    }
+
+    private static final class Key {
+        private final String machine;
+
+        private final BMPCoords bmp;
+
+        Key(String machine, BMPCoords bmp) {
+            this.machine = machine;
+            this.bmp = bmp;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (o instanceof Key) {
+                var other = (Key) o;
+                return machine.equals(other.machine) && bmp.equals(other.bmp);
+            }
+            return false;
+        }
+
+        @Override
+        public int hashCode() {
+            return hash(machine, bmp);
+        }
+    }
+
+    private static class TransceiverFactoryException extends RuntimeException {
+        private static final long serialVersionUID = 2102592240724419836L;
+
+        TransceiverFactoryException(String msg, Exception e) {
+            super(msg, e);
+        }
+    }
+
+    /**
      * Not a public API! Operations for testing only.
      *
      * @hidden
@@ -272,37 +301,8 @@ public class TransceiverFactory
              * @return Transceiver for testing.
              */
             BMPTransceiverInterface create(String machineName,
-                    BMPConnectionData data,
-                    ValueHolder<Blacklist> setBlacklist);
+                                           BMPConnectionData data,
+                                           ValueHolder<Blacklist> setBlacklist);
         }
-    }
-
-    /**
-     * Not a public API! Do not call outside of test code.
-     *
-     * @return The test interface.
-     * @hidden
-     */
-    @ForTestingOnly
-    @RestrictedApi(explanation = "just for testing", link = "index.html",
-            allowedOnPath = ".*/src/test/java/.*")
-    public final TestAPI getTestAPI() {
-        ForTestingOnly.Utils.checkForTestClassOnStack();
-        return new TestAPI() {
-            @Override
-            public Blacklist getCurrentBlacklist() {
-                synchronized (setBlacklist) {
-                    return setBlacklist.getValue();
-                }
-            }
-
-            @Override
-            public void setFactory(TestTransceiverFactory factory) {
-                testFactory = factory;
-                synchronized (txrxMap) {
-                    txrxMap.clear();
-                }
-            }
-        };
     }
 }

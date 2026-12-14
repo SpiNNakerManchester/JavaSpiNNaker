@@ -134,11 +134,6 @@ public class ProxyCore implements AutoCloseable {
         recvFrom = Set.copyOf(hosts.values());
     }
 
-    @FunctionalInterface
-    private interface Impl {
-        ByteBuffer call(ByteBuffer message) throws IOException;
-    }
-
     private Impl decode(int opcode) {
         switch (ProxyOp.values()[opcode]) {
             case OPEN:
@@ -516,5 +511,10 @@ public class ProxyCore implements AutoCloseable {
                 }
             }
         }
+    }
+
+    @FunctionalInterface
+    private interface Impl {
+        ByteBuffer call(ByteBuffer message) throws IOException;
     }
 }

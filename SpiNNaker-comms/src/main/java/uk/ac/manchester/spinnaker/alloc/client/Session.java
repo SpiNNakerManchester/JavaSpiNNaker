@@ -129,32 +129,6 @@ interface Session {
     boolean trackCookie(HttpURLConnection conn);
 
     /**
-     * An action used by {@link ClientSession#withRenewal(Action)
-     * withRenewal()}. The action will be performed once, and if it fails with a
-     * permission fault, the session will be renewed and the action performed
-     * exactly once more.
-     *
-     * @param <T>
-     *            The type of the result of the action.
-     * @param <Exn>
-     *            The extra exceptions that may be thrown by the action.
-     */
-    @FunctionalInterface
-    interface Action<T, Exn extends Exception> extends Callable<T> {
-        /**
-         * Perform the action.
-         *
-         * @return The result of the action.
-         * @throws Exn
-         *             If another failure happens.
-         * @throws IOException
-         *             If network I/O fails.
-         */
-        @Override
-        T call() throws Exn, IOException;
-    }
-
-    /**
      * Carry out an action, applying session renewal <em>once</em> if needed.
      *
      * @param <T>
@@ -197,4 +171,30 @@ interface Session {
      */
     ProxyProtocolClient websocket(URI url)
             throws InterruptedException, IOException;
+
+    /**
+     * An action used by {@link ClientSession#withRenewal(Action)
+     * withRenewal()}. The action will be performed once, and if it fails with a
+     * permission fault, the session will be renewed and the action performed
+     * exactly once more.
+     *
+     * @param <T>
+     *            The type of the result of the action.
+     * @param <Exn>
+     *            The extra exceptions that may be thrown by the action.
+     */
+    @FunctionalInterface
+    interface Action<T, Exn extends Exception> extends Callable<T> {
+        /**
+         * Perform the action.
+         *
+         * @return The result of the action.
+         * @throws Exn
+         *             If another failure happens.
+         * @throws IOException
+         *             If network I/O fails.
+         */
+        @Override
+        T call() throws Exn, IOException;
+    }
 }

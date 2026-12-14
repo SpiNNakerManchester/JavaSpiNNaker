@@ -24,6 +24,26 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class DockerInspectResponse {
+    private State state;
+
+    /**
+     * {@return the state descriptor}
+     */
+    @JsonProperty("State")
+    public State getState() {
+        return state;
+    }
+
+    /**
+     * Set the state.
+     *
+     * @param state
+     *            the state to set
+     */
+    void setState(State state) {
+        this.state = state;
+    }
+
     /**
      * Docker container state descriptor.
      */
@@ -48,25 +68,5 @@ public class DockerInspectResponse {
         public void setRunning(boolean running) {
             this.running = running;
         }
-    }
-
-    private State state;
-
-    /**
-     * {@return the state descriptor}
-     */
-    @JsonProperty("State")
-    public State getState() {
-        return state;
-    }
-
-    /**
-     * Set the state.
-     *
-     * @param state
-     *            the state to set
-     */
-    void setState(State state) {
-        this.state = state;
     }
 }

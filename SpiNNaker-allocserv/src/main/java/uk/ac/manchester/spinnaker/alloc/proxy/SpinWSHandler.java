@@ -92,39 +92,6 @@ public class SpinWSHandler extends BinaryWebSocketHandler
     /** The {@link #PATH} as a template. */
     private final UriTemplate template = new UriTemplate(PATH);
 
-    /**
-     * Type-safe session property descriptor.
-     *
-     * @param <T>
-     *            The type of the property.
-     */
-    private static final class Property<T> {
-        private final String name;
-
-        private final Class<T> cls;
-
-        /**
-         * Constructs the property descriptor.
-         *
-         * @param name
-         *            The name of the property.
-         * @param cls
-         *            The class of the property.
-         */
-        Property(String name, Class<T> cls) {
-            this.name = SpinWSHandler.class + ":" + name;
-            this.cls = cls;
-        }
-
-        T get(WebSocketSession session) {
-            return cls.cast(session.getAttributes().get(name));
-        }
-
-        void put(Map<String, Object> attributes, T value) {
-            attributes.put(name, value);
-        }
-    }
-
     private static final Property<Job> JOB =
             new Property<>("job", Job.class);
 
@@ -327,6 +294,39 @@ public class SpinWSHandler extends BinaryWebSocketHandler
     protected final void delegateToProxy(BinaryMessage message, ProxyCore proxy)
             throws IOException {
         proxy.handleClientMessage(message.getPayload().order(LITTLE_ENDIAN));
+    }
+
+    /**
+     * Type-safe session property descriptor.
+     *
+     * @param <T>
+     *            The type of the property.
+     */
+    private static final class Property<T> {
+        private final String name;
+
+        private final Class<T> cls;
+
+        /**
+         * Constructs the property descriptor.
+         *
+         * @param name
+         *            The name of the property.
+         * @param cls
+         *            The class of the property.
+         */
+        Property(String name, Class<T> cls) {
+            this.name = SpinWSHandler.class + ":" + name;
+            this.cls = cls;
+        }
+
+        T get(WebSocketSession session) {
+            return cls.cast(session.getAttributes().get(name));
+        }
+
+        void put(Map<String, Object> attributes, T value) {
+            attributes.put(name, value);
+        }
     }
 
     /**

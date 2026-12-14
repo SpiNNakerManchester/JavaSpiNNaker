@@ -116,6 +116,11 @@ public class HostExecuteDataSpecification extends ExecuteDataSpecification {
         }
     }
 
+    @Override
+    public void close() throws IOException {
+        txrx.close();
+    }
+
     private class HostBoardWorker extends BoardWorker {
         HostBoardWorker(TransceiverInterface txrx, Ethernet board,
                 DSEStorage storage) throws StorageException {
@@ -148,10 +153,5 @@ public class HostExecuteDataSpecification extends ExecuteDataSpecification {
             txrx.writeMemory(core.getScampCore(), baseAddress, data);
             return written;
         }
-    }
-
-    @Override
-    public void close() throws IOException {
-        txrx.close();
     }
 }

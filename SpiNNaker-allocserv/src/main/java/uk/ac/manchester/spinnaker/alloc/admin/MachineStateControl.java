@@ -132,187 +132,6 @@ public class MachineStateControl extends DatabaseAwareBean {
     }
 
     /**
-     * Access to the enablement-state of a board.
-     */
-    public final class BoardState {
-        // No validity definitions; instances originate in DB
-        /** The name of the containing SpiNNaker machine. */
-        public final String machineName;
-
-        /** The machine ID. Unique. */
-        public final int machineId;
-
-        /** The board ID. Unique. */
-        public final int id;
-
-        /** The X triad coordinate. */
-        public final int x;
-
-        /** The Y triad coordinate. */
-        public final int y;
-
-        /** The Z triad coordinate. */
-        public final int z;
-
-        /** The cabinet number. */
-        public final int cabinet;
-
-        /** The frame number. */
-        public final int frame;
-
-        /** The board number. */
-        public final Integer board;
-
-        /** The IP address managed by the board's root chip. */
-        public final String address;
-
-        /** The BMP serial number, if known. */
-        public final String bmpSerial;
-
-        /** The physical board serial number, if known. */
-        public final String physicalSerial;
-
-        /** The BMP id. */
-        public final int bmpId;
-
-        private BoardState(Row row) {
-            this.id = row.getInt("board_id");
-            this.x = row.getInt("x");
-            this.y = row.getInt("y");
-            this.z = row.getInt("z");
-            this.cabinet = row.getInt("cabinet");
-            this.frame = row.getInt("frame");
-            this.board = row.getInteger("board_num");
-            this.address = row.getString("address");
-            this.machineName = row.getString("machine_name");
-            this.bmpSerial = row.getString("bmp_serial_id");
-            this.physicalSerial = row.getString("physical_serial_id");
-            this.bmpId = row.getInt("bmp_id");
-            this.machineId = row.getInt("machine_id");
-        }
-
-        /**
-         * The allocatable state of the board.
-         *
-         * If a board is not allocatable,
-         * it will not be handed out in new allocations to jobs,
-         * but can continue to be used by whatever job
-         * it is currently allocated to (if any).
-         *
-         * @return The allocatable state of the board.
-         */
-        public boolean getState() {
-            return executeRead(conn -> {
-                try (var q = conn.query(GET_FUNCTIONING_FIELD)) {
-                    return q.call1(bool("functioning"), id).orElse(false);
-                }
-            });
-        }
-
-        /**
-         * Sets the allocatable state to set the board to.
-         *
-         * @param newValue
-         *            The allocatable state to set the board to.
-         */
-        public void setState(boolean newValue) {
-            execute(conn -> {
-                try (var u = conn.update(SET_FUNCTIONING_FIELD)) {
-                    return u.call(newValue, id);
-                }
-            });
-        }
-
-        /**
-         * {@return What job has been allocated to the board}
-         */
-        public Optional<Integer> getAllocatedJob() {
-            return executeRead(conn -> {
-                try (var q = conn.query(GET_BOARD_JOB)) {
-                    return q.call1(integer("allocated_job"), id);
-                }
-            });
-        }
-
-        /**
-         * {@return Is the board switched on}
-         */
-        public boolean getPower() {
-            return executeRead(conn -> {
-                try (var q = conn.query(GET_BOARD_POWER_INFO)) {
-                    return q.call1(bool("board_power"), id).orElse(false);
-                }
-            });
-        }
-
-        /**
-         * {@return When was the board last switched on}
-         */
-        public Optional<Instant> getPowerOnTime() {
-            return executeRead(conn -> {
-                try (var q = conn.query(GET_BOARD_POWER_INFO)) {
-                    return q.call1(instant("power_on_timestamp"), id);
-                }
-            });
-        }
-
-        /**
-         * {@return When was the board last switched off}
-         */
-        public Optional<Instant> getPowerOffTime() {
-            return executeRead(conn -> {
-                try (var q = conn.query(GET_BOARD_POWER_INFO)) {
-                    return q.call1(instant("power_off_timestamp"), id);
-                }
-            });
-        }
-
-        /**
-         * {@return What issues have been logged against the board}
-         */
-        public List<BoardIssueReport> getReports() {
-            return executeRead(conn -> {
-                try (var q = conn.query(GET_BOARD_REPORTS)) {
-                    return q.call(BoardIssueReport::new, id);
-                }
-            });
-        }
-
-        @Override
-        public String toString() {
-            return format("(%d,%d,%d)", x, y, z);
-        }
-
-        /**
-         * Convert this active object to a static record.
-         *
-         * @return The static (conceptually serialisable) record object.
-         */
-        public BoardRecord toBoardRecord() {
-            var br = new BoardRecord();
-            br.setId(id);
-            br.setBmpId(bmpId);
-            br.setMachineName(machineName);
-            br.setX(x);
-            br.setY(y);
-            br.setZ(z);
-            br.setCabinet(cabinet);
-            br.setFrame(frame);
-            br.setBoard(board);
-            br.setIpAddress(address);
-            br.setBmpSerial(bmpSerial);
-            br.setPhysicalSerial(physicalSerial);
-            br.setLastPowerOn(getPowerOnTime().orElse(null));
-            br.setLastPowerOff(getPowerOffTime().orElse(null));
-            br.setPowered(getPower());
-            br.setJobId(getAllocatedJob().orElse(null));
-            br.setReports(getReports());
-            br.setEnabled(getState());
-            return br;
-        }
-    }
-
-    /**
      * Look up a board for management.
      *
      * @param id
@@ -400,17 +219,6 @@ public class MachineStateControl extends DatabaseAwareBean {
         });
     }
 
-    private class MachineNameId {
-        private int id;
-
-        private String name;
-
-        MachineNameId(Row row) {
-            id = row.getInt("machine_id");
-            name = row.getString("machine_name");
-        }
-    }
-
     /**
      * {@return The unacknowledged reports about boards with potential problems
      *         in existing machines, categorised by machine}
@@ -470,23 +278,6 @@ public class MachineStateControl extends DatabaseAwareBean {
                 return this; // Unimportant value
             }
         });
-    }
-
-    /**
-     * Exception thrown when the machine state can't be read from or written to
-     * a BMP. This includes when a blacklist can't be accessed or when the
-     * machine state structure can't be read.
-     */
-    public static final class MachineStateException extends RuntimeException {
-        private static final long serialVersionUID = -6450838951059318431L;
-
-        private MachineStateException(String msg, Exception exn) {
-            super(msg, exn);
-        }
-
-        private MachineStateException(String msg) {
-            super(msg);
-        }
     }
 
     /**
@@ -579,18 +370,6 @@ public class MachineStateControl extends DatabaseAwareBean {
         batchReqs(machineName, "retrieving serial numbers",
                 props.getSerialReadBatchSize(),
                 id -> new Op(CREATE_SERIAL_READ_REQ, id), Op::completed);
-    }
-
-    private interface InterruptableConsumer<T> {
-        /**
-         * Performs this operation on the given argument.
-         *
-         * @param t
-         *            the input argument
-         * @throws InterruptedException
-         *             if interrupted
-         */
-        void accept(T t) throws InterruptedException;
     }
 
     /**
@@ -851,6 +630,227 @@ public class MachineStateControl extends DatabaseAwareBean {
                         .orElse(false);
             }
         });
+    }
+
+    /**
+     * Exception thrown when the machine state can't be read from or written to
+     * a BMP. This includes when a blacklist can't be accessed or when the
+     * machine state structure can't be read.
+     */
+    public static final class MachineStateException extends RuntimeException {
+        private static final long serialVersionUID = -6450838951059318431L;
+
+        private MachineStateException(String msg, Exception exn) {
+            super(msg, exn);
+        }
+
+        private MachineStateException(String msg) {
+            super(msg);
+        }
+    }
+
+    private interface InterruptableConsumer<T> {
+        /**
+         * Performs this operation on the given argument.
+         *
+         * @param t
+         *            the input argument
+         * @throws InterruptedException
+         *             if interrupted
+         */
+        void accept(T t) throws InterruptedException;
+    }
+
+    private class MachineNameId {
+        private int id;
+
+        private String name;
+
+        MachineNameId(Row row) {
+            id = row.getInt("machine_id");
+            name = row.getString("machine_name");
+        }
+    }
+
+    /**
+     * Access to the enablement-state of a board.
+     */
+    public final class BoardState {
+        // No validity definitions; instances originate in DB
+        /** The name of the containing SpiNNaker machine. */
+        public final String machineName;
+
+        /** The machine ID. Unique. */
+        public final int machineId;
+
+        /** The board ID. Unique. */
+        public final int id;
+
+        /** The X triad coordinate. */
+        public final int x;
+
+        /** The Y triad coordinate. */
+        public final int y;
+
+        /** The Z triad coordinate. */
+        public final int z;
+
+        /** The cabinet number. */
+        public final int cabinet;
+
+        /** The frame number. */
+        public final int frame;
+
+        /** The board number. */
+        public final Integer board;
+
+        /** The IP address managed by the board's root chip. */
+        public final String address;
+
+        /** The BMP serial number, if known. */
+        public final String bmpSerial;
+
+        /** The physical board serial number, if known. */
+        public final String physicalSerial;
+
+        /** The BMP id. */
+        public final int bmpId;
+
+        private BoardState(Row row) {
+            this.id = row.getInt("board_id");
+            this.x = row.getInt("x");
+            this.y = row.getInt("y");
+            this.z = row.getInt("z");
+            this.cabinet = row.getInt("cabinet");
+            this.frame = row.getInt("frame");
+            this.board = row.getInteger("board_num");
+            this.address = row.getString("address");
+            this.machineName = row.getString("machine_name");
+            this.bmpSerial = row.getString("bmp_serial_id");
+            this.physicalSerial = row.getString("physical_serial_id");
+            this.bmpId = row.getInt("bmp_id");
+            this.machineId = row.getInt("machine_id");
+        }
+
+        /**
+         * The allocatable state of the board.
+         *
+         * If a board is not allocatable,
+         * it will not be handed out in new allocations to jobs,
+         * but can continue to be used by whatever job
+         * it is currently allocated to (if any).
+         *
+         * @return The allocatable state of the board.
+         */
+        public boolean getState() {
+            return executeRead(conn -> {
+                try (var q = conn.query(GET_FUNCTIONING_FIELD)) {
+                    return q.call1(bool("functioning"), id).orElse(false);
+                }
+            });
+        }
+
+        /**
+         * Sets the allocatable state to set the board to.
+         *
+         * @param newValue
+         *            The allocatable state to set the board to.
+         */
+        public void setState(boolean newValue) {
+            execute(conn -> {
+                try (var u = conn.update(SET_FUNCTIONING_FIELD)) {
+                    return u.call(newValue, id);
+                }
+            });
+        }
+
+        /**
+         * {@return What job has been allocated to the board}
+         */
+        public Optional<Integer> getAllocatedJob() {
+            return executeRead(conn -> {
+                try (var q = conn.query(GET_BOARD_JOB)) {
+                    return q.call1(integer("allocated_job"), id);
+                }
+            });
+        }
+
+        /**
+         * {@return Is the board switched on}
+         */
+        public boolean getPower() {
+            return executeRead(conn -> {
+                try (var q = conn.query(GET_BOARD_POWER_INFO)) {
+                    return q.call1(bool("board_power"), id).orElse(false);
+                }
+            });
+        }
+
+        /**
+         * {@return When was the board last switched on}
+         */
+        public Optional<Instant> getPowerOnTime() {
+            return executeRead(conn -> {
+                try (var q = conn.query(GET_BOARD_POWER_INFO)) {
+                    return q.call1(instant("power_on_timestamp"), id);
+                }
+            });
+        }
+
+        /**
+         * {@return When was the board last switched off}
+         */
+        public Optional<Instant> getPowerOffTime() {
+            return executeRead(conn -> {
+                try (var q = conn.query(GET_BOARD_POWER_INFO)) {
+                    return q.call1(instant("power_off_timestamp"), id);
+                }
+            });
+        }
+
+        /**
+         * {@return What issues have been logged against the board}
+         */
+        public List<BoardIssueReport> getReports() {
+            return executeRead(conn -> {
+                try (var q = conn.query(GET_BOARD_REPORTS)) {
+                    return q.call(BoardIssueReport::new, id);
+                }
+            });
+        }
+
+        @Override
+        public String toString() {
+            return format("(%d,%d,%d)", x, y, z);
+        }
+
+        /**
+         * Convert this active object to a static record.
+         *
+         * @return The static (conceptually serialisable) record object.
+         */
+        public BoardRecord toBoardRecord() {
+            var br = new BoardRecord();
+            br.setId(id);
+            br.setBmpId(bmpId);
+            br.setMachineName(machineName);
+            br.setX(x);
+            br.setY(y);
+            br.setZ(z);
+            br.setCabinet(cabinet);
+            br.setFrame(frame);
+            br.setBoard(board);
+            br.setIpAddress(address);
+            br.setBmpSerial(bmpSerial);
+            br.setPhysicalSerial(physicalSerial);
+            br.setLastPowerOn(getPowerOnTime().orElse(null));
+            br.setLastPowerOff(getPowerOffTime().orElse(null));
+            br.setPowered(getPower());
+            br.setJobId(getAllocatedJob().orElse(null));
+            br.setReports(getReports());
+            br.setEnabled(getState());
+            return br;
+        }
     }
 
     /**

@@ -66,20 +66,6 @@ import uk.ac.manchester.spinnaker.nmpi.status.StatusMonitorManager;
 public class RemoteSpinnakerBeans {
 
     /**
-     * Types of status possible.
-     */
-    public enum StatusServiceType {
-        /**
-         * Status Cake service.
-         */
-        STATUS_CAKE,
-        /**
-         * Icigna2 service.
-         */
-        ICINGA2
-    }
-
-    /**
      * Configures using properties.
      *
      * @return bean
@@ -101,11 +87,6 @@ public class RemoteSpinnakerBeans {
         factory.setConverters(singleton((StringToMachineConverter)
                 SpinnakerMachine::parse));
         return factory;
-    }
-
-    interface StringToMachineConverter
-            extends Converter<String, SpinnakerMachine> {
-        // Marker interface to allow lambda
     }
 
     /**
@@ -280,5 +261,24 @@ public class RemoteSpinnakerBeans {
         factory.setProviders(
                 asList(new JacksonJsonProvider(), new NullExceptionMapper()));
         return factory.create();
+    }
+
+    interface StringToMachineConverter
+            extends Converter<String, SpinnakerMachine> {
+        // Marker interface to allow lambda
+    }
+
+    /**
+     * Types of status possible.
+     */
+    public enum StatusServiceType {
+        /**
+         * Status Cake service.
+         */
+        STATUS_CAKE,
+        /**
+         * Icigna2 service.
+         */
+        ICINGA2
     }
 }

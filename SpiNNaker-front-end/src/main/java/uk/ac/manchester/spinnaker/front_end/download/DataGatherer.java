@@ -157,31 +157,6 @@ public abstract class DataGatherer extends BoardLocalSupport
     }
 
     /**
-     * Trivial POJO holding the pairing of monitor and list of lists of memory
-     * blocks.
-     */
-    private static final class WorkItems {
-        /**
-         * Monitor that is used to download the regions.
-         */
-        private final Monitor monitor;
-
-        /**
-         * List of information about where to download. The inner sub-lists are
-         * ordered, and are either one or two items long to represent what
-         * pieces of memory should really be downloaded. The outer list could
-         * theoretically be done in any order... but needs to be processed
-         * single-threaded anyway.
-         */
-        private final List<Region> regions;
-
-        WorkItems(Monitor m, List<Region> region) {
-            this.monitor = m;
-            this.regions = region;
-        }
-    }
-
-    /**
      * Query the machine to discover what actual pieces of memory the recording
      * region IDs of the placements of the vertices attached to the monitors
      * associated with the data speed up packet gatherers are.
@@ -438,4 +413,29 @@ public abstract class DataGatherer extends BoardLocalSupport
     @ForOverride
     protected abstract void storeData(Region r, ByteBuffer data)
             throws StorageException;
+
+    /**
+     * Trivial POJO holding the pairing of monitor and list of lists of memory
+     * blocks.
+     */
+    private static final class WorkItems {
+        /**
+         * Monitor that is used to download the regions.
+         */
+        private final Monitor monitor;
+
+        /**
+         * List of information about where to download. The inner sub-lists are
+         * ordered, and are either one or two items long to represent what
+         * pieces of memory should really be downloaded. The outer list could
+         * theoretically be done in any order... but needs to be processed
+         * single-threaded anyway.
+         */
+        private final List<Region> regions;
+
+        WorkItems(Monitor m, List<Region> region) {
+            this.monitor = m;
+            this.regions = region;
+        }
+    }
 }

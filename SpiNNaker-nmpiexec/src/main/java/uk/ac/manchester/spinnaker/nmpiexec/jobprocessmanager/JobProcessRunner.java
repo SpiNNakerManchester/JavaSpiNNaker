@@ -69,61 +69,6 @@ class JobProcessRunner {
                 PyNNJobProcess::new);
     }
 
-    /**
-     * A log writer that uploads to the server.
-     */
-    class UploadingJobManagerLogWriter extends JobManagerLogWriter {
-        /** The timer for the interval. */
-        private final Timer sendTimer;
-
-        /** An object to synchronise on when sending data. */
-        private final Object sendSync = new Object();
-
-        /**
-         * Make a log writer that uploads the log every half second.
-         */
-        UploadingJobManagerLogWriter() {
-            sendTimer = new Timer(UPDATE_INTERVAL, e -> sendLog());
-        }
-
-        /**
-         * Send the log now if changed.
-         */
-        private void sendLog() {
-            synchronized (sendSync) {
-                String toWrite = null;
-                synchronized (this) {
-                    if (isPopulated()) {
-                        toWrite = takeCache();
-                    }
-                }
-                if (nonNull(toWrite) && !toWrite.isEmpty()) {
-                    log("Sending cached data to job manager");
-                    jobManager.appendLog(job.getId(), toWrite);
-                }
-            }
-        }
-
-        @Override
-        public void append(final String logMsg) {
-            log("Process Output: " + logMsg);
-            synchronized (this) {
-                sendTimer.restart();
-                appendCache(logMsg);
-                if (cacheSize() >= MAX_LOG_CACHED) {
-                    sendLog();
-                }
-            }
-        }
-
-        @Override
-        public void stop() {
-            synchronized (sendSync) {
-                sendTimer.stop();
-            }
-        }
-    }
-
     /** The URL of the Job Manager server. */
     private final String serverUrl;
 
@@ -396,6 +341,61 @@ class JobProcessRunner {
                 break;
             default :
                 throw new IllegalStateException("Unknown status returned!");
+        }
+    }
+
+    /**
+     * A log writer that uploads to the server.
+     */
+    class UploadingJobManagerLogWriter extends JobManagerLogWriter {
+        /** The timer for the interval. */
+        private final Timer sendTimer;
+
+        /** An object to synchronise on when sending data. */
+        private final Object sendSync = new Object();
+
+        /**
+         * Make a log writer that uploads the log every half second.
+         */
+        UploadingJobManagerLogWriter() {
+            sendTimer = new Timer(UPDATE_INTERVAL, e -> sendLog());
+        }
+
+        /**
+         * Send the log now if changed.
+         */
+        private void sendLog() {
+            synchronized (sendSync) {
+                String toWrite = null;
+                synchronized (this) {
+                    if (isPopulated()) {
+                        toWrite = takeCache();
+                    }
+                }
+                if (nonNull(toWrite) && !toWrite.isEmpty()) {
+                    log("Sending cached data to job manager");
+                    jobManager.appendLog(job.getId(), toWrite);
+                }
+            }
+        }
+
+        @Override
+        public void append(final String logMsg) {
+            log("Process Output: " + logMsg);
+            synchronized (this) {
+                sendTimer.restart();
+                appendCache(logMsg);
+                if (cacheSize() >= MAX_LOG_CACHED) {
+                    sendLog();
+                }
+            }
+        }
+
+        @Override
+        public void stop() {
+            synchronized (sendSync) {
+                sendTimer.stop();
+            }
         }
     }
 }
