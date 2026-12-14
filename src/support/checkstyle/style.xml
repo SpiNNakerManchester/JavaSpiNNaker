@@ -96,8 +96,7 @@ limitations under the License.
         <module name="FinalClass" />
         <module name="HideUtilityClassConstructor" />
         <module name="InnerTypeLast"/>
-        <!-- module name="InterfaceIsType"/ TODO -->
-        <module name="MutableException"/>
+        <module name="InterfaceIsType"/>
         <module name="OneTopLevelClass"/>
         <module name="SealedShouldHavePermitsList"/>
         <!-- module name="ThrowsCount"/ TODO -->
