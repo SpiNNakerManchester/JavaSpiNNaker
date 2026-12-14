@@ -390,7 +390,7 @@ implements <a href="model/Connection.html" title="interface in uk.ac.manchester.
 <li>
 <section class="detail" id="getLocalAddress()">
 <h3>getLocalAddress</h3>
-<div class="member-signature"><span class="annotations"><a href="https://errorprone.info/api/latest/com/google/errorprone/annotations/ForOverride.html" title="class or interface in com.google.errorprone.annotations" class="external-link">@ForOverride</a>
+<div class="member-signature"><span class="annotations">@ForOverride
 </span><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/InetSocketAddress.html" title="class or interface in java.net" class="external-link">InetSocketAddress</a></span>&nbsp;<span class="element-name">getLocalAddress</span>()
                                      throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Get the local socket address. (Sockets have two ends, one local, one
@@ -524,7 +524,7 @@ implements <a href="model/Connection.html" title="interface in uk.ac.manchester.
 <li>
 <section class="detail" id="doReceive(int)">
 <h3>doReceive</h3>
-<div class="member-signature"><span class="annotations"><a href="https://errorprone.info/api/latest/com/google/errorprone/annotations/ForOverride.html" title="class or interface in com.google.errorprone.annotations" class="external-link">@ForOverride</a>
+<div class="member-signature"><span class="annotations">@ForOverride
 </span><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a></span>&nbsp;<span class="element-name">doReceive</span><wbr><span class="parameters">(int&nbsp;timeout)</span>
                         throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/SocketTimeoutException.html" title="class or interface in java.net" class="external-link">SocketTimeoutException</a>,
 <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
@@ -571,7 +571,7 @@ implements <a href="model/Connection.html" title="interface in uk.ac.manchester.
 <li>
 <section class="detail" id="doReceiveWithAddress(int)">
 <h3>doReceiveWithAddress</h3>
-<div class="member-signature"><span class="annotations"><a href="https://errorprone.info/api/latest/com/google/errorprone/annotations/ForOverride.html" title="class or interface in com.google.errorprone.annotations" class="external-link">@ForOverride</a>
+<div class="member-signature"><span class="annotations">@ForOverride
 </span><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="UDPPacket.html" title="class in uk.ac.manchester.spinnaker.connections">UDPPacket</a></span>&nbsp;<span class="element-name">doReceiveWithAddress</span><wbr><span class="parameters">(int&nbsp;timeout)</span>
                                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/SocketTimeoutException.html" title="class or interface in java.net" class="external-link">SocketTimeoutException</a>,
 <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
@@ -651,7 +651,7 @@ implements <a href="model/Connection.html" title="interface in uk.ac.manchester.
 <li>
 <section class="detail" id="doSend(java.nio.ByteBuffer)">
 <h3>doSend</h3>
-<div class="member-signature"><span class="annotations"><a href="https://errorprone.info/api/latest/com/google/errorprone/annotations/ForOverride.html" title="class or interface in com.google.errorprone.annotations" class="external-link">@ForOverride</a>
+<div class="member-signature"><span class="annotations">@ForOverride
 </span><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doSend</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</span>
                throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Send data down this connection.
@@ -750,7 +750,7 @@ implements <a href="model/Connection.html" title="interface in uk.ac.manchester.
 <li>
 <section class="detail" id="doSendTo(java.nio.ByteBuffer,java.net.InetAddress,int)">
 <h3>doSendTo</h3>
-<div class="member-signature"><span class="annotations"><a href="https://errorprone.info/api/latest/com/google/errorprone/annotations/ForOverride.html" title="class or interface in com.google.errorprone.annotations" class="external-link">@ForOverride</a>
+<div class="member-signature"><span class="annotations">@ForOverride
 </span><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doSendTo</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/InetAddress.html" title="class or interface in java.net" class="external-link">InetAddress</a>&nbsp;address,
  int&nbsp;port)</span>
@@ -788,7 +788,7 @@ implements <a href="model/Connection.html" title="interface in uk.ac.manchester.
 <li>
 <section class="detail" id="close()">
 <h3>close</h3>
-<div class="member-signature"><span class="annotations"><a href="https://errorprone.info/api/latest/com/google/errorprone/annotations/OverridingMethodsMustInvokeSuper.html" title="class or interface in com.google.errorprone.annotations" class="external-link">@OverridingMethodsMustInvokeSuper</a>
+<div class="member-signature"><span class="annotations">@OverridingMethodsMustInvokeSuper
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">close</span>()
            throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <dl class="notes">
