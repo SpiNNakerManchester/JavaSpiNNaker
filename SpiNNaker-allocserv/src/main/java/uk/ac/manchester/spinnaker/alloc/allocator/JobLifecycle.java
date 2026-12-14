@@ -20,7 +20,11 @@ import static org.slf4j.LoggerFactory.getLogger;
 import org.slf4j.Logger;
 
 /** Holds the log for primary job lifecycle events. */
-interface JobLifecycle {
+final class JobLifecycle {
+
+    private JobLifecycle() {
+    }
+
     /** Where to log primary job lifecycle events. */
-    Logger log = getLogger(JobLifecycle.class);
+    static final Logger log = getLogger(JobLifecycle.class);
 }
