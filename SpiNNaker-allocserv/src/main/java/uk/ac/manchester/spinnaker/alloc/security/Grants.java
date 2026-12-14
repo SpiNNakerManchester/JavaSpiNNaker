@@ -18,7 +18,7 @@ package uk.ac.manchester.spinnaker.alloc.security;
 /**
  * The strings that describe the roles that may be granted.
  */
-public static class Grants {
+public final class Grants {
     /**
      * The authority used to grant a user permission to create jobs, manipulate
      * them, and read their details. Note that many features are locked to the

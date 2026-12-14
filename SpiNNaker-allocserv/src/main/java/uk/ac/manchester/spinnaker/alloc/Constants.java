@@ -24,8 +24,8 @@ public final class Constants {
     }
 
     /** The number of boards in a triad. */
-    static final int TRIAD_DEPTH = 3;
+    public static final int TRIAD_DEPTH = 3;
 
     /** The width and height of a triad, in chips. */
-    static final int TRIAD_CHIP_SIZE = 12;
+    public static final int TRIAD_CHIP_SIZE = 12;
 }
