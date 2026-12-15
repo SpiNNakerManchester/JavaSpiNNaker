@@ -124,8 +124,8 @@ public class SpinnakerMachine
      *            How to contact the machine's Board Management Processor
      */
     public SpinnakerMachine(final String machineName, final String version,
-                            final int width, final int height, final int numBoards,
-                            final String bmpDetails) {
+            final int width, final int height, final int numBoards,
+            final String bmpDetails) {
         this.machineName = machineName;
         this.version = version;
         this.width = width;
