@@ -32,7 +32,7 @@ public enum FpgaId {
      * Converts an ID into an enum.
      */
     private static final FpgaId[] BY_ID = {
-            BOTTOM, LEFT, TOP_RIGHT
+        BOTTOM, LEFT, TOP_RIGHT
     };
 
     /** The physical ID for this link. */
