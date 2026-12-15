@@ -106,6 +106,32 @@ public class SpinnakerMachine
     public SpinnakerMachine() {
         // Does Nothing
     }
+    /**
+     * Creates a new SpiNNaker Machine description.
+     *
+     * @param machineName
+     *            The name of the machine
+     * @param version
+     *            The version of the machine
+     * @param width
+     *            The width of the machine, in chips
+     * @param height
+     *            The width of the machine, in chips
+     * @param numBoards
+     *            The number of boards in the machine
+     * @param bmpDetails
+     *            How to contact the machine's Board Management Processor
+     */
+    public SpinnakerMachine(final String machineName, final String version,
+                            final int width, final int height, final int numBoards,
+                            final String bmpDetails) {
+        this.machineName = machineName;
+        this.version = version;
+        this.width = width;
+        this.height = height;
+        this.nBoards = numBoards;
+        this.bmpDetails = bmpDetails;
+    }
 
     /**
      * Creates a new Spinnaker Machine by parsing the name of a machine.
@@ -159,33 +185,6 @@ public class SpinnakerMachine
             }
         }
         return output.toString();
-    }
-
-    /**
-     * Creates a new SpiNNaker Machine description.
-     *
-     * @param machineName
-     *            The name of the machine
-     * @param version
-     *            The version of the machine
-     * @param width
-     *            The width of the machine, in chips
-     * @param height
-     *            The width of the machine, in chips
-     * @param numBoards
-     *            The number of boards in the machine
-     * @param bmpDetails
-     *            How to contact the machine's Board Management Processor
-     */
-    public SpinnakerMachine(final String machineName, final String version,
-            final int width, final int height, final int numBoards,
-            final String bmpDetails) {
-        this.machineName = machineName;
-        this.version = version;
-        this.width = width;
-        this.height = height;
-        this.nBoards = numBoards;
-        this.bmpDetails = bmpDetails;
     }
 
     /**
