@@ -80,9 +80,6 @@ public final class PhysicalCoords implements Comparable<PhysicalCoords> {
         this.b = b;
     }
 
-    private static final Pattern PATTERN =
-            Pattern.compile("^\\[c:(\\d+),f:(\\d+),b:(\\d+)\\]$");
-
     /**
      * Create an instance from its serial form. The serial form (where the
      * numbers may vary) is:
@@ -105,6 +102,9 @@ public final class PhysicalCoords implements Comparable<PhysicalCoords> {
         f = parseInt(m.group(++idx));
         b = parseInt(m.group(++idx));
     }
+
+    private static final Pattern PATTERN =
+            Pattern.compile("^\\[c:(\\d+),f:(\\d+),b:(\\d+)\\]$");
 
     @Override
     public boolean equals(Object obj) {

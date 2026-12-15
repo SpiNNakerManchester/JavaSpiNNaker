@@ -56,6 +56,8 @@ public class BMPConnectionData {
     @UDPPort
     public final Integer portNumber;
 
+    private static final int MIN_BYTE_FIELD = 3;
+
     /**
      * Constructs the details of a connection based on cabinet and Frame.
      *
@@ -99,8 +101,6 @@ public class BMPConnectionData {
                 .collect(toUnmodifiableList());
         this.portNumber = portNumber;
     }
-
-    private static final int MIN_BYTE_FIELD = 3;
 
     /**
      * Work out the BMP connection IP address given the machine details. This is

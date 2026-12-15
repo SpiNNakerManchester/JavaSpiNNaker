@@ -44,6 +44,10 @@ public class SpinnakerRequestReadData extends EIEIOCommandMessage
 
     private final int[] spaceRead;
 
+    private static final int CORE_SHIFT = 3;
+
+    private static final int N_REQUESTS_MASK = (1 << CORE_SHIFT) - 1;
+
     /**
      * Create a message instance.
      *
@@ -114,10 +118,6 @@ public class SpinnakerRequestReadData extends EIEIOCommandMessage
             spaceRead
         });
     }
-
-    private static final int CORE_SHIFT = 3;
-
-    private static final int N_REQUESTS_MASK = (1 << CORE_SHIFT) - 1;
 
     /**
      * Deserialise.

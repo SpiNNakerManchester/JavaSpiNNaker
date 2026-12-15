@@ -91,6 +91,44 @@ public class BootMessages {
                 (int) ceil(bootData.limit() / (float) BOOT_MESSAGE_DATA_BYTES);
     }
 
+    /** Builds the boot messages needed to boot the SpiNNaker machine. */
+    public BootMessages() {
+        this((SystemVariableBootValues) null, null);
+    }
+
+    /**
+     * Builds the boot messages needed to boot the SpiNNaker machine.
+     *
+     * @param boardVersion
+     *            The version of the board to be booted
+     */
+    public BootMessages(MachineVersion boardVersion) {
+        this(SystemVariableBootValues.get(boardVersion), null);
+    }
+
+    /**
+     * Builds the boot messages needed to boot the SpiNNaker machine.
+     *
+     * @param extraBootValues
+     *            Any additional values to be set during boot
+     */
+    public BootMessages(Map<SystemVariableDefinition, Object> extraBootValues) {
+        this((SystemVariableBootValues) null, extraBootValues);
+    }
+
+    /**
+     * Builds the boot messages needed to boot the SpiNNaker machine.
+     *
+     * @param boardVersion
+     *            The version of the board to be booted
+     * @param extraBootValues
+     *            Any additional values to be set during boot
+     */
+    public BootMessages(MachineVersion boardVersion,
+            Map<SystemVariableDefinition, Object> extraBootValues) {
+        this(SystemVariableBootValues.get(boardVersion), extraBootValues);
+    }
+
     private void injectBootVariableBlock(
             SystemVariableBootValues bootVariables) {
         // NB: Endian shenanigans!
@@ -143,44 +181,6 @@ public class BootMessages {
 
         buffer.limit(buffer.position());
         return buffer;
-    }
-
-    /** Builds the boot messages needed to boot the SpiNNaker machine. */
-    public BootMessages() {
-        this((SystemVariableBootValues) null, null);
-    }
-
-    /**
-     * Builds the boot messages needed to boot the SpiNNaker machine.
-     *
-     * @param boardVersion
-     *            The version of the board to be booted
-     */
-    public BootMessages(MachineVersion boardVersion) {
-        this(SystemVariableBootValues.get(boardVersion), null);
-    }
-
-    /**
-     * Builds the boot messages needed to boot the SpiNNaker machine.
-     *
-     * @param extraBootValues
-     *            Any additional values to be set during boot
-     */
-    public BootMessages(Map<SystemVariableDefinition, Object> extraBootValues) {
-        this((SystemVariableBootValues) null, extraBootValues);
-    }
-
-    /**
-     * Builds the boot messages needed to boot the SpiNNaker machine.
-     *
-     * @param boardVersion
-     *            The version of the board to be booted
-     * @param extraBootValues
-     *            Any additional values to be set during boot
-     */
-    public BootMessages(MachineVersion boardVersion,
-            Map<SystemVariableDefinition, Object> extraBootValues) {
-        this(SystemVariableBootValues.get(boardVersion), extraBootValues);
     }
 
     private BootDataBlock getBootMessage(int blockID) {

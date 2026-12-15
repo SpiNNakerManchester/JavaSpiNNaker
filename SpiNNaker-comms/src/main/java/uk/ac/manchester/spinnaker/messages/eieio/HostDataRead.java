@@ -33,6 +33,8 @@ public class HostDataRead extends EIEIOCommandMessage {
 
     private final Ack acks;
 
+    private static final int NUM_REQUESTS_MASK = 0b00000111;
+
     /**
      * Create.
      *
@@ -77,8 +79,6 @@ public class HostDataRead extends EIEIOCommandMessage {
             spaceRead
         });
     }
-
-    private static final int NUM_REQUESTS_MASK = 0b00000111;
 
     /**
      * Deseralise.

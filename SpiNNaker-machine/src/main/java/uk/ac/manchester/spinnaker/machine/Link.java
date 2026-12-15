@@ -89,11 +89,6 @@ public final class Link {
                 destination.asChipLocation());
     }
 
-    @Override
-    public int hashCode() {
-        return hash(source, sourceLinkDirection, destination);
-    }
-
     /**
      * Main Constructor which sets all parameters.
      *
@@ -105,8 +100,13 @@ public final class Link {
      *            The coordinate of the destination chip of the link.
      */
     public Link(HasChipLocation source, int sourceLinkId,
-            HasChipLocation destination) {
+                HasChipLocation destination) {
         this(source, Direction.byId(sourceLinkId), destination);
+    }
+
+    @Override
+    public int hashCode() {
+        return hash(source, sourceLinkDirection, destination);
     }
 
     @Override

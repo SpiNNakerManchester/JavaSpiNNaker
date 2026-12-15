@@ -92,21 +92,8 @@ public class JobStateResponse {
         originalRequest = null;
     }
 
-    private static CreateJobRequest origRequest(JsonMapper mapper, Job job) {
-        try {
-            var data = job.getOriginalRequest();
-            if (!data.isPresent()) {
-                return null;
-            }
-            return mapper.readValue(data.orElseThrow(), CreateJobRequest.class);
-        } catch (IOException | DataAccessException e) {
-            // Non-critical; this can be just dropped if it doesn't work
-            return null;
-        }
-    }
-
     JobStateResponse(Job job, UriInfo ui, JsonMapper mapper,
-            String servletPath) {
+                     String servletPath) {
         state = job.getState();
         startTime = job.getStartTime();
         reason = job.getReason().orElse(null);
@@ -129,6 +116,19 @@ public class JobStateResponse {
             proxyRef = makeProxyURI(job, ui, servletPath);
         } else {
             proxyRef = null;
+        }
+    }
+
+    private static CreateJobRequest origRequest(JsonMapper mapper, Job job) {
+        try {
+            var data = job.getOriginalRequest();
+            if (!data.isPresent()) {
+                return null;
+            }
+            return mapper.readValue(data.orElseThrow(), CreateJobRequest.class);
+        } catch (IOException | DataAccessException e) {
+            // Non-critical; this can be just dropped if it doesn't work
+            return null;
         }
     }
 
