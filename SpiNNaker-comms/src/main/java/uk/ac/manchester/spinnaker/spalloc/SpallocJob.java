@@ -405,7 +405,7 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
         this(hostname, config.getPort(), timeout, id);
     }
 
-   /**
+    /**
      * Create a job client that resumes an existing job given its ID.
      *
      * @param hostname
@@ -460,7 +460,6 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
         log.info("resumed spalloc job with ID: {}", id);
         launchKeepaliveDaemon();
     }
-
 
     private static void validateBuilder(CreateJob builder) {
         if (requireNonNull(builder, "a builder must be specified")

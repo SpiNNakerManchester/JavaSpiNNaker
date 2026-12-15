@@ -628,7 +628,6 @@ public class Transceiver extends UDPTransceiver
                 scampConnections, null);
     }
 
-
     @Override
     public SCPConnection createScpConnection(ChipLocation chip,
             InetAddress addr) throws IOException {

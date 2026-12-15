@@ -40,7 +40,6 @@ public final class Version implements Comparable<Version> {
     /** The revision number. Less important than the minor version number. */
     public final int revision;
 
-
     // This RE is in Extended mode syntax, which COMMENTS enables
     private static final Pattern VERSION_RE = Pattern.compile(
             "  ^(\"?)               # A optional quote\n"
