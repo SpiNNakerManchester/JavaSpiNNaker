@@ -45,7 +45,7 @@ public final class TrafficIdentifier {
      *      Python Recording Utilities</a>
      */
     // SUPPRESS CHECKSTYLE DeclarationOrder
-    public static final TrafficIdentifier BUFFERED =
+    public static final TrafficIdentifier BUffERED =
             new TrafficIdentifier("BufferTraffic");
 
     /** Label used in Python. */
