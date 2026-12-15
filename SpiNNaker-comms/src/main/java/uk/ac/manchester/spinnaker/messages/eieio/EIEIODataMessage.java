@@ -318,14 +318,6 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
             this.count = count;
         }
 
-        private static int bit(byte b, int bit) {
-            return (b >>> bit) & 1;
-        }
-
-        private static int bits(byte b, int bitBase) {
-            return (b >>> bitBase) & TWO_BITS_MASK;
-        }
-
         /**
          * Construct a EZEIO header for data packets based on the buffer.
          *
@@ -367,6 +359,14 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
             } else {
                 payloadBase = null;
             }
+        }
+
+        private static int bit(byte b, int bit) {
+            return (b >>> bit) & 1;
+        }
+
+        private static int bits(byte b, int bitBase) {
+            return (b >>> bitBase) & TWO_BITS_MASK;
         }
 
         /**

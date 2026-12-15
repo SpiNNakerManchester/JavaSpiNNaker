@@ -264,24 +264,6 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
         this(client, f2ms(config.getTimeout()), builder);
     }
 
-    private static void validateBuilder(CreateJob builder) {
-        if (requireNonNull(builder, "a builder must be specified")
-                .isTargetDefined()) {
-            return;
-        }
-        var machine = config.getMachine();
-        var tags = config.getTags();
-        if (nonNull(machine)) {
-            builder.machine(machine);
-        } else if (nonNull(tags)) {
-            builder.tags(tags);
-        } else {
-            throw new IllegalArgumentException(
-                    "must have either machine or tags specified or able "
-                            + "to be looked up from the configuration");
-        }
-    }
-
     /**
      * Create a spalloc job that requests a SpiNNaker machine.
      *
@@ -423,23 +405,7 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
         this(hostname, config.getPort(), timeout, id);
     }
 
-    /**
-     * Converts a "float" number of seconds to milliseconds.
-     *
-     * @param obj
-     *            The number of seconds as a {@link Number} but up-casted to an
-     *            object for convenience.
-     * @return The number of milliseconds, suitable for use with Java timing
-     *         operations.
-     */
-    private static Integer f2ms(Object obj) {
-        if (obj == null) {
-            return null;
-        }
-        return (int) (((Number) obj).doubleValue() * MSEC_PER_SEC);
-    }
-
-    /**
+   /**
      * Create a job client that resumes an existing job given its ID.
      *
      * @param hostname
@@ -493,6 +459,41 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
         keepaliveTime = f2ms(jobState.getKeepalive());
         log.info("resumed spalloc job with ID: {}", id);
         launchKeepaliveDaemon();
+    }
+
+
+    private static void validateBuilder(CreateJob builder) {
+        if (requireNonNull(builder, "a builder must be specified")
+                .isTargetDefined()) {
+            return;
+        }
+        var machine = config.getMachine();
+        var tags = config.getTags();
+        if (nonNull(machine)) {
+            builder.machine(machine);
+        } else if (nonNull(tags)) {
+            builder.tags(tags);
+        } else {
+            throw new IllegalArgumentException(
+                    "must have either machine or tags specified or able "
+                            + "to be looked up from the configuration");
+        }
+    }
+
+    /**
+     * Converts a "float" number of seconds to milliseconds.
+     *
+     * @param obj
+     *            The number of seconds as a {@link Number} but up-casted to an
+     *            object for convenience.
+     * @return The number of milliseconds, suitable for use with Java timing
+     *         operations.
+     */
+    private static Integer f2ms(Object obj) {
+        if (obj == null) {
+            return null;
+        }
+        return (int) (((Number) obj).doubleValue() * MSEC_PER_SEC);
     }
 
     private void launchKeepaliveDaemon() {

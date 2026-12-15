@@ -159,6 +159,49 @@ public final class Blacklist implements Serializable {
         rawData = encodeBlacklist();
     }
 
+    /**
+     * Create a blacklist from a string.
+     *
+     * @param blacklistText
+     *            The string to parse.
+     * @throws IllegalArgumentException
+     *             If the string is badly formatted.
+     */
+    public Blacklist(String blacklistText) {
+        requireNonNull(blacklistText, "blacklist text should not be null")
+                .lines().map(String::strip)
+                // Remove blank and comment lines
+                .filter(Blacklist::isRelevantLine)
+                // Parse the remaining lines
+                .forEach(this::parseLine);
+        rawData = encodeBlacklist();
+    }
+
+    /**
+     * Create a blacklist from a text file.
+     *
+     * @param blacklistFile
+     *            The file to parse.
+     * @throws IOException
+     *             If the file can't be read from.
+     * @throws IllegalArgumentException
+     *             If the string is badly formatted.
+     */
+    public Blacklist(File blacklistFile) throws IOException {
+        try (var r =
+                     buffer(new FileReader(
+                             requireNonNull(blacklistFile,
+                                     "blacklist filename should not be null"),
+                             UTF_8))) {
+            r.lines().map(String::strip)
+                    // Remove blank and comment lines
+                    .filter(Blacklist::isRelevantLine)
+                    // Parse the remaining lines
+                    .forEach(this::parseLine);
+            rawData = encodeBlacklist();
+        }
+    }
+
     private ByteBuffer encodeBlacklist() {
         var buf = allocate((SPINN5_CHIPS_PER_BOARD + 1) * WORD_SIZE)
                 .order(LITTLE_ENDIAN);
@@ -237,49 +280,6 @@ public final class Blacklist implements Serializable {
                             .collect(toEnumSet(Direction.class)));
                 }
             }
-        }
-    }
-
-    /**
-     * Create a blacklist from a string.
-     *
-     * @param blacklistText
-     *            The string to parse.
-     * @throws IllegalArgumentException
-     *             If the string is badly formatted.
-     */
-    public Blacklist(String blacklistText) {
-        requireNonNull(blacklistText, "blacklist text should not be null")
-                .lines().map(String::strip)
-                // Remove blank and comment lines
-                .filter(Blacklist::isRelevantLine)
-                // Parse the remaining lines
-                .forEach(this::parseLine);
-        rawData = encodeBlacklist();
-    }
-
-    /**
-     * Create a blacklist from a text file.
-     *
-     * @param blacklistFile
-     *            The file to parse.
-     * @throws IOException
-     *             If the file can't be read from.
-     * @throws IllegalArgumentException
-     *             If the string is badly formatted.
-     */
-    public Blacklist(File blacklistFile) throws IOException {
-        try (var r =
-                buffer(new FileReader(
-                        requireNonNull(blacklistFile,
-                                "blacklist filename should not be null"),
-                        UTF_8))) {
-            r.lines().map(String::strip)
-                    // Remove blank and comment lines
-                    .filter(Blacklist::isRelevantLine)
-                    // Parse the remaining lines
-                    .forEach(this::parseLine);
-            rawData = encodeBlacklist();
         }
     }
 
