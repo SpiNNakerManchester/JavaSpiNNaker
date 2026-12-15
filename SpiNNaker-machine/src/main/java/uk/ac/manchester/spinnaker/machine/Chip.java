@@ -48,10 +48,6 @@ public class Chip implements HasChipLocation {
     @Valid
     private final ChipLocation location;
 
-    private TreeMap<@ValidP Integer, @Valid Processor> monitorProcessors;
-
-    private TreeMap<@ValidP Integer, @Valid Processor> userProcessors;
-
     /** A router for the chip. */
     public final Router router;
 
@@ -62,15 +58,19 @@ public class Chip implements HasChipLocation {
     /** The IP address of the chip or {@code null} if no Ethernet attached. */
     public final InetAddress ipAddress;
 
-    /** List of SDP identifiers available. */
-    private final List<@TagID Integer> tagIds;
-
     /**
      * The nearest Ethernet-enabled chip coordinates, or {@code null} if none
      * known. ("Nearest" here means "on the same board".)
      */
     @Valid
     public final ChipLocation nearestEthernet;
+
+    private TreeMap<@ValidP Integer, @Valid Processor> monitorProcessors;
+
+    private TreeMap<@ValidP Integer, @Valid Processor> userProcessors;
+
+    /** List of SDP identifiers available. */
+    private final List<@TagID Integer> tagIds;
 
     private static final TreeMap<Integer, Processor> DEFAULT_USER_PROCESSORS =
             defaultUserProcessors();

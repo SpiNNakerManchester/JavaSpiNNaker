@@ -30,9 +30,6 @@ import java.util.Map;
  * on boards of version 2 through 5.
  */
 public final class MachineDefaults {
-    private MachineDefaults() {
-    }
-
     /** Default SDRAM per chip after SCAMP has reserved space for itself. */
     public static final int SDRAM_PER_CHIP = 117 * MEGABYTE;
 
@@ -110,6 +107,9 @@ public final class MachineDefaults {
                     new ChipLocation(0, 1), EnumSet.of(WEST, SOUTHWEST),
                     new ChipLocation(1, 0), EnumSet.of(EAST, NORTHEAST),
                     new ChipLocation(1, 1), EnumSet.of(EAST, NORTHEAST));
+
+    private MachineDefaults() {
+    }
 
     /**
      * Checks the X and Y coordinate parameters are legal ones regardless of the

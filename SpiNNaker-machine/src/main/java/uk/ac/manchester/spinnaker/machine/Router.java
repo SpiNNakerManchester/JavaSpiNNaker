@@ -35,11 +35,11 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  * on-machine messages are delivered to.
  */
 public final class Router implements MappableIterable<Link> {
-    private final EnumMap<Direction, Link> links =
-            new EnumMap<>(Direction.class);
-
     /** The number of entries available in the routing table. */
     public final int nAvailableMulticastEntries;
+
+    private final EnumMap<Direction, Link> links =
+            new EnumMap<>(Direction.class);
 
     // Note: emergency_routing_enabled not implemented as not used
     // TODO convert_routing_table_entry_to_spinnaker_route

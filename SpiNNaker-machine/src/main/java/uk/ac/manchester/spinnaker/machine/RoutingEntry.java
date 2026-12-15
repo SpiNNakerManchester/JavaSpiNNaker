@@ -37,10 +37,6 @@ public class RoutingEntry {
 
     private final Set<Direction> linkIDs;
 
-    private static boolean bitset(int word, int bit) {
-        return (word & (1 << bit)) != 0;
-    }
-
     /**
      * Create a routing entry from its encoded form.
      *
@@ -87,6 +83,10 @@ public class RoutingEntry {
         linkIDs.forEach(ls::add);
         this.processorIDs = unmodifiableSet(ps);
         this.linkIDs = unmodifiableSet(ls);
+    }
+
+    private static boolean bitset(int word, int bit) {
+        return (word & (1 << bit)) != 0;
     }
 
     /**

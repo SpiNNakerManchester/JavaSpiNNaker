@@ -50,6 +50,9 @@ import com.google.errorprone.annotations.Immutable;
 @Immutable
 @JsonDeserialize(using = PhysicalCoords.Deserializer.class)
 public final class PhysicalCoords implements Comparable<PhysicalCoords> {
+    private static final Pattern PATTERN =
+            Pattern.compile("^\\[c:(\\d+),f:(\\d+),b:(\\d+)\\]$");
+
     /** Cabinet number. */
     @ValidCabinetNumber
     public final int c;
@@ -102,9 +105,6 @@ public final class PhysicalCoords implements Comparable<PhysicalCoords> {
         f = parseInt(m.group(++idx));
         b = parseInt(m.group(++idx));
     }
-
-    private static final Pattern PATTERN =
-            Pattern.compile("^\\[c:(\\d+),f:(\\d+),b:(\\d+)\\]$");
 
     @Override
     public boolean equals(Object obj) {

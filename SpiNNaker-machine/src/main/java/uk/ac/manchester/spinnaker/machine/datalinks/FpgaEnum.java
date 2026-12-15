@@ -181,10 +181,6 @@ public enum FpgaEnum implements HasChipLocation {
     /** Link 15 on FPGA 0/Bottom From Chip(0,0) towards the South. */
     ZERO_ZERO_S(0, 0, Direction.SOUTH, FpgaId.BOTTOM, 15);
 
-    private final int x;
-
-    private final int y;
-
     /** Direction of the link as it comes out of the source Chip. */
     public final Direction direction;
 
@@ -193,6 +189,10 @@ public enum FpgaEnum implements HasChipLocation {
 
     /** ID of the FPGA link. */
     public final int id;
+
+    private final int x;
+
+    private final int y;
 
     /**
      * Constructor for the enum.

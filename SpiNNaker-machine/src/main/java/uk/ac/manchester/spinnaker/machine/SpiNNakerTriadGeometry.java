@@ -52,6 +52,10 @@ import java.util.function.Consumer;
 public final class SpiNNakerTriadGeometry {
     private static SpiNNakerTriadGeometry spinn5TriadGeometry = null;
 
+    private static final float VIRTUAL_CENTRE_X = 3.6F;
+
+    private static final float VIRTUAL_CENTRE_Y = 3.4F;
+
     /** Height of a triad in chips. */
     public final int triadHeight;
 
@@ -318,10 +322,6 @@ public final class SpiNNakerTriadGeometry {
         }
         return spinn5TriadGeometry;
     }
-
-    private static final float VIRTUAL_CENTRE_X = 3.6F;
-
-    private static final float VIRTUAL_CENTRE_Y = 3.4F;
 
     /**
      * Local class with x and y values that can be negative.

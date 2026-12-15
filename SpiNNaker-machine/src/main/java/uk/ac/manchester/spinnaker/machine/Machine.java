@@ -67,6 +67,13 @@ public class Machine implements MappableIterable<Chip> {
     @Valid
     public final MachineDimensions machineDimensions;
 
+    /** The coordinates of the chip used to boot the machine. */
+    @Valid
+    public final ChipLocation boot;
+
+    /** The version of the machine based on its height and width. */
+    public final MachineVersion version;
+
     // This is not final as will change as processors become monitors.
     private int maxUserProssorsOnAChip;
 
@@ -80,18 +87,11 @@ public class Machine implements MappableIterable<Chip> {
     private final Map<InetAddress,
             Map<FpgaId, Map<Integer, @Valid FPGALinkData>>> fpgaLinks;
 
-    /** The coordinates of the chip used to boot the machine. */
-    @Valid
-    public final ChipLocation boot;
-
     // Not final as currently could come from a chip added later.
     private InetAddress bootEthernetAddress;
 
     private final TreeMap<@Valid ChipLocation, @Valid Chip> chips;
     // private final Chip[][] chipArray;
-
-    /** The version of the machine based on its height and width. */
-    public final MachineVersion version;
 
     /**
      * Creates an empty machine.

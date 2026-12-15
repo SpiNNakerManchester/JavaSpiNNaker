@@ -24,8 +24,6 @@ import java.util.Map;
  * not listed in here.
  */
 public final class TrafficIdentifier {
-    private static final Map<String, TrafficIdentifier> MAP = new HashMap<>();
-
     /**
      * Default if not provided.
      *
@@ -46,8 +44,21 @@ public final class TrafficIdentifier {
     public static final TrafficIdentifier BUFFERED =
             new TrafficIdentifier("BufferTraffic");
 
+    private static final Map<String, TrafficIdentifier> MAP = new HashMap<>();
+
     /** Label used in Python. */
     public final String label;
+
+    /**
+     * Main Constructor.
+     *
+     * @param label
+     *            Python label.
+     */
+    private TrafficIdentifier(String label) {
+        this.label = label;
+        MAP.put(label, this);
+    }
 
     /**
      * Finds a TrafficIdentifier based on the label.
@@ -65,14 +76,4 @@ public final class TrafficIdentifier {
         return MAP.get(label);
     }
 
-    /**
-     * Main Constructor.
-     *
-     * @param label
-     *            Python label.
-     */
-    private TrafficIdentifier(String label) {
-        this.label = label;
-        MAP.put(label, this);
-    }
 }
