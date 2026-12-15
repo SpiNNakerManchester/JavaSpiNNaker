@@ -69,6 +69,9 @@ limitations under the License.
     <module name="SuppressWarningsFilter" />
     <module name="SuppressWithPlainTextCommentFilter"/>
 
+    <module name="SuppressWithNearbyCommentFilter">
+        <property name = "influenceFormat" value = "1"></property>
+    </module>
     <module name="TreeWalker">
         <!-- Annotation Checks -->
         <module name="AnnotationLocation"/>
