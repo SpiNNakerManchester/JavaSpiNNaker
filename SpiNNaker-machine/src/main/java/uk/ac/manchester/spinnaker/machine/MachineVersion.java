@@ -93,6 +93,8 @@ public enum MachineVersion {
      */
     EXTENDED_SMALL(true, true, false);
 
+    private static final int DEFAULT_HARDWARE_VERSION = 5;
+
     /**
      * Python ID for this version or {@code null} if no matching ID in python.
      */
@@ -125,8 +127,6 @@ public enum MachineVersion {
      * sizes allowed.
      */
     public final MachineDimensions machineDimensions;
-
-    private static final int DEFAULT_HARDWARE_VERSION = 5;
 
     /**
      * Main constructor.

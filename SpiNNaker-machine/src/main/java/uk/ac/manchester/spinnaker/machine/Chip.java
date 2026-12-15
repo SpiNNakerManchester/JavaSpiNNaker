@@ -45,8 +45,14 @@ import uk.ac.manchester.spinnaker.machine.tags.TagID;
  *      Python Router Version</a>
  */
 public class Chip implements HasChipLocation {
-    @Valid
-    private final ChipLocation location;
+    private static final TreeMap<Integer, Processor> DEFAULT_USER_PROCESSORS =
+            defaultUserProcessors();
+
+    private static final TreeMap<Integer,
+            Processor> DEFAULT_MONITOR_PROCESSORS = defaultMonitorProcessors();
+
+    private static final List<Integer> DEFAULT_ETHERNET_TAG_IDS =
+            List.of(1, 2, 3, 4, 5, 6, 7);
 
     /** A router for the chip. */
     public final Router router;
@@ -65,21 +71,15 @@ public class Chip implements HasChipLocation {
     @Valid
     public final ChipLocation nearestEthernet;
 
+    @Valid
+    private final ChipLocation location;
+
     private TreeMap<@ValidP Integer, @Valid Processor> monitorProcessors;
 
     private TreeMap<@ValidP Integer, @Valid Processor> userProcessors;
 
     /** List of SDP identifiers available. */
     private final List<@TagID Integer> tagIds;
-
-    private static final TreeMap<Integer, Processor> DEFAULT_USER_PROCESSORS =
-            defaultUserProcessors();
-
-    private static final TreeMap<Integer,
-            Processor> DEFAULT_MONITOR_PROCESSORS = defaultMonitorProcessors();
-
-    private static final List<Integer> DEFAULT_ETHERNET_TAG_IDS =
-            List.of(1, 2, 3, 4, 5, 6, 7);
 
     // Note: emergency_routing_enabled not implemented as not used
     // TODO convert_routing_table_entry_to_spinnaker_route
