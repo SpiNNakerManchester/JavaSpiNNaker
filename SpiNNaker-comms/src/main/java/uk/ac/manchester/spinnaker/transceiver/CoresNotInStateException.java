@@ -37,13 +37,13 @@ public class CoresNotInStateException extends SpinnmanException {
             "operation '" + OP_TMPL + "' timed out after %f seconds";
 
     /** What the timeout was. */
-    private float timeout;
+    private final float timeout;
 
     /** What operation was being done. */
-    private String operation;
+    private final String operation;
 
     /** Which cores have failed. */
-    private CoreSubsets failedCores;
+    private final CoreSubsets failedCores;
 
     CoresNotInStateException(Integer timeout, EnumSet<CPUState> expectedStates,
             CoreSubsets failedCores) {
