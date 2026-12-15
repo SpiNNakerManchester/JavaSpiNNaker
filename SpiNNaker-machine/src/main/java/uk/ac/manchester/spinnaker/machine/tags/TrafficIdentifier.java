@@ -24,7 +24,6 @@ import java.util.Map;
  * not listed in here.
  */
 public final class TrafficIdentifier {
-    // SUPPRESS CHECKSTYLE DeclarationOrder
     private static final Map<String, TrafficIdentifier> MAP = new HashMap<>();
 
     /**
@@ -34,6 +33,7 @@ public final class TrafficIdentifier {
      *      "https://github.com/SpiNNakerManchester/SpiNNMachine/blob/master/spinn_machine/tags/iptag.py">
      *      Python IPTag</a>
      */
+    // SUPPRESS CHECKSTYLE DeclarationOrder
     public static final TrafficIdentifier DEFAULT =
             new TrafficIdentifier("DEFAULT");
 
@@ -44,6 +44,7 @@ public final class TrafficIdentifier {
      *      "https://github.com/SpiNNakerManchester/SpiNNFrontEndCommon/blob/master/spinn_front_end_common/interface/buffer_management/recording_utilities.py">
      *      Python Recording Utilities</a>
      */
+    // SUPPRESS CHECKSTYLE DeclarationOrder
     public static final TrafficIdentifier BUFFERED =
             new TrafficIdentifier("BufferTraffic");
 
