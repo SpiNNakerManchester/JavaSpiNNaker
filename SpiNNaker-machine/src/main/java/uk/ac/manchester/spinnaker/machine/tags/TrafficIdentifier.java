@@ -24,6 +24,8 @@ import java.util.Map;
  * not listed in here.
  */
 public final class TrafficIdentifier {
+    private static final Map<String, TrafficIdentifier> MAP = new HashMap<>(); // SUPPRESS CHECKSTYLE DeclarationOrder
+
     /**
      * Default if not provided.
      *
@@ -43,8 +45,6 @@ public final class TrafficIdentifier {
      */
     public static final TrafficIdentifier BUFFERED =
             new TrafficIdentifier("BufferTraffic");
-
-    private static final Map<String, TrafficIdentifier> MAP = new HashMap<>();
 
     /** Label used in Python. */
     public final String label;
