@@ -32,7 +32,7 @@ public enum FpgaId {
      * Converts an ID into an enum.
      */
     private static final FpgaId[] BY_ID = {
-            // SUPPRESS CHECKSTYLE
+            // SUPPRESS CHECKSTYLE mickey mouse
             BOTTOM, LEFT, TOP_RIGHT
     };
 
