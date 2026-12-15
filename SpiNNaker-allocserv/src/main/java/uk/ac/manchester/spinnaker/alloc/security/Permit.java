@@ -67,11 +67,6 @@ public final class Permit {
         name = context.getUserPrincipal().getName();
     }
 
-    private static boolean is(List<GrantedAuthority> auths, String grant) {
-        return auths.stream().map(GrantedAuthority::getAuthority)
-                .anyMatch(grant::equals);
-    }
-
     /**
      * Build a permit.
      *
@@ -114,6 +109,11 @@ public final class Permit {
         admin = false;
         nmpiexec = is(authorities, GRANT_NMPI_EXEC);
         name = session.getPrincipal().getName();
+    }
+
+    private static boolean is(List<GrantedAuthority> auths, String grant) {
+        return auths.stream().map(GrantedAuthority::getAuthority)
+                .anyMatch(grant::equals);
     }
 
     /**
