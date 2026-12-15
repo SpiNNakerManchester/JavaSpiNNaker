@@ -25,7 +25,7 @@ import java.util.Map;
  */
 public final class TrafficIdentifier {
     // needs to be before public ones as they use the MAP
-    private static final Map<String, TrafficIdentifier> MAP = new HashMap<>(); // SUPPRESS CHECKSTYLE DeclarationOrder
+    private static final Map<String, TrafficIdentifier> MAP = new HashMap<>();
 
     /**
      * Default if not provided.
