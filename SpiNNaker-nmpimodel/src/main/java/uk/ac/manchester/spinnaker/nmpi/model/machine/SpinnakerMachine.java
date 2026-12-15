@@ -106,6 +106,7 @@ public class SpinnakerMachine
     public SpinnakerMachine() {
         // Does Nothing
     }
+
     /**
      * Creates a new SpiNNaker Machine description.
      *
