@@ -33,14 +33,6 @@ import uk.ac.manchester.spinnaker.messages.model.UnexpectedResponseCodeException
  * Calls {@code cmd_read()} in {@code bmp_cmd.c}.
  */
 public class BMPReadMemory extends BMPRequest<BMPReadMemory.Response> {
-    private static int validate(int size) {
-        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
-            throw new IllegalArgumentException(
-                    "size must be in range 1 to 256");
-        }
-        return size;
-    }
-
     /**
      * Construct a request to read a region of memory from a BMP.
      *
@@ -54,6 +46,14 @@ public class BMPReadMemory extends BMPRequest<BMPReadMemory.Response> {
     public BMPReadMemory(BMPBoard board, MemoryLocation address, int size) {
         super(board, CMD_READ, address.address, validate(size),
                 efficientTransferUnit(address, size).value);
+    }
+
+    private static int validate(int size) {
+        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
+            throw new IllegalArgumentException(
+                    "size must be in range 1 to 256");
+        }
+        return size;
     }
 
     @Override

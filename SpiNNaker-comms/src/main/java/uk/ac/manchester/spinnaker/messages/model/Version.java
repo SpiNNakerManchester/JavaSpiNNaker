@@ -27,6 +27,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public final class Version implements Comparable<Version> {
     // There is no standard Version class. WRYYYYYYYYYYYYYYYY!!!!
+
+    // This RE is in Extended mode syntax, which COMMENTS enables
+    private static final Pattern VERSION_RE = Pattern.compile(
+            "  ^(\"?)               # A optional quote\n"
+                    + "(?<major>\\d+)       # A major version number\n"
+                    + "(?:\\.(?<minor>\\d+) # An optional minor version number\n"
+                    + "(?:\\.(?<revision>\\d+))? # An optional revision number\n"
+                    + ")?\\1$               # Back reference to optional quote\n",
+            Pattern.COMMENTS);
+
     /**
      * The major version number. Two versions are not compatible if they have
      * different major version numbers. Major version number differences
@@ -39,15 +49,6 @@ public final class Version implements Comparable<Version> {
 
     /** The revision number. Less important than the minor version number. */
     public final int revision;
-
-    // This RE is in Extended mode syntax, which COMMENTS enables
-    private static final Pattern VERSION_RE = Pattern.compile(
-            "  ^(\"?)               # A optional quote\n"
-            + "(?<major>\\d+)       # A major version number\n"
-            + "(?:\\.(?<minor>\\d+) # An optional minor version number\n"
-            + "(?:\\.(?<revision>\\d+))? # An optional revision number\n"
-            + ")?\\1$               # Back reference to optional quote\n",
-            Pattern.COMMENTS);
 
     /**
      * Create a version number.

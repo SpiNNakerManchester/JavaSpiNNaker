@@ -54,14 +54,14 @@ public enum Signal {
     /** For application use. */
     USER_3(13, Type.MULTICAST);
 
+    private static final Map<Byte, Signal> MAP =
+            makeEnumBackingMap(values(), v -> v.value);
+
     /** The value used for the signal. */
     public final byte value;
 
     /** The "type" of the signal. */
     public final Type type;
-
-    private static final Map<Byte, Signal> MAP =
-            makeEnumBackingMap(values(), v -> v.value);
 
     /**
      * Constructs a SCP Signal.

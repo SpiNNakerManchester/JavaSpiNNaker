@@ -22,10 +22,10 @@ public enum EIEIOPrefix {
     /** Apply prefix on top half of the word. */
     UPPER_HALF_WORD(1, 16);
 
-    private final int value;
-
     /** How much to shift things by. */
     final int shift;
+
+    private final int value;
 
     /**
      * Construct a prefix.

@@ -21,14 +21,14 @@ package uk.ac.manchester.spinnaker.messages.model;
  */
 public final class AppID {
     /**
-     * Maximum app ID.
-     */
-    private static final int MAX_APP_ID = 255;
-
-    /**
      * The default application ID, used when code doesn't have a better idea.
      */
     public static final AppID DEFAULT = new AppID(0);
+
+    /**
+     * Maximum app ID.
+     */
+    private static final int MAX_APP_ID = 255;
 
     /**
      * The application ID.

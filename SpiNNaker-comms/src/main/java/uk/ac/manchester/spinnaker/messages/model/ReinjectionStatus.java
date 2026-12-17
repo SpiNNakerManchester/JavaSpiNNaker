@@ -22,12 +22,6 @@ import java.nio.ByteBuffer;
  * reinjection core (an "extra monitor" core).
  */
 public class ReinjectionStatus {
-    /** Used to pick low nybble of value. */
-    static final int MASK = 0xF;
-
-    /** Used to move value by one nybble. */
-    static final int SHIFT = 4;
-
     /**
      * How to convert a timeout from mantissa and exponent into a single 8-bit
      * float.
@@ -41,6 +35,12 @@ public class ReinjectionStatus {
     public static int encodeTimeout(int mantissa, int exponent) {
         return (mantissa & MASK) | ((exponent & MASK) << SHIFT);
     }
+
+    /** Used to pick low nybble of value. */
+    static final int MASK = 0xF;
+
+    /** Used to move value by one nybble. */
+    static final int SHIFT = 4;
 
     /** The WAIT1 timeout value of the router in cycles. */
     private final RouterTimeout timeout;

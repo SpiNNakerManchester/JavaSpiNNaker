@@ -28,12 +28,52 @@ import java.nio.ByteBuffer;
 /** Container for the board status data thats been retrieved from a BMP. */
 @SARKStruct(value = "board_stat_t", api = SARKStruct.API.BMP)
 public final class ADCInfo implements Serializable {
-    private static final long serialVersionUID = 8245655123474028462L;
-
     /**
      * The number of bytes the board status structure is encoded as in the BMP.
      */
     public static final int SIZE = 48;
+
+    private static final long serialVersionUID = 8245655123474028462L;
+
+    // Sizes of arrays
+    private static final int ADC_SIZE = 8;
+
+    private static final int T_INT_SIZE = 4;
+
+    private static final int T_EXT_SIZE = 4;
+
+    private static final int FAN_SIZE = 4;
+
+    // Indices into arrays
+    private static final int V_1_2C = 1;
+
+    private static final int V_1_2B = 2;
+
+    private static final int V_1_2A = 3;
+
+    private static final int V_1_8 = 4;
+
+    private static final int V_3_3 = 6;
+
+    private static final int VS = 7;
+
+    private static final int T_TOP = 0;
+
+    private static final int T_BTM = 1;
+
+    private static final int T_X0 = 0;
+
+    private static final int T_X1 = 1;
+
+    private static final int FAN0 = 0;
+
+    private static final int FAN1 = 1;
+
+    private static final int FAN2 = 2;
+
+    private static final int WARNING_OFFSET = 40;
+
+    private static final int SHUTDOWN_OFFSET = 44;
 
     /** fan<sub>0</sub> rotation rate. */
     @SARKField("fan_0")
@@ -104,46 +144,6 @@ public final class ADCInfo implements Serializable {
      */
     @SARKField("shutdown")
     public final int shutdownFlags;
-
-    // Sizes of arrays
-    private static final int ADC_SIZE = 8;
-
-    private static final int T_INT_SIZE = 4;
-
-    private static final int T_EXT_SIZE = 4;
-
-    private static final int FAN_SIZE = 4;
-
-    // Indices into arrays
-    private static final int V_1_2C = 1;
-
-    private static final int V_1_2B = 2;
-
-    private static final int V_1_2A = 3;
-
-    private static final int V_1_8 = 4;
-
-    private static final int V_3_3 = 6;
-
-    private static final int VS = 7;
-
-    private static final int T_TOP = 0;
-
-    private static final int T_BTM = 1;
-
-    private static final int T_X0 = 0;
-
-    private static final int T_X1 = 1;
-
-    private static final int FAN0 = 0;
-
-    private static final int FAN1 = 1;
-
-    private static final int FAN2 = 2;
-
-    private static final int WARNING_OFFSET = 40;
-
-    private static final int SHUTDOWN_OFFSET = 44;
 
     /**
      * Constructs a container for the board status data.

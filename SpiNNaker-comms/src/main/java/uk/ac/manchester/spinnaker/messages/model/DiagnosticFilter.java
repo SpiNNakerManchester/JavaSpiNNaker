@@ -274,13 +274,13 @@ public class DiagnosticFilter {
         /** Packet is not to be default routed. */
         NON_DEFAULT_ROUTED(1);
 
+        private static final Map<Integer, DefaultRoutingStatus> MAP =
+                makeEnumBackingMap(values(), v -> v.value);
+
         /** The encoded value's bit index. */
         public final int bit;
 
         private final int value;
-
-        private static final Map<Integer, DefaultRoutingStatus> MAP =
-                makeEnumBackingMap(values(), v -> v.value);
 
         /**
          * Constructs a default routing flags for the diagnostic filters.
@@ -334,13 +334,13 @@ public class DiagnosticFilter {
         /** Destination is link 5. */
         LINK_5(8);
 
+        private static final Map<Integer, Destination> MAP =
+                makeEnumBackingMap(values(), v -> v.value);
+
         /** The encoded value's bit index. */
         public final int bit;
 
         private final int value;
-
-        private static final Map<Integer, Destination> MAP =
-                makeEnumBackingMap(values(), v -> v.value);
 
         /**
          * Constructs a destination flag for the diagnostic filters.
@@ -393,13 +393,13 @@ public class DiagnosticFilter {
          */
         SECOND_STAGE(3);
 
+        private static final Map<Integer, EmergencyRoutingStatus> MAP =
+                makeEnumBackingMap(values(), v -> v.value);
+
         /** The encoded value's bit index. */
         public final int bit;
 
         private final int value;
-
-        private static final Map<Integer, EmergencyRoutingStatus> MAP =
-                makeEnumBackingMap(values(), v -> v.value);
 
         /**
          * Constructs an emergency routing status flag.
@@ -443,13 +443,13 @@ public class DiagnosticFilter {
         /** Packet is fixed-route. */
         FIXED_ROUTE(3);
 
+        private static final Map<Integer, PacketType> MAP =
+                makeEnumBackingMap(values(), v -> v.value);
+
         /** The encoded value's bit index. */
         public final int bit;
 
         private final int value;
-
-        private static final Map<Integer, PacketType> MAP =
-                makeEnumBackingMap(values(), v -> v.value);
 
         /**
          * Constructs a packet type flag for the diagnostic filters.
@@ -489,13 +489,13 @@ public class DiagnosticFilter {
         /** Packet doesn't have a payload. */
         WITHOUT_PAYLOAD(1);
 
+        private static final Map<Integer, PayloadStatus> MAP =
+                makeEnumBackingMap(values(), v -> v.value);
+
         /** The encoded value's bit index. */
         public final int bit;
 
         private final int value;
-
-        private static final Map<Integer, PayloadStatus> MAP =
-                makeEnumBackingMap(values(), v -> v.value);
 
         /**
          * Constructs a Payload flags for the diagnostic filters.

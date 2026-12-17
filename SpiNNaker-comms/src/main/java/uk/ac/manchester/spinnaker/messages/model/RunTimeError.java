@@ -67,11 +67,11 @@ public enum RunTimeError {
     /** SW version conflict. */
     SARK_VERSION_INCORRECT(20);
 
-    /** The SCAMP RTE code. */
-    public final int value;
-
     private static final Map<Integer, RunTimeError> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The SCAMP RTE code. */
+    public final int value;
 
     RunTimeError(int value) {
         this.value = value;

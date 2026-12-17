@@ -32,6 +32,11 @@ import uk.ac.manchester.spinnaker.messages.sdp.SDPLocation;
  * Decodes SCAMP/SARK version information as returned by the SVER command.
  */
 public final class VersionInfo {
+    private static final Pattern VERSION_RE = Pattern
+            .compile("(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<revision>\\d+)");
+
+    private static final String NUL = "\u0000";
+
     /** The build date of the software, in seconds since 1st January 1970. */
     public final int buildDate;
 
@@ -56,11 +61,6 @@ public final class VersionInfo {
 
     /** The location of the core where the information was obtained. */
     public final SDPLocation location;
-
-    private static final Pattern VERSION_RE = Pattern
-            .compile("(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<revision>\\d+)");
-
-    private static final String NUL = "\u0000";
 
     private static Version parseVersionString(String versionString) {
         var m = VERSION_RE.matcher(versionString);

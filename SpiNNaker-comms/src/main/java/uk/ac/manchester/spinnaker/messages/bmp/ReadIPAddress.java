@@ -53,16 +53,16 @@ public class ReadIPAddress extends BMPRequest<ReadIPAddress.Response> {
     /** An SCP response to a request for IP address information. */
     protected final class Response
             extends BMPRequest.PayloadedResponse<Addresses> {
-        private Response(ByteBuffer buffer)
-                throws UnexpectedResponseCodeException {
-            super("Read IP Address Data", CMD_BMP_INFO, buffer);
-        }
-
         private static final int CHUNK_LEN = 32;
 
         private static final int IP_OFFSET = 8;
 
         private static final int IP_LEN = 4;
+
+        private Response(ByteBuffer buffer)
+                throws UnexpectedResponseCodeException {
+            super("Read IP Address Data", CMD_BMP_INFO, buffer);
+        }
 
         private InetAddress getIP(ByteBuffer buffer)
                 throws UnknownHostException {

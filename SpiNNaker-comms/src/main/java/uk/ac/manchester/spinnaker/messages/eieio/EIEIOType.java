@@ -35,8 +35,6 @@ public enum EIEIOType {
     private static final Map<Integer, EIEIOType> MAP =
             makeEnumBackingMap(values(), v -> v.value);
 
-    private final int value;
-
     /** The number of bytes used by each key element. */
     public final int keyBytes;
 
@@ -45,6 +43,8 @@ public enum EIEIOType {
 
     /** The maximum value of the key or payload (if there is a payload). */
     public final long maxValue;
+
+    private final int value;
 
     /**
      * Constructs an EIEIO type.

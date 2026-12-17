@@ -34,6 +34,18 @@ import uk.ac.manchester.spinnaker.machine.HasChipLocation;
 
 /** Represents the chip summary information read via an SCP command. */
 public final class ChipSummaryInfo {
+    private static final int NUM_CORES = 18;
+
+    private static final int LINKS_FIELD_SHIFT = 8;
+
+    private static final int NUM_CORES_FIELD_MASK = 0b00011111;
+
+    private static final int FREE_ENTRIES_FIELD_SHIFT = 14;
+
+    private static final int FREE_ENTRIES_FIELD_MASK = 0x7FF;
+
+    private static final int ETH_AVAIL_FIELD_BIT = 25;
+
     /** The state of the cores on the chip (list of one per core). */
     public final List<CPUState> coreStates;
 
@@ -69,18 +81,6 @@ public final class ChipSummaryInfo {
     private static final byte[] NO_ADDRESS = new byte[] {
         0, 0, 0, 0
     };
-
-    private static final int NUM_CORES = 18;
-
-    private static final int LINKS_FIELD_SHIFT = 8;
-
-    private static final int NUM_CORES_FIELD_MASK = 0b00011111;
-
-    private static final int FREE_ENTRIES_FIELD_SHIFT = 14;
-
-    private static final int FREE_ENTRIES_FIELD_MASK = 0x7FF;
-
-    private static final int ETH_AVAIL_FIELD_BIT = 25;
 
     private static boolean bitset(int value, int bitnum) {
         return ((value >>> bitnum) & 1) != 0;

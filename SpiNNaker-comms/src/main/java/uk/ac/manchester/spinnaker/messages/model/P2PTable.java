@@ -46,8 +46,6 @@ public class P2PTable {
     /** Number of bits per byte. */
     private static final int NBBY = 8;
 
-    private final Map<ChipLocation, P2PTableRoute> routes;
-
     /** The width of the machine that this table represents. */
     @ValidMachineWidth
     public final int width;
@@ -55,6 +53,8 @@ public class P2PTable {
     /** The height of the machine that this table represents. */
     @ValidMachineHeight
     public final int height;
+
+    private final Map<ChipLocation, P2PTableRoute> routes;
 
     /**
      * Construct a routing table from data.

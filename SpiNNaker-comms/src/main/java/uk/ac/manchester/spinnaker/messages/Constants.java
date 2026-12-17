@@ -17,9 +17,6 @@ package uk.ac.manchester.spinnaker.messages;
 
 /** Miscellaneous SpiNNaker constants. */
 public abstract class Constants {
-    private Constants() {
-    }
-
     /** The max size a UDP packet can be. */
     public static final int UDP_MESSAGE_MAX_SIZE = 256;
 
@@ -130,4 +127,7 @@ public abstract class Constants {
 
     /** Maximum number of words in a full SDP packet. */
     public static final int SDP_PAYLOAD_WORDS = 68;
+
+    private Constants() {
+    }
 }

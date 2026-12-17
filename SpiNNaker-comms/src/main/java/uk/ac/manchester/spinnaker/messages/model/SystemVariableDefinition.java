@@ -499,9 +499,6 @@ public enum SystemVariableDefinition {
      * Just some constants for {@link SystemVariableDefinition}.
      */
     private final class SVDConstants {
-        private SVDConstants() {
-        }
-
         /**
          * Width of arrays that have an element per core.
          */
@@ -511,5 +508,8 @@ public enum SystemVariableDefinition {
          * Width of arrays that hold an IPv4 address.
          */
         static final int IP_ADDR_WIDTH = 4;
+
+        private SVDConstants() {
+        }
     }
 }

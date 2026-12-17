@@ -266,6 +266,8 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
 
     /** EIEIO header for data packets. */
     public static class Header implements EIEIOHeader {
+        private static final int SHORT_WIDTH = 2;
+
         /** The type of packet (size of various fields). */
         public final EIEIOType eieioType;
 
@@ -395,8 +397,6 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
         public void resetCount() {
             count = 0;
         }
-
-        private static final int SHORT_WIDTH = 2;
 
         /**
          * {@return The unit size per data component}

@@ -30,11 +30,11 @@ enum BootOpCode {
     /** Finish a fill of the boot image (i.e., SCAMP). */
     FLOOD_FILL_CONTROL(0x5);
 
-    /** The encoded form of the opcode. */
-    public final int value;
-
     private static final Map<Integer, BootOpCode> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The encoded form of the opcode. */
+    public final int value;
 
     BootOpCode(int value) {
         this.value = value;

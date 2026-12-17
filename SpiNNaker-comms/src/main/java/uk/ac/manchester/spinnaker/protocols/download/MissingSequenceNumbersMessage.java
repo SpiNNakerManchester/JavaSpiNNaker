@@ -70,7 +70,6 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
     /** Number of words of overhead in a first message. */
     private static final int FIRST_OVERHEAD_WORDS = 3;
 
-
     /** How many sequence numbers fit in the first message. */
     private static final int MAX_FIRST_SIZE =
             SDP_PAYLOAD_WORDS - FIRST_OVERHEAD_WORDS;
@@ -81,6 +80,11 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
      */
     private static final int MAX_REQ_LOAD =
             MAX_FIRST_SIZE + NEXT_MESSAGES_COUNT * MAX_NEXT_SIZE;
+
+    private MissingSequenceNumbersMessage(HasCoreLocation destination,
+                                          ByteBuffer payload) {
+        super(destination, EXTRA_MONITOR_CORE_DATA_SPEED_UP, payload);
+    }
 
     /**
      * Compute the number of packets required to send a given count of sequence
@@ -172,10 +176,5 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
             return missingSeqs.subList(0, MAX_REQ_LOAD);
         }
         return missingSeqs;
-    }
-
-    private MissingSequenceNumbersMessage(HasCoreLocation destination,
-            ByteBuffer payload) {
-        super(destination, EXTRA_MONITOR_CORE_DATA_SPEED_UP, payload);
     }
 }

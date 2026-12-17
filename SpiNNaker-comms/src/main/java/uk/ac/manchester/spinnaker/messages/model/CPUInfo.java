@@ -37,6 +37,14 @@ import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
 /** Represents information about the state of a CPU. */
 @SARKStruct("vcpu")
 public class CPUInfo implements HasCoreLocation {
+    private static final int NUM_REGISTERS = 8;
+
+    private static final int APP_NAME_WIDTH = 16;
+
+    private static final int SKIP_BYTES = 16;
+
+    private static final int NUM_USER_VALUES = 4;
+
     private final CoreLocation core;
 
     @SARKField("r")
@@ -98,14 +106,6 @@ public class CPUInfo implements HasCoreLocation {
 
     @SARKField("user0...user3")
     private final int[] user;
-
-    private static final int NUM_REGISTERS = 8;
-
-    private static final int APP_NAME_WIDTH = 16;
-
-    private static final int SKIP_BYTES = 16;
-
-    private static final int NUM_USER_VALUES = 4;
 
     private static int[] getInts(ByteBuffer buffer, int fieldLength) {
         var data = new int[fieldLength];

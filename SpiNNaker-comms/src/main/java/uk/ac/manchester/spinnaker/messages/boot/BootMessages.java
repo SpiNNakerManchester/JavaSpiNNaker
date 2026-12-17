@@ -68,17 +68,6 @@ public class BootMessages {
 
     private final int numDataPackets;
 
-    private static SystemVariableBootValues initFlags(
-            SystemVariableBootValues bootVars) {
-        var specific = bootVars == null ? new SystemVariableBootValues()
-                : new SystemVariableBootValues(bootVars);
-        int currentTime = (int) (currentTimeMillis() / MSEC_PER_SEC);
-        specific.setValue(unix_timestamp, currentTime);
-        specific.setValue(boot_signature, currentTime);
-        specific.setValue(is_root_chip, 1);
-        return specific;
-    }
-
     private BootMessages(SystemVariableBootValues bootVariables,
             Map<SystemVariableDefinition, Object> extraBootValues) {
         bootVariables = initFlags(bootVariables);
@@ -127,6 +116,17 @@ public class BootMessages {
     public BootMessages(MachineVersion boardVersion,
             Map<SystemVariableDefinition, Object> extraBootValues) {
         this(SystemVariableBootValues.get(boardVersion), extraBootValues);
+    }
+
+    private static SystemVariableBootValues initFlags(
+            SystemVariableBootValues bootVars) {
+        var specific = bootVars == null ? new SystemVariableBootValues()
+                : new SystemVariableBootValues(bootVars);
+        int currentTime = (int) (currentTimeMillis() / MSEC_PER_SEC);
+        specific.setValue(unix_timestamp, currentTime);
+        specific.setValue(boot_signature, currentTime);
+        specific.setValue(is_root_chip, 1);
+        return specific;
     }
 
     private void injectBootVariableBlock(
