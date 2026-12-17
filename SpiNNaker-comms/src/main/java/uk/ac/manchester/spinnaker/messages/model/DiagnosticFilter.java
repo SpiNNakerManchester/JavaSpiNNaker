@@ -112,14 +112,6 @@ public class DiagnosticFilter {
         this.packetTypes = convert(packetTypes, PacketType.values());
     }
 
-    private static <T> Collection<T> convert(Collection<T> collection,
-            T[] defaults) {
-        if (collection == null || collection.isEmpty()) {
-            return List.of(defaults);
-        }
-        return List.copyOf(collection);
-    }
-
     /**
      * Constructs a router diagnostic counter filter based the encode value.
      *
@@ -147,6 +139,14 @@ public class DiagnosticFilter {
         packetTypes = Stream.of(PacketType.values())
                 .filter(pt -> pt.bitSet(encodedValue))
                 .collect(toUnmodifiableList());
+    }
+
+    private static <T> Collection<T> convert(Collection<T> collection,
+                                             T[] defaults) {
+        if (collection == null || collection.isEmpty()) {
+            return List.of(defaults);
+        }
+        return List.copyOf(collection);
     }
 
     private static boolean bitSet(int value, int bitIndex) {

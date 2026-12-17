@@ -97,7 +97,6 @@ limitations under the License.
         <module name="HideUtilityClassConstructor" />
         <module name="InnerTypeLast"/>
         <module name="InterfaceIsType"/>
-        <!-- module name="MutableException"/ TODO -->
         <module name="OneTopLevelClass"/>
         <module name="SealedShouldHavePermitsList"/>
         <!-- module name="ThrowsCount"/ TODO -->
@@ -111,7 +110,7 @@ limitations under the License.
         <module name="AvoidDoubleBraceInitialization"/>
         <!-- module name="AvoidInlineConditionals"/ -->
         <module name="AvoidNoArgumentSuperConstructorCall"/>
-        <!-- module name="ConstructorsDeclarationGrouping"/ TODO -->
+        <module name="ConstructorsDeclarationGrouping"/>
         <module name="CovariantEquals"/>
         <!-- module name="DeclarationOrder"/ -->
         <module name="DefaultComesLast"/>

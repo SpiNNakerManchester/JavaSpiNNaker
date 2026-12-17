@@ -536,31 +536,6 @@ public class Transceiver extends UDPTransceiver
      *            The type of SpiNNaker board used within the SpiNNaker machine
      *            being used. May be {@code null} if the board in question can
      *            be assumed to be always already booted.
-     * @param scampConnections
-     *            Descriptions of SCP Connections to make.
-     * @return The created transceiver.
-     * @throws IOException
-     *             if networking fails
-     * @throws InterruptedException
-     *             If the communications were interrupted.
-     * @throws SpinnmanException
-     *             If a BMP is uncontactable or SpiNNaker rejects a message.
-     */
-    @MustBeClosed
-    public static Transceiver makeWithDescriptors(MachineVersion version,
-            Collection<ConnectionDescriptor> scampConnections)
-            throws IOException, SpinnmanException, InterruptedException {
-        return new Transceiver(version, null, null, null, null,
-                scampConnections, null);
-    }
-
-    /**
-     * Create a transceiver.
-     *
-     * @param version
-     *            The type of SpiNNaker board used within the SpiNNaker machine
-     *            being used. May be {@code null} if the board in question can
-     *            be assumed to be always already booted.
      * @param connections
      *            The connections to use in the transceiver. Note that the
      *            transceiver may make additional connections. <em>This should
@@ -585,12 +560,12 @@ public class Transceiver extends UDPTransceiver
      */
     @SuppressWarnings("MustBeClosed")
     public Transceiver(MachineVersion version,
-            Collection<Connection> connections,
-            Collection<ChipLocation> ignoredChips,
-            Map<ChipLocation, Set<Integer>> ignoredCores,
-            Map<ChipLocation, EnumSet<Direction>> ignoredLinks,
-            Collection<ConnectionDescriptor> scampConnections,
-            Integer maxSDRAMSize)
+                       Collection<Connection> connections,
+                       Collection<ChipLocation> ignoredChips,
+                       Map<ChipLocation, Set<Integer>> ignoredCores,
+                       Map<ChipLocation, EnumSet<Direction>> ignoredLinks,
+                       Collection<ConnectionDescriptor> scampConnections,
+                       Integer maxSDRAMSize)
             throws IOException, SpinnmanException, InterruptedException {
         this.version = version;
         if (ignoredChips != null) {
@@ -626,6 +601,31 @@ public class Transceiver extends UDPTransceiver
         }
         scpSelector = makeConnectionSelector();
         checkBMPConnections();
+    }
+
+    /**
+     * Create a transceiver.
+     *
+     * @param version
+     *            The type of SpiNNaker board used within the SpiNNaker machine
+     *            being used. May be {@code null} if the board in question can
+     *            be assumed to be always already booted.
+     * @param scampConnections
+     *            Descriptions of SCP Connections to make.
+     * @return The created transceiver.
+     * @throws IOException
+     *             if networking fails
+     * @throws InterruptedException
+     *             If the communications were interrupted.
+     * @throws SpinnmanException
+     *             If a BMP is uncontactable or SpiNNaker rejects a message.
+     */
+    @MustBeClosed
+    public static Transceiver makeWithDescriptors(MachineVersion version,
+            Collection<ConnectionDescriptor> scampConnections)
+            throws IOException, SpinnmanException, InterruptedException {
+        return new Transceiver(version, null, null, null, null,
+                scampConnections, null);
     }
 
     @Override

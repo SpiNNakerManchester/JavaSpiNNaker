@@ -42,6 +42,12 @@ public class SpinnakerRequestBuffers extends EIEIOCommandMessage
     /** How much space is available. */
     public final int spaceAvailable;
 
+    private static final int PROC_SHIFT = 3;
+
+    private static final int PROC_MASK = 0b00011111;
+
+    private static final int REGION_MASK = 0b00001111;
+
     /**
      * Create an instance.
      *
@@ -55,19 +61,13 @@ public class SpinnakerRequestBuffers extends EIEIOCommandMessage
      *            The space available, in bytes.
      */
     public SpinnakerRequestBuffers(HasCoreLocation core, byte regionID,
-            byte sequenceNum, int spaceAvailable) {
+                                   byte sequenceNum, int spaceAvailable) {
         super(SPINNAKER_REQUEST_BUFFERS);
         this.core = core;
         this.regionID = regionID;
         this.sequenceNum = sequenceNum;
         this.spaceAvailable = spaceAvailable;
     }
-
-    private static final int PROC_SHIFT = 3;
-
-    private static final int PROC_MASK = 0b00011111;
-
-    private static final int REGION_MASK = 0b00001111;
 
     SpinnakerRequestBuffers(ByteBuffer data) {
         super(data);
