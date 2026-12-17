@@ -37,17 +37,25 @@ public class CoresNotInStateException extends SpinnmanException {
             "operation '" + OP_TMPL + "' timed out after %f seconds";
 
     /** What the timeout was. */
-    private float timeout;
+    private final float timeout;
 
     /** What operation was being done. */
-    private String operation;
+    private final String operation;
 
     /** Which cores have failed. */
-    private CoreSubsets failedCores;
+    private final CoreSubsets failedCores;
 
     CoresNotInStateException(Integer timeout, EnumSet<CPUState> expectedStates,
             CoreSubsets failedCores) {
         this(convertTimeout(timeout), expectedStates, failedCores);
+    }
+
+    CoresNotInStateException(float timeout, EnumSet<CPUState> expectedStates,
+                             CoreSubsets failedCores) {
+        super(format(TMPL, expectedStates, timeout));
+        this.operation = format(OP_TMPL, timeout);
+        this.timeout = timeout;
+        this.failedCores = failedCores;
     }
 
     private static float convertTimeout(Integer timeout) {
@@ -55,14 +63,6 @@ public class CoresNotInStateException extends SpinnmanException {
             return POSITIVE_INFINITY;
         }
         return timeout / (float) MSEC_PER_SEC;
-    }
-
-    CoresNotInStateException(float timeout, EnumSet<CPUState> expectedStates,
-            CoreSubsets failedCores) {
-        super(format(TMPL, expectedStates, timeout));
-        this.operation = format(OP_TMPL, timeout);
-        this.timeout = timeout;
-        this.failedCores = failedCores;
     }
 
     /**
