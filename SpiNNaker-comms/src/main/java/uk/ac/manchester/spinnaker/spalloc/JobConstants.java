@@ -19,9 +19,6 @@ package uk.ac.manchester.spinnaker.spalloc;
  * Default values for various configuration file options.
  */
 public abstract class JobConstants {
-    private JobConstants() {
-    }
-
     /** Default value for "port". */
     public static final int PORT_DEFAULT = 22244;
 
@@ -96,4 +93,7 @@ public abstract class JobConstants {
 
     /** Name of property/parameter. */
     public static final String NMPI_JOB_PROPERTY = "nmpi_job_id";
+
+    private JobConstants() {
+    }
 }

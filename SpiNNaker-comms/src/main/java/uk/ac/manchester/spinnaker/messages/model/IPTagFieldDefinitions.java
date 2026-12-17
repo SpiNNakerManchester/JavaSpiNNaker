@@ -18,9 +18,6 @@ package uk.ac.manchester.spinnaker.messages.model;
 /** Constants for working with tags. */
 public final class IPTagFieldDefinitions {
 
-    private IPTagFieldDefinitions() {
-    }
-
     /** The index of the use sender bit in argument 1. */
     public static final int USE_SENDER_BIT = 30;
 
@@ -59,4 +56,7 @@ public final class IPTagFieldDefinitions {
 
     /** Bits in an SDP port. */
     public static final int PORT_SHIFT = 5;
+
+    private IPTagFieldDefinitions() {
+    }
 }

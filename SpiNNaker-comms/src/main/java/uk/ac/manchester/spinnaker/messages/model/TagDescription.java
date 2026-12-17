@@ -34,6 +34,20 @@ import uk.ac.manchester.spinnaker.machine.tags.Tag;
 
 /** Description of a tag. */
 public final class TagDescription {
+    private static final int IPV4_BYTES = 4;
+
+    private static final int MAC_BYTES = 6;
+
+    private static final int USE_BIT = 15;
+
+    private static final int TEMP_BIT = 14;
+
+    private static final int ARP_BIT = 13;
+
+    private static final int REV_BIT = 9;
+
+    private static final int STRIP_BIT = 8;
+
     // TODO convert to a record in Java 17
     /**
      * The count of the number of packets that have been sent with the tag.
@@ -117,20 +131,6 @@ public final class TagDescription {
         this.host = host;
         this.tag = tag;
     }
-
-    private static final int IPV4_BYTES = 4;
-
-    private static final int MAC_BYTES = 6;
-
-    private static final int USE_BIT = 15;
-
-    private static final int TEMP_BIT = 14;
-
-    private static final int ARP_BIT = 13;
-
-    private static final int REV_BIT = 9;
-
-    private static final int STRIP_BIT = 8;
 
     private boolean bitset(int bit) {
         return (flags & (1 << bit)) != 0;

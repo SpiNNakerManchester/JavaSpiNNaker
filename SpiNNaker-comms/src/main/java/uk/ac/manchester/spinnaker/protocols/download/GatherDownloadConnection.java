@@ -49,8 +49,6 @@ import uk.ac.manchester.spinnaker.transceiver.TxrxProcess;
  * A connection for handling the Data Speed Up protocol.
  */
 final class GatherDownloadConnection implements AutoCloseable {
-    private long lastSend = 0L;
-
     private static final Logger log = getLogger(GatherDownloadConnection.class);
 
     /**
@@ -67,6 +65,8 @@ final class GatherDownloadConnection implements AutoCloseable {
     private final IPTag iptag;
 
     private final SCPConnection connection;
+
+    private long lastSend = 0L;
 
     /**
      * Create an instance.

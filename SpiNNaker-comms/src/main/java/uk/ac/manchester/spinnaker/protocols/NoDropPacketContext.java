@@ -44,16 +44,6 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 public class NoDropPacketContext implements AutoCloseable {
     private static final Logger log = getLogger(NoDropPacketContext.class);
 
-    private ReinjectionStatus lastStatus;
-
-    private final CoreSubsets monitorCores;
-
-    private final TransceiverInterface txrx;
-
-    private final ChipLocation firstChip;
-
-    private final CoreSubsets gatherers;
-
     /**
      * Standard short timeout for emergency routing.
      */
@@ -64,6 +54,16 @@ public class NoDropPacketContext implements AutoCloseable {
     private static final RouterTimeout TEMP_TIMEOUT = new RouterTimeout(15, 4);
 
     private static final RouterTimeout ZERO_TIMEOUT = new RouterTimeout(0, 0);
+
+    private ReinjectionStatus lastStatus;
+
+    private final CoreSubsets monitorCores;
+
+    private final TransceiverInterface txrx;
+
+    private final ChipLocation firstChip;
+
+    private final CoreSubsets gatherers;
 
     /**
      * Create a no-drop-packets context. This can manage multiple boards at

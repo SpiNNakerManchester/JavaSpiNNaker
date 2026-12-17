@@ -35,6 +35,16 @@ public abstract class Command<A> {
     private final Map<String, Object> kwargs = new HashMap<>();
 
     /**
+     * Create a command.
+     *
+     * @param command
+     *            The command token.
+     */
+    public Command(String command) {
+        this.command = command;
+    }
+
+    /**
      * Add to the keyword arguments part.
      *
      * @param key
@@ -57,16 +67,6 @@ public abstract class Command<A> {
         for (final A value : values) {
             args.add(value);
         }
-    }
-
-    /**
-     * Create a command.
-     *
-     * @param command
-     *            The command token.
-     */
-    public Command(String command) {
-        this.command = command;
     }
 
     /**

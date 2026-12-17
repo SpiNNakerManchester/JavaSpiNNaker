@@ -63,6 +63,10 @@ public abstract class SpallocConnection implements Closeable {
 
     private static final int MS_PER_SECOND = 1000;
 
+    /** A queue of unprocessed notifications. */
+    protected final Queue<Notification> notifications =
+            new ConcurrentLinkedQueue<>();
+
     /**
      * The hostname and port of the spalloc server.
      */
@@ -92,10 +96,6 @@ public abstract class SpallocConnection implements Closeable {
     @SuppressWarnings("ThreadLocalUsage")
     private final ThreadLocal<TextSocket> threadLocalSocket =
             ThreadLocal.withInitial(TextSocket::new);
-
-    /** A queue of unprocessed notifications. */
-    protected final Queue<Notification> notifications =
-            new ConcurrentLinkedQueue<>();
 
     /**
      * Define a new connection. <b>NB:</b> Does not connect to the server until

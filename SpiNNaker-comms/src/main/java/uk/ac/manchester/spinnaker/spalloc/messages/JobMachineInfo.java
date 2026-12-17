@@ -29,6 +29,9 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 // Would be @Immutable but Error Prone can't prove it and so gets shirty
 @JsonDeserialize(builder = JobMachineInfo.Builder.class)
 public final class JobMachineInfo {
+    /** Number of boards/Connections to list individually in the toString. */
+    private static final int PRINT_CONNECTIONS_THRESHOLD = 6;
+
     private final int width;
 
     private final int height;
@@ -38,9 +41,6 @@ public final class JobMachineInfo {
     private final String machineName;
 
     private final List<BoardCoordinates> boards;
-
-    /** Number of boards/Connections to list individually in the toString. */
-    private static final int PRINT_CONNECTIONS_THRESHOLD = 6;
 
     /**
      * Constructs a description of a machine.

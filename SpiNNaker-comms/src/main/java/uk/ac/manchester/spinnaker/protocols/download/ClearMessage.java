@@ -32,6 +32,10 @@ import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
 public final class ClearMessage extends GatherProtocolMessage {
     private static final int NUM_WORDS = 2;
 
+    private ClearMessage(HasCoreLocation destination, ByteBuffer payload) {
+        super(destination, EXTRA_MONITOR_CORE_DATA_SPEED_UP, payload);
+    }
+
     /**
      * Create a message used to request fast data transfer from SpiNNaker to
      * Host.
@@ -48,9 +52,5 @@ public final class ClearMessage extends GatherProtocolMessage {
         payload.putInt(transactionId);
         payload.flip();
         return new ClearMessage(destination, payload);
-    }
-
-    private ClearMessage(HasCoreLocation destination, ByteBuffer payload) {
-        super(destination, EXTRA_MONITOR_CORE_DATA_SPEED_UP, payload);
     }
 }

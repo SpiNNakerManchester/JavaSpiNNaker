@@ -39,6 +39,23 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  * transfer stream so that they can be retransmitted.
  */
 public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
+    /**
+     * The name of the system property defining the number of <em>next
+     * messages</em> that should be used in the data speed up gatherer
+     * protocol's retransmission mode.
+     * <p>
+     * If a property with this name is absent, a default is used ({@code 7}).
+     */
+    public static final String NEXT_MSGS_PROPERTY = "spinnaker.next_messages";
+    
+    /**
+     * The number of <em>next messages</em> that should be used in the data
+     * speed up gatherer protocol's retransmission mode.
+     */
+    public static final int NEXT_MESSAGES_COUNT =
+            // Zero or less make no sense at all
+            max(0, getInteger(NEXT_MSGS_PROPERTY, NEXT_MSGS_DEFAULT));
+
     /** Number of words of overhead in a first message. */
     private static final int FIRST_OVERHEAD_WORDS = 3;
 
@@ -53,25 +70,8 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
     private static final int MAX_NEXT_SIZE =
             SDP_PAYLOAD_WORDS - NEXT_OVERHEAD_WORDS;
 
-    /**
-     * The name of the system property defining the number of <em>next
-     * messages</em> that should be used in the data speed up gatherer
-     * protocol's retransmission mode.
-     * <p>
-     * If a property with this name is absent, a default is used ({@code 7}).
-     */
-    public static final String NEXT_MSGS_PROPERTY = "spinnaker.next_messages";
-
     /** Default value of {@link #PARALLEL_SIZE}. */
     private static final int NEXT_MSGS_DEFAULT = 7;
-
-    /**
-     * The number of <em>next messages</em> that should be used in the data
-     * speed up gatherer protocol's retransmission mode.
-     */
-    public static final int NEXT_MESSAGES_COUNT =
-            // Zero or less make no sense at all
-            max(0, getInteger(NEXT_MSGS_PROPERTY, NEXT_MSGS_DEFAULT));
 
     /**
      * Max number of sequence numbers to send in one go when asking for

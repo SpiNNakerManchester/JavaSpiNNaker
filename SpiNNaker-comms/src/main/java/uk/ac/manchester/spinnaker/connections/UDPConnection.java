@@ -72,6 +72,9 @@ public abstract class UDPConnection<T> implements Connection {
 
     private static final int PACKET_MAX_SIZE = 300;
 
+    private static final InetSocketAddress ANY =
+            new InetSocketAddress((InetAddress) null, 0);
+
     /**
      * The type of traffic being sent on a socket.
      *
@@ -187,9 +190,6 @@ public abstract class UDPConnection<T> implements Connection {
     protected void setReceivePacketSize(int receivePacketSize) {
         this.receivePacketSize = receivePacketSize;
     }
-
-    private static final InetSocketAddress ANY =
-            new InetSocketAddress((InetAddress) null, 0);
 
     /**
      * Set up a UDP/IPv4 socket.
