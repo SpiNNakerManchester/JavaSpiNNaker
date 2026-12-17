@@ -2,7 +2,7 @@
 [![Documentation Status](https://readthedocs.org/projects/javaspinnaker/badge/?version=latest)](https://javaspinnaker.readthedocs.io/en/latest)
 [Javadoc](https://javaspinnaker.readthedocs.io/en/latest/apidocs/index.html)
 # JavaSpiNNaker
-This is an implementation of the SpiNNaker host software in Java. It requires at least Java 21. We test regularly with OpenJDK 21 and 25. It also includes the new implementation of the Spalloc (SpiNNaker Allocator) service and associated support tools.
+This is an implementation of the SpiNNaker host software in Java. It requires at least Java 25. We test regularly with OpenJDK 25. It also includes the new implementation of the Spalloc (SpiNNaker Allocator) service and associated support tools.
 
 This code currently supports these operations:
 
