@@ -27,6 +27,11 @@ public final class OneThread {
     /** The thread to which a connection (and related classes) are bound. */
     final Thread thread;
 
+    /** <em>Only</em> the factory methods can make this. */
+    private OneThread() {
+        this.thread = currentThread();
+    }
+
     /**
      * Create the wrapper.
      *
@@ -51,10 +56,5 @@ public final class OneThread {
     public static Connection uncloseableThreadBound(Connection conn) {
         var ot = new OneThread();
         return new OTConnection(ot, conn, false);
-    }
-
-    /** <em>Only</em> the factory methods can make this. */
-    private OneThread() {
-        this.thread = currentThread();
     }
 }

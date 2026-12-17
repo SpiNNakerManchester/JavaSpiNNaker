@@ -41,6 +41,8 @@ import uk.ac.manchester.spinnaker.storage.StorageException;
 abstract class SQLiteConnectionManager<APIType extends DatabaseAPI> {
     private static final Logger log = getLogger(SQLiteConnectionManager.class);
 
+    private static final int TRIES = 50;
+
     @GuardedBy("itself")
     private final ConnectionProvider<APIType> connProvider;
 
@@ -138,8 +140,6 @@ abstract class SQLiteConnectionManager<APIType extends DatabaseAPI> {
             }
         }
     }
-
-    private static final int TRIES = 50;
 
     private void startTransaction(Connection conn) throws SQLException {
         var code = SQLITE_BUSY;

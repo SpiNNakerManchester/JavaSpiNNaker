@@ -38,13 +38,13 @@ import java.util.concurrent.Executor;
  * A single-threaded database connection wrapper.
  */
 final class OTConnection extends OTWrapper implements Connection {
-    private final Connection conn;
-
     /**
      * Whether the {@link #close()} method is enabled. If disabled, it is a
      * no-op.
      */
     final boolean closeable;
+
+    private final Connection conn;
 
     OTConnection(OneThread ot, Connection conn, boolean closeable) {
         super(ot, conn);

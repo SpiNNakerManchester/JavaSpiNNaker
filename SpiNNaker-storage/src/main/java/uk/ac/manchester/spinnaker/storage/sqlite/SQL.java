@@ -23,9 +23,6 @@ import uk.ac.manchester.spinnaker.storage.ResultColumn;
  * The actual queries used by the data access layer.
  */
 abstract class SQL {
-    private SQL() {
-    }
-
     // -----------------------------------------------------------------
     // Recording regions -----------------------------------------------
     // -----------------------------------------------------------------
@@ -298,4 +295,7 @@ abstract class SQL {
             + "((kind = '" + SPALLOC + "' AND name = '" + PROXY_URI + "') OR"
             + " (kind = '" + HEADER +  "') OR (kind = '" + COOKIE + "') OR"
             + " (kind = '" + SPALLOC + "' AND name = '" + SPALLOC_URI + "'))";
+
+    private SQL() {
+    }
 }
