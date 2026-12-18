@@ -30,6 +30,10 @@ import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
  */
 public class SpinnakerRequestReadData extends EIEIOCommandMessage
         implements HasCoreLocation {
+    private static final int CORE_SHIFT = 3;
+
+    private static final int N_REQUESTS_MASK = (1 << CORE_SHIFT) - 1;
+
     private final int numRequests;
 
     private final int sequenceNumber;
@@ -43,10 +47,6 @@ public class SpinnakerRequestReadData extends EIEIOCommandMessage
     private final int[] startAddress;
 
     private final int[] spaceRead;
-
-    private static final int CORE_SHIFT = 3;
-
-    private static final int N_REQUESTS_MASK = (1 << CORE_SHIFT) - 1;
 
     /**
      * Create a message instance.

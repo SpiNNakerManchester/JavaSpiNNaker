@@ -28,15 +28,15 @@ public enum FpgaId {
     /** The FGPA link that connects to the top and right chips. */
     TOP_RIGHT(2);
 
-    /** The physical ID for this link. */
-    public final int id;
-
     /**
      * Converts an ID into an enum.
      */
     private static final FpgaId[] BY_ID = {
         BOTTOM, LEFT, TOP_RIGHT
     };
+
+    /** The physical ID for this link. */
+    public final int id;
 
     FpgaId(int id) {
         this.id = id;

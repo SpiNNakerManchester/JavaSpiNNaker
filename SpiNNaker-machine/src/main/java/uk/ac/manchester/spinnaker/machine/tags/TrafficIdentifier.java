@@ -24,6 +24,7 @@ import java.util.Map;
  * not listed in here.
  */
 public final class TrafficIdentifier {
+    // needs to be before public ones as they use the MAP
     private static final Map<String, TrafficIdentifier> MAP = new HashMap<>();
 
     /**
@@ -33,6 +34,7 @@ public final class TrafficIdentifier {
      *      "https://github.com/SpiNNakerManchester/SpiNNMachine/blob/master/spinn_machine/tags/iptag.py">
      *      Python IPTag</a>
      */
+    // SUPPRESS CHECKSTYLE DeclarationOrder
     public static final TrafficIdentifier DEFAULT =
             new TrafficIdentifier("DEFAULT");
 
@@ -43,11 +45,23 @@ public final class TrafficIdentifier {
      *      "https://github.com/SpiNNakerManchester/SpiNNFrontEndCommon/blob/master/spinn_front_end_common/interface/buffer_management/recording_utilities.py">
      *      Python Recording Utilities</a>
      */
+    // SUPPRESS CHECKSTYLE DeclarationOrder
     public static final TrafficIdentifier BUFFERED =
             new TrafficIdentifier("BufferTraffic");
 
     /** Label used in Python. */
     public final String label;
+
+    /**
+     * Main Constructor.
+     *
+     * @param label
+     *            Python label.
+     */
+    private TrafficIdentifier(String label) {
+        this.label = label;
+        MAP.put(label, this);
+    }
 
     /**
      * Finds a TrafficIdentifier based on the label.
@@ -65,14 +79,4 @@ public final class TrafficIdentifier {
         return MAP.get(label);
     }
 
-    /**
-     * Main Constructor.
-     *
-     * @param label
-     *            Python label.
-     */
-    private TrafficIdentifier(String label) {
-        this.label = label;
-        MAP.put(label, this);
-    }
 }

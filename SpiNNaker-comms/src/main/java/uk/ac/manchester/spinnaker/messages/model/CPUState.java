@@ -80,11 +80,11 @@ public enum CPUState {
     /** Core is idle. User code may be run on it. */
     IDLE;
 
-    /** The canonical SARK value for the state. */
-    public final int value;
-
     private static final Map<Integer, CPUState> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The canonical SARK value for the state. */
+    public final int value;
 
     CPUState() {
         value = ordinal();

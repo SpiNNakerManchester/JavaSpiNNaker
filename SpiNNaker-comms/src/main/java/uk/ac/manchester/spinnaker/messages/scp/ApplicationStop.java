@@ -51,6 +51,16 @@ public final class ApplicationStop extends SCPRequest<EmptyResponse> {
 
     private static final int ALL_LINKS = 0x3f;
 
+    /**
+     * Constructs a request to stop an application.
+     *
+     * @param appID
+     *            The ID of the application
+     */
+    public ApplicationStop(AppID appID) {
+        super(BOOT_MONITOR_CORE, CMD_NNP, key(), data(appID), nnConfig());
+    }
+
     private static int key() {
         return (NN_CMD_SIG0 << BYTE3) | (FORWARD << BYTE2) | (RETRY << BYTE1);
     }
@@ -66,16 +76,6 @@ public final class ApplicationStop extends SCPRequest<EmptyResponse> {
         // Add a suitable ID in SCAMP, send message on all links
         // Number of repeats is zero, inter-repeat delay is zero
         return (ADD_ID << TOP_BIT) | (ALL_LINKS << BYTE1);
-    }
-
-    /**
-     * Constructs a request to stop an application.
-     *
-     * @param appID
-     *            The ID of the application
-     */
-    public ApplicationStop(AppID appID) {
-        super(BOOT_MONITOR_CORE, CMD_NNP, key(), data(appID), nnConfig());
     }
 
     @Override

@@ -107,6 +107,11 @@ import uk.ac.manchester.spinnaker.utils.Daemon;
  * @see CreateJob {@code CreateJob}: How to describe the job to create.
  */
 public class SpallocJob implements AutoCloseable, SpallocJobAPI {
+    /**
+     * The name of the default file to load the configuration from.
+     */
+    public static final String DEFAULT_CONFIGURATION_SOURCE = "spalloc.ini";
+
     private static final Logger log = getLogger(SpallocJob.class);
 
     /** Minimum supported server version. */
@@ -116,6 +121,11 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
     private static final Version MAX_VER = new Version(2, 0, 0);
 
     private static final int STATUS_CACHE_PERIOD = 500;
+
+    private static final ThreadGroup SPALLOC_WORKERS =
+            new ThreadGroup("spalloc worker threads");
+
+    private static Configuration config;
 
     private SpallocClient client;
 
@@ -153,34 +163,6 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
     int statusCachePeriod = STATUS_CACHE_PERIOD;
 
     private int reconnectDelay = f2ms(RECONNECT_DELAY_DEFAULT);
-
-    private static final ThreadGroup SPALLOC_WORKERS =
-            new ThreadGroup("spalloc worker threads");
-
-    private static Configuration config;
-
-    /**
-     * Set up where configuration settings come from. By default, this is from a
-     * file called {@value #DEFAULT_CONFIGURATION_SOURCE}; this method allows
-     * you to override that (e.g., for testing).
-     *
-     * @param filename
-     *            the base filename (without a path) to load the configuration
-     *            from. This is expected to be a {@code .ini} file.
-     * @see Configuration
-     */
-    public static void setConfigurationSource(String filename) {
-        config = new Configuration(filename);
-    }
-
-    /**
-     * The name of the default file to load the configuration from.
-     */
-    public static final String DEFAULT_CONFIGURATION_SOURCE = "spalloc.ini";
-
-    static {
-        setConfigurationSource(DEFAULT_CONFIGURATION_SOURCE);
-    }
 
     /**
      * Create a spalloc job that requests a SpiNNaker machine.
@@ -459,6 +441,24 @@ public class SpallocJob implements AutoCloseable, SpallocJobAPI {
         keepaliveTime = f2ms(jobState.getKeepalive());
         log.info("resumed spalloc job with ID: {}", id);
         launchKeepaliveDaemon();
+    }
+
+    static {
+        setConfigurationSource(DEFAULT_CONFIGURATION_SOURCE);
+    }
+
+    /**
+     * Set up where configuration settings come from. By default, this is from a
+     * file called {@value #DEFAULT_CONFIGURATION_SOURCE}; this method allows
+     * you to override that (e.g., for testing).
+     *
+     * @param filename
+     *            the base filename (without a path) to load the configuration
+     *            from. This is expected to be a {@code .ini} file.
+     * @see Configuration
+     */
+    public static void setConfigurationSource(String filename) {
+        config = new Configuration(filename);
     }
 
     private static void validateBuilder(CreateJob builder) {

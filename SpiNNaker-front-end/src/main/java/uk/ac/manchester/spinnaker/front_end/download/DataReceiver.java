@@ -51,11 +51,11 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
  *      Python Version</a>
  */
 public class DataReceiver extends BoardLocalSupport implements AutoCloseable {
+    private static final Logger log = getLogger(DataReceiver.class);
+
     private final BufferedReceivingData receivedData;
 
     private final TransceiverInterface txrx;
-
-    private static final Logger log = getLogger(DataReceiver.class);
 
     /**
      * Creates a new mini Buffer Manager.

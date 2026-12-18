@@ -42,10 +42,10 @@ public enum EIEIOCommandID implements EIEIOCommand {
     /** Host confirming request to read data received. */
     HOST_DATA_READ_ACK(12);
 
-    private final int value;
-
     private static final Map<Integer, EIEIOCommandID> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    private final int value;
 
     EIEIOCommandID(int value) {
         this.value = value;

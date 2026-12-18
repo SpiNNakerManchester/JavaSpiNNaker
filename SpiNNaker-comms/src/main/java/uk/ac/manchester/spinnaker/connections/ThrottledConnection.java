@@ -47,10 +47,10 @@ import uk.ac.manchester.spinnaker.transceiver.TxrxProcess;
  * that this does not bother to implement the full connection API.
  */
 public class ThrottledConnection implements Closeable {
-    private static final Logger log = getLogger(ThrottledConnection.class);
-
     /** The minimum interval between messages, in <em>nanoseconds</em>. */
     public static final long THROTTLE_NS = 50000;
+
+    private static final Logger log = getLogger(ThrottledConnection.class);
 
     /** The {@link #receive()} timeout, in milliseconds. */
     private static final int TIMEOUT_MS = 2000;

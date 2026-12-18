@@ -40,14 +40,14 @@ import uk.ac.manchester.spinnaker.messages.sdp.SDPMessage;
  */
 public class BMPConnection extends UDPConnection<SDPMessage>
         implements SCPSenderReceiver {
-    /** The coordinates of the BMP. */
-    private final BMPCoords coords;
-
     /**
      * The IDs of the specific set of boards managed by the BMPs we can talk to.
      * Immutable.
      */
     public final Collection<BMPBoard> boards;
+
+    /** The coordinates of the BMP. */
+    private final BMPCoords coords;
 
     /**
      * Constructs a connection for talking to one or more BMPs.

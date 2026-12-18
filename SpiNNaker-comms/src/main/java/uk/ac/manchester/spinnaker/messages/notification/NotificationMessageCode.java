@@ -29,10 +29,11 @@ public enum NotificationMessageCode {
     STOP_PAUSE_NOTIFICATION(10),
     /** Notify the external devices that the simulation has started. */
     START_RESUME_NOTIFICATION(11);
-    private final int value;
 
     private static final Map<Integer, NotificationMessageCode> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    private final int value;
 
     NotificationMessageCode(int value) {
         this.value = value;

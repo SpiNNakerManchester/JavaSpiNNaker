@@ -42,18 +42,6 @@ import uk.ac.manchester.spinnaker.utils.UsedInJavadocOnly;
  */
 public abstract class BMPRequest<T extends BMPRequest.BMPResponse>
         extends SCPRequest<T> {
-    private static SDPHeader header(int board) {
-        return new SDPHeader(REPLY_EXPECTED, new SDPLocation(0, 0, board),
-                DEFAULT_PORT);
-    }
-
-    private static SDPHeader header(BMPBoard board) {
-        return header(board.board);
-    }
-
-    private static SDPHeader header(Collection<BMPBoard> boards) {
-        return header(boards.stream().mapToInt(b -> b.board).min().orElse(0));
-    }
 
     /**
      * Make a request.
@@ -167,6 +155,19 @@ public abstract class BMPRequest<T extends BMPRequest.BMPResponse>
     BMPRequest(Collection<BMPBoard> boards, SCPCommand command, int argument1,
             int argument2) {
         super(header(boards), command, argument1, argument2, 0, NO_DATA);
+    }
+
+    private static SDPHeader header(int board) {
+        return new SDPHeader(REPLY_EXPECTED, new SDPLocation(0, 0, board),
+                DEFAULT_PORT);
+    }
+
+    private static SDPHeader header(BMPBoard board) {
+        return header(board.board);
+    }
+
+    private static SDPHeader header(Collection<BMPBoard> boards) {
+        return header(boards.stream().mapToInt(b -> b.board).min().orElse(0));
     }
 
     @Override

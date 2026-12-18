@@ -39,20 +39,6 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  * transfer stream so that they can be retransmitted.
  */
 public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
-    /** Number of words of overhead in a first message. */
-    private static final int FIRST_OVERHEAD_WORDS = 3;
-
-    /** Number of words of overhead in a subsequent message. */
-    private static final int NEXT_OVERHEAD_WORDS = 2;
-
-    /** How many sequence numbers fit in the first message. */
-    private static final int MAX_FIRST_SIZE =
-            SDP_PAYLOAD_WORDS - FIRST_OVERHEAD_WORDS;
-
-    /** How many sequence numbers fit in each subsequent message. */
-    private static final int MAX_NEXT_SIZE =
-            SDP_PAYLOAD_WORDS - NEXT_OVERHEAD_WORDS;
-
     /**
      * The name of the system property defining the number of <em>next
      * messages</em> that should be used in the data speed up gatherer
@@ -62,6 +48,13 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
      */
     public static final String NEXT_MSGS_PROPERTY = "spinnaker.next_messages";
 
+    /** Number of words of overhead in a subsequent message. */
+    private static final int NEXT_OVERHEAD_WORDS = 2;
+
+    /** How many sequence numbers fit in each subsequent message. */
+    private static final int MAX_NEXT_SIZE =
+            SDP_PAYLOAD_WORDS - NEXT_OVERHEAD_WORDS;
+
     /** Default value of {@link #PARALLEL_SIZE}. */
     private static final int NEXT_MSGS_DEFAULT = 7;
 
@@ -69,9 +62,17 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
      * The number of <em>next messages</em> that should be used in the data
      * speed up gatherer protocol's retransmission mode.
      */
+    // SUPPRESS CHECKSTYLE DeclarationOrder
     public static final int NEXT_MESSAGES_COUNT =
             // Zero or less make no sense at all
             max(0, getInteger(NEXT_MSGS_PROPERTY, NEXT_MSGS_DEFAULT));
+
+    /** Number of words of overhead in a first message. */
+    private static final int FIRST_OVERHEAD_WORDS = 3;
+
+    /** How many sequence numbers fit in the first message. */
+    private static final int MAX_FIRST_SIZE =
+            SDP_PAYLOAD_WORDS - FIRST_OVERHEAD_WORDS;
 
     /**
      * Max number of sequence numbers to send in one go when asking for
@@ -79,6 +80,11 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
      */
     private static final int MAX_REQ_LOAD =
             MAX_FIRST_SIZE + NEXT_MESSAGES_COUNT * MAX_NEXT_SIZE;
+
+    private MissingSequenceNumbersMessage(HasCoreLocation destination,
+                                          ByteBuffer payload) {
+        super(destination, EXTRA_MONITOR_CORE_DATA_SPEED_UP, payload);
+    }
 
     /**
      * Compute the number of packets required to send a given count of sequence
@@ -170,10 +176,5 @@ public final class MissingSequenceNumbersMessage extends GatherProtocolMessage {
             return missingSeqs.subList(0, MAX_REQ_LOAD);
         }
         return missingSeqs;
-    }
-
-    private MissingSequenceNumbersMessage(HasCoreLocation destination,
-            ByteBuffer payload) {
-        super(destination, EXTRA_MONITOR_CORE_DATA_SPEED_UP, payload);
     }
 }

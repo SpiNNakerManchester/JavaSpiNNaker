@@ -36,6 +36,12 @@ import uk.ac.manchester.spinnaker.messages.sdp.SpinnakerRequest;
  */
 public abstract class SCPRequest<T extends SCPResponse>
         extends SpinnakerRequest {
+    /**
+     * The constant value used to indicate that no payload data is in the
+     * message.
+     */
+    protected static final ByteBuffer NO_DATA = null;
+
     private static final int BOOT_DEST_X = 255;
 
     private static final int BOOT_DEST_Y = 255;
@@ -66,26 +72,6 @@ public abstract class SCPRequest<T extends SCPResponse>
 
     /** The SCP request header of the message. */
     public final SCPRequestHeader scpRequestHeader;
-
-    /**
-     * The constant value used to indicate that no payload data is in the
-     * message.
-     */
-    protected static final ByteBuffer NO_DATA = null;
-
-    /**
-     * Make a header. SCP uses a limited subset of SDP. It <i>always</i> wants a
-     * reply and always talks to a particular SDP port (the port for SCAMP).
-     *
-     * @param core
-     *            The SpiNNaker core that we want to talk to. Should be running
-     *            SCAMP.
-     * @return The SDP header.
-     */
-    private static SDPHeader header(HasCoreLocation core) {
-        return new SDPHeader(REPLY_EXPECTED, new SDPLocation(core),
-                DEFAULT_PORT);
-    }
 
     /**
      * Create a new request that goes to the default port and needs a reply.
@@ -199,6 +185,20 @@ public abstract class SCPRequest<T extends SCPResponse>
         this.argument2 = argument2;
         this.argument3 = argument3;
         this.data = nonNull(data) ? data.duplicate() : null;
+    }
+
+    /**
+     * Make a header. SCP uses a limited subset of SDP. It <i>always</i> wants a
+     * reply and always talks to a particular SDP port (the port for SCAMP).
+     *
+     * @param core
+     *            The SpiNNaker core that we want to talk to. Should be running
+     *            SCAMP.
+     * @return The SDP header.
+     */
+    private static SDPHeader header(HasCoreLocation core) {
+        return new SDPHeader(REPLY_EXPECTED, new SDPLocation(core),
+                DEFAULT_PORT);
     }
 
     @Override

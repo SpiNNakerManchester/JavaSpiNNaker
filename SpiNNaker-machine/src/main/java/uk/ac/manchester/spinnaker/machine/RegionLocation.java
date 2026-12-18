@@ -30,6 +30,14 @@ import com.google.errorprone.annotations.Immutable;
 @Immutable
 public final class RegionLocation
         implements HasCoreLocation, Comparable<RegionLocation> {
+
+    /** Comparator for region locations. */
+    public static final Comparator<RegionLocation> COMPARATOR =
+            comparing(RegionLocation::getX) //
+                    .thenComparing(RegionLocation::getY)
+                    .thenComparing(RegionLocation::getP)
+                    .thenComparing(rl -> rl.region);
+
     /** The Chip / Core's X value. */
     @ValidX
     public final int x;
@@ -79,13 +87,6 @@ public final class RegionLocation
     public int getY() {
         return y;
     }
-
-    /** Comparator for region locations. */
-    public static final Comparator<RegionLocation> COMPARATOR =
-            comparing(RegionLocation::getX) //
-                    .thenComparing(RegionLocation::getY)
-                    .thenComparing(RegionLocation::getP)
-                    .thenComparing(rl -> rl.region);
 
     @Override
     public int compareTo(RegionLocation o) {

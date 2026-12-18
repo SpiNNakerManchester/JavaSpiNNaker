@@ -22,12 +22,12 @@ import static uk.ac.manchester.spinnaker.messages.model.ReinjectionStatus.SHIFT;
  * A router timeout, originally stored as an 8-bit unsigned float.
  */
 public final class RouterTimeout {
+    /** An infinite timeout. */
+    public static final RouterTimeout INF = new RouterTimeout(15, 15);
+
     private static final int MANTISSA_OFFSET = 16;
 
     private static final int EXPONENT_OFFSET = 4;
-
-    /** An infinite timeout. */
-    public static final RouterTimeout INF = new RouterTimeout(15, 15);
 
     private static final double CLOCK_INTERVAL = 1e9 / 133e6;
 

@@ -81,7 +81,7 @@ public final class SDPHeader implements SerializableMessage {
      *             if a bad SDP port is given
      */
     public SDPHeader(Flag flags, SDPLocation destination,
-            int destinationPort) {
+                     int destinationPort) {
         this.flags = flags;
         this.destination = destination;
         if (destinationPort < 0 || destinationPort > MAX_PORT) {
@@ -105,7 +105,7 @@ public final class SDPHeader implements SerializableMessage {
      *            connection, not a message.
      */
     public SDPHeader(Flag flags, SDPLocation destination,
-            SDPPort destinationPort) {
+                     SDPPort destinationPort) {
         this.flags = flags;
         this.destination = destination;
         this.destinationPort = destinationPort.value;
@@ -325,11 +325,11 @@ public final class SDPHeader implements SerializableMessage {
          */
         REPLY_EXPECTED_NO_P2P(SCAMP.BOND | SCAMP.SDPF_REPLY | SCAMP.SDPF_NR);
 
-        /** The SDP-encoded form of the flag. */
-        public final byte value;
-
         private static final Map<Byte, Flag> MAP =
                 makeEnumBackingMap(values(), v -> v.value);
+
+        /** The SDP-encoded form of the flag. */
+        public final byte value;
 
         Flag(int value) {
             this.value = (byte) value;

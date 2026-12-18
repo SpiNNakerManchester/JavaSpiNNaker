@@ -38,6 +38,19 @@ import static uk.ac.manchester.spinnaker.messages.model.RouterDiagnostics.Router
  * Represents a set of diagnostic information available from a chip router.
  */
 public class RouterDiagnostics {
+    /** The number of router registers. */
+    public static final int NUM_REGISTERS = 16;
+
+    private static final int NUM_USER_CONTROL_REGISTERS = 4;
+
+    private static final int MON_MASK = 0x1F;
+
+    private static final int MON_SHIFT = 8;
+
+    private static final int WAIT1_SHIFT = 16;
+
+    private static final int WAIT2_SHIFT = 24;
+
     /** The "mon" part of the control register. */
     public final int mon;
 
@@ -56,19 +69,6 @@ public class RouterDiagnostics {
      * Will be of length {@value #NUM_REGISTERS}.
      */
     public final int[] registerValues;
-
-    /** The number of router registers. */
-    public static final int NUM_REGISTERS = 16;
-
-    private static final int NUM_USER_CONTROL_REGISTERS = 4;
-
-    private static final int MON_MASK = 0x1F;
-
-    private static final int MON_SHIFT = 8;
-
-    private static final int WAIT1_SHIFT = 16;
-
-    private static final int WAIT2_SHIFT = 24;
 
     /**
      * Parse the router diagnostics.

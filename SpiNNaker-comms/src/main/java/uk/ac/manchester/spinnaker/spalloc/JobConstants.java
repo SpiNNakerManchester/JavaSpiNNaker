@@ -19,9 +19,6 @@ package uk.ac.manchester.spinnaker.spalloc;
  * Default values for various configuration file options.
  */
 public abstract class JobConstants {
-    private JobConstants() {
-    }
-
     /** Default value for "port". */
     public static final int PORT_DEFAULT = 22244;
 
@@ -48,9 +45,6 @@ public abstract class JobConstants {
 
     /** Default value for "max_dead_links". */
     public static final Integer MAX_DEAD_LINKS_DEFAULT = null;
-
-    /** Default value for "require_torus". */
-    static final boolean REQUIRE_TORUS_DEFAULT = false;
 
     /** Name of property/parameter. */
     public static final String HOSTNAME_PROPERTY = "hostname";
@@ -96,4 +90,10 @@ public abstract class JobConstants {
 
     /** Name of property/parameter. */
     public static final String NMPI_JOB_PROPERTY = "nmpi_job_id";
+
+    /** Default value for "require_torus". */
+    static final boolean REQUIRE_TORUS_DEFAULT = false;
+
+    private JobConstants() {
+    }
 }

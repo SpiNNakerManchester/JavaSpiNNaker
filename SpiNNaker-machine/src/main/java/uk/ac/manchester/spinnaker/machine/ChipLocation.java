@@ -43,16 +43,6 @@ import com.google.errorprone.annotations.Immutable;
 @JsonIgnoreProperties({"scamp-core", "scamp_core", "scampCore"})
 public final class ChipLocation
         implements HasChipLocation, Comparable<ChipLocation>, Serializable {
-    private static final long serialVersionUID = -2343484354316378507L;
-
-    /** The X coordinate. */
-    @ValidX
-    private final int x;
-
-    /** The Y coordinate. */
-    @ValidY
-    private final int y;
-
     /**
      * The location (0,0), which is in the bottom/left corner and typically the
      * Ethernet-enabled chip for the lead board of an allocation. It is also
@@ -67,6 +57,16 @@ public final class ChipLocation
      * This location has special meaning on a 4 chip board.
      */
     public static final ChipLocation ONE_ZERO = new ChipLocation(1, 0);
+
+    private static final long serialVersionUID = -2343484354316378507L;
+
+    /** The X coordinate. */
+    @ValidX
+    private final int x;
+
+    /** The Y coordinate. */
+    @ValidY
+    private final int y;
 
     /**
      * Create the location of a chip on a SpiNNaker machine.

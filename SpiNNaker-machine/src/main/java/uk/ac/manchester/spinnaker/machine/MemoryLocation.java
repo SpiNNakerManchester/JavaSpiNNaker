@@ -26,11 +26,14 @@ import com.google.errorprone.annotations.Immutable;
  */
 @Immutable
 public final class MemoryLocation implements Comparable<MemoryLocation> {
+    /** The zero memory location. Often means "no actual address". */
+    public static final MemoryLocation NULL = new MemoryLocation(0);
+
     /** Number of bytes in a SpiNNaker (ARM) word. */
     private static final int WORD_SIZE = 4;
 
-    /** The zero memory location. Often means "no actual address". */
-    public static final MemoryLocation NULL = new MemoryLocation(0);
+    /** Maximum legal SpiNNaker address. It's a 32-bit machine. */
+    private static final long MAX_ADDR = 0xFFFFFFFFL;
 
     /** The actual location. */
     public final int address;
@@ -146,9 +149,6 @@ public final class MemoryLocation implements Comparable<MemoryLocation> {
         // Leading '0x' then exactly 8 hexadecimal characters; 10 chars total
         return format("%#010x", address);
     }
-
-    /** Maximum legal SpiNNaker address. It's a 32-bit machine. */
-    private static final long MAX_ADDR = 0xFFFFFFFFL;
 
     /**
      * Convert an address to a 32-bit integer.

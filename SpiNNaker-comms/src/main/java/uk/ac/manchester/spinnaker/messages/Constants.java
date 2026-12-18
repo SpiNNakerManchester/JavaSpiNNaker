@@ -17,9 +17,6 @@ package uk.ac.manchester.spinnaker.messages;
 
 /** Miscellaneous SpiNNaker constants. */
 public abstract class Constants {
-    private Constants() {
-    }
-
     /** The max size a UDP packet can be. */
     public static final int UDP_MESSAGE_MAX_SIZE = 256;
 
@@ -74,7 +71,7 @@ public abstract class Constants {
     /** max user requested tag value. */
     public static final int MAX_TAG_ID = 7;
 
-    private static final int BMP_ADC_RANGE_BITS = 12;
+    public static final int BMP_ADC_RANGE_BITS = 12;
 
     /** The range of values the BMP's 12-bit ADCs can measure. */
     public static final int BMP_ADC_MAX = 1 << BMP_ADC_RANGE_BITS;
@@ -130,4 +127,7 @@ public abstract class Constants {
 
     /** Maximum number of words in a full SDP packet. */
     public static final int SDP_PAYLOAD_WORDS = 68;
+
+    private Constants() {
+    }
 }

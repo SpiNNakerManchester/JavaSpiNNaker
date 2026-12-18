@@ -101,6 +101,17 @@ public final class Blacklist implements Serializable {
     private static final int PAYLOAD_BITS =
             MAX_NUM_CORES + MAX_LINKS_PER_ROUTER;
 
+    private static final Pattern CHIP_PATTERN = compile(
+            "^\\s*chip\\s+(?<x>[0-7])\\s+(?<y>[0-7])\\s*");
+
+    private static final Pattern CORE_PATTERN = compile(
+            "core\\s+(?<cores>\\S+)\\s*");
+
+    private static final Pattern LINK_PATTERN = compile(
+            "link\\s+(?<links>\\S+)\\s*");
+
+    private static final Pattern DEAD_PATTERN = compile("dead\\s*");
+
     /**
      * Bytes that represent the blacklist. <strong>Writability undefined.
      * Endianness undefined.</strong> Position will be at the start of the
@@ -288,17 +299,6 @@ public final class Blacklist implements Serializable {
     }
 
     // REs from Perl code to read blacklist files
-
-    private static final Pattern CHIP_PATTERN = compile(
-            "^\\s*chip\\s+(?<x>[0-7])\\s+(?<y>[0-7])\\s*");
-
-    private static final Pattern CORE_PATTERN = compile(
-            "core\\s+(?<cores>\\S+)\\s*");
-
-    private static final Pattern LINK_PATTERN = compile(
-            "link\\s+(?<links>\\S+)\\s*");
-
-    private static final Pattern DEAD_PATTERN = compile("dead\\s*");
 
     private static String deleteMatched(Matcher m) {
         var sb = new StringBuilder();

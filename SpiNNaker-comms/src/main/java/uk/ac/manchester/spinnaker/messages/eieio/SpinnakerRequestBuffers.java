@@ -30,6 +30,12 @@ import uk.ac.manchester.spinnaker.machine.HasCoreLocation;
  */
 public class SpinnakerRequestBuffers extends EIEIOCommandMessage
         implements HasCoreLocation {
+    private static final int PROC_SHIFT = 3;
+
+    private static final int PROC_MASK = 0b00011111;
+
+    private static final int REGION_MASK = 0b00001111;
+
     /** What core are we talking about. */
     public final HasCoreLocation core;
 
@@ -41,12 +47,6 @@ public class SpinnakerRequestBuffers extends EIEIOCommandMessage
 
     /** How much space is available. */
     public final int spaceAvailable;
-
-    private static final int PROC_SHIFT = 3;
-
-    private static final int PROC_MASK = 0b00011111;
-
-    private static final int REGION_MASK = 0b00001111;
 
     /**
      * Create an instance.
@@ -61,7 +61,7 @@ public class SpinnakerRequestBuffers extends EIEIOCommandMessage
      *            The space available, in bytes.
      */
     public SpinnakerRequestBuffers(HasCoreLocation core, byte regionID,
-                                   byte sequenceNum, int spaceAvailable) {
+                                  byte sequenceNum, int spaceAvailable) {
         super(SPINNAKER_REQUEST_BUFFERS);
         this.core = core;
         this.regionID = regionID;

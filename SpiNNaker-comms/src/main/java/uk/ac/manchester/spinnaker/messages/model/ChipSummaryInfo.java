@@ -34,6 +34,24 @@ import uk.ac.manchester.spinnaker.machine.HasChipLocation;
 
 /** Represents the chip summary information read via an SCP command. */
 public final class ChipSummaryInfo {
+    private static final int NUM_CORES = 18;
+
+    private static final int LINKS_FIELD_SHIFT = 8;
+
+    private static final int NUM_CORES_FIELD_MASK = 0b00011111;
+
+    private static final int FREE_ENTRIES_FIELD_SHIFT = 14;
+
+    private static final int FREE_ENTRIES_FIELD_MASK = 0x7FF;
+
+    private static final int ETH_AVAIL_FIELD_BIT = 25;
+
+    private static final int ADDRESS_SIZE = 4;
+
+    private static final byte[] NO_ADDRESS = new byte[] {
+        0, 0, 0, 0
+    };
+
     /** The state of the cores on the chip (list of one per core). */
     public final List<CPUState> coreStates;
 
@@ -63,57 +81,6 @@ public final class ChipSummaryInfo {
 
     /** The chip that this data is from. */
     public final HasChipLocation chip;
-
-    private static final int ADDRESS_SIZE = 4;
-
-    private static final byte[] NO_ADDRESS = new byte[] {
-        0, 0, 0, 0
-    };
-
-    private static final int NUM_CORES = 18;
-
-    private static final int LINKS_FIELD_SHIFT = 8;
-
-    private static final int NUM_CORES_FIELD_MASK = 0b00011111;
-
-    private static final int FREE_ENTRIES_FIELD_SHIFT = 14;
-
-    private static final int FREE_ENTRIES_FIELD_MASK = 0x7FF;
-
-    private static final int ETH_AVAIL_FIELD_BIT = 25;
-
-    private static boolean bitset(int value, int bitnum) {
-        return ((value >>> bitnum) & 1) != 0;
-    }
-
-    private static Set<Direction> parseWorkingLinks(int flags) {
-        var wl = EnumSet.noneOf(Direction.class);
-        for (Direction d : Direction.values()) {
-            if (bitset(flags, LINKS_FIELD_SHIFT + d.id)) {
-                wl.add(d);
-            }
-        }
-        return unmodifiableSet(wl);
-    }
-
-    private static List<CPUState> parseStates(byte[] stateBytes) {
-        var states = new ArrayList<CPUState>();
-        for (byte b : stateBytes) {
-            states.add(CPUState.get(b));
-        }
-        return List.copyOf(states);
-    }
-
-    private static InetAddress parseEthernetAddress(byte[] addr) {
-        try {
-            if (!Arrays.equals(addr, NO_ADDRESS)) {
-                return getByAddress(addr);
-            }
-        } catch (UnknownHostException e) {
-            // should be unreachable
-        }
-        return null;
-    }
 
     /**
      * Constructs the representation of the chip summary information.
@@ -146,5 +113,38 @@ public final class ChipSummaryInfo {
         var ia = new byte[ADDRESS_SIZE];
         buffer.get(ia);
         ethernetIPAddress = parseEthernetAddress(ia);
+    }
+
+    private static boolean bitset(int value, int bitnum) {
+        return ((value >>> bitnum) & 1) != 0;
+    }
+
+    private static Set<Direction> parseWorkingLinks(int flags) {
+        var wl = EnumSet.noneOf(Direction.class);
+        for (Direction d : Direction.values()) {
+            if (bitset(flags, LINKS_FIELD_SHIFT + d.id)) {
+                wl.add(d);
+            }
+        }
+        return unmodifiableSet(wl);
+    }
+
+    private static List<CPUState> parseStates(byte[] stateBytes) {
+        var states = new ArrayList<CPUState>();
+        for (byte b : stateBytes) {
+            states.add(CPUState.get(b));
+        }
+        return List.copyOf(states);
+    }
+
+    private static InetAddress parseEthernetAddress(byte[] addr) {
+        try {
+            if (!Arrays.equals(addr, NO_ADDRESS)) {
+                return getByAddress(addr);
+            }
+        } catch (UnknownHostException e) {
+            // should be unreachable
+        }
+        return null;
     }
 }

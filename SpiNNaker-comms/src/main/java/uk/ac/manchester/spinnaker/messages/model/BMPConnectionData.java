@@ -38,6 +38,8 @@ import uk.ac.manchester.spinnaker.utils.validation.UDPPort;
  * Processor (BMP).
  */
 public class BMPConnectionData {
+    private static final int MIN_BYTE_FIELD = 3;
+
     /** The boards to be addressed. Unmodifiable. */
     public final Collection<@Valid BMPBoard> boards;
 
@@ -55,8 +57,6 @@ public class BMPConnectionData {
      */
     @UDPPort
     public final Integer portNumber;
-
-    private static final int MIN_BYTE_FIELD = 3;
 
     /**
      * Constructs the details of a connection based on cabinet and Frame.

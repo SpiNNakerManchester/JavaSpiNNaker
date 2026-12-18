@@ -47,11 +47,11 @@ public enum IPTagTimeOutWaitTime {
     /** Wait for 2.56s. */
     TIMEOUT_2560_ms(9);
 
-    /** The SCAMP-encoded value. */
-    public final int value;
-
     private static final Map<Integer, IPTagTimeOutWaitTime> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The SCAMP-encoded value. */
+    public final int value;
 
     IPTagTimeOutWaitTime(int value) {
         this.value = value;

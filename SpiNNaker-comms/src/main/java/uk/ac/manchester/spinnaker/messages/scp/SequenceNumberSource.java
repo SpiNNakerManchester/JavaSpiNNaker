@@ -22,12 +22,12 @@ public abstract class SequenceNumberSource {
     /** The number of items in the sequence. */
     public static final int SEQUENCE_LENGTH = 65536;
 
-    private SequenceNumberSource() {
-    }
-
     /** Keep a global track of the sequence numbers used. */
     @GuardedBy("SequenceNumberSource.class")
     private static int nextSequence = 0;
+
+    private SequenceNumberSource() {
+    }
 
     /**
      * Get the next number from the global sequence, applying appropriate

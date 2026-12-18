@@ -20,6 +20,15 @@ import uk.ac.manchester.spinnaker.machine.MemoryLocation;
 /** An element of one of the heaps on SpiNNaker. */
 @SARKStruct("block")
 public class HeapElement {
+    private static final int FREE_MASK = 0xFFFF0000;
+
+    private static final int BYTE_MASK = 0x000000FF;
+
+    // WORD := [ BYTE3 | BYTE2 | BYTE1 | BYTE0 ]
+    private static final int BYTE1_SHIFT = 8;
+
+    private static final int BLOCK_HEADER_SIZE = 8;
+
     /** The address of the block. */
     public final MemoryLocation blockAddress;
 
@@ -45,15 +54,6 @@ public class HeapElement {
      */
     @SARKField("free")
     public final AppID appID;
-
-    private static final int FREE_MASK = 0xFFFF0000;
-
-    private static final int BYTE_MASK = 0x000000FF;
-
-    // WORD := [ BYTE3 | BYTE2 | BYTE1 | BYTE0 ]
-    private static final int BYTE1_SHIFT = 8;
-
-    private static final int BLOCK_HEADER_SIZE = 8;
 
     /**
      * Constructs an element of one of the heaps.

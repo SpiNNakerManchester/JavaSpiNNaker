@@ -54,9 +54,6 @@ import java.util.stream.Stream;
  * @see MappableIterable
  */
 public abstract class CollectionUtils {
-    private CollectionUtils() {
-    }
-
     /**
      * The binary and operator ({@code &}) as a function.
      */
@@ -66,6 +63,9 @@ public abstract class CollectionUtils {
      * The binary or operator ({@code |}) as a function.
      */
     public static final IntBinaryOperator OR = (a, b) -> a | b;
+
+    private CollectionUtils() {
+    }
 
     /**
      * Create a collector that collects to an {@link EnumSet}.

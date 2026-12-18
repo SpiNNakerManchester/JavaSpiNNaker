@@ -41,11 +41,11 @@ public enum P2PTableRoute {
     /** Route to the monitor on the current chip. */
     MONITOR(0b111);
 
-    /** The SpiNNaker value. */
-    public final int value;
-
     private static final Map<Integer, P2PTableRoute> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The SpiNNaker value. */
+    public final int value;
 
     P2PTableRoute(int value) {
         this.value = value;

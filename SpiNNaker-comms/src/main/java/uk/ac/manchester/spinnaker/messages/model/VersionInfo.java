@@ -32,6 +32,19 @@ import uk.ac.manchester.spinnaker.messages.sdp.SDPLocation;
  * Decodes SCAMP/SARK version information as returned by the SVER command.
  */
 public final class VersionInfo {
+    private static final Pattern VERSION_RE = Pattern
+            .compile("(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<revision>\\d+)");
+
+    private static final String NUL = "\u0000";
+
+    private static final int H = 100;
+
+    private static final int FULL_BITS = 3;
+
+    private static final int NAME_BITS = 2;
+
+    private static final int MAGIC_VERSION = 0xFFFF;
+
     /** The build date of the software, in seconds since 1st January 1970. */
     public final int buildDate;
 
@@ -56,33 +69,6 @@ public final class VersionInfo {
 
     /** The location of the core where the information was obtained. */
     public final SDPLocation location;
-
-    private static final Pattern VERSION_RE = Pattern
-            .compile("(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<revision>\\d+)");
-
-    private static final String NUL = "\u0000";
-
-    private static Version parseVersionString(String versionString) {
-        var m = VERSION_RE.matcher(versionString);
-        if (!m.matches()) {
-            throw new IllegalArgumentException(
-                    "incorrect version format: " + versionString);
-        }
-        return new Version(m.group("major"), m.group("minor"),
-                m.group("revision"));
-    }
-
-    private static String decodeFromBuffer(ByteBuffer buffer) {
-        if (buffer.hasArray()) {
-            return new String(buffer.array(),
-                    buffer.arrayOffset() + buffer.position(),
-                    buffer.remaining(), UTF_8);
-        } else {
-            byte[] tmp = new byte[buffer.remaining()];
-            buffer.get(tmp);
-            return new String(tmp, UTF_8);
-        }
-    }
 
     /**
      * Extracts the version info from the buffer.
@@ -130,13 +116,27 @@ public final class VersionInfo {
         hardware = bits[1];
     }
 
-    private static final int H = 100;
+    private static Version parseVersionString(String versionString) {
+        var m = VERSION_RE.matcher(versionString);
+        if (!m.matches()) {
+            throw new IllegalArgumentException(
+                    "incorrect version format: " + versionString);
+        }
+        return new Version(m.group("major"), m.group("minor"),
+                m.group("revision"));
+    }
 
-    private static final int FULL_BITS = 3;
-
-    private static final int NAME_BITS = 2;
-
-    private static final int MAGIC_VERSION = 0xFFFF;
+    private static String decodeFromBuffer(ByteBuffer buffer) {
+        if (buffer.hasArray()) {
+            return new String(buffer.array(),
+                    buffer.arrayOffset() + buffer.position(),
+                    buffer.remaining(), UTF_8);
+        } else {
+            byte[] tmp = new byte[buffer.remaining()];
+            buffer.get(tmp);
+            return new String(tmp, UTF_8);
+        }
+    }
 
     @Override
     public String toString() {

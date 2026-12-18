@@ -75,23 +75,6 @@ public class TxrxProcess {
     protected static final int DEFAULT_INTERMEDIATE_CHANNEL_WAITS = 7;
 
     /**
-     * The name of a <em>system property</em> that can override the default
-     * timeouts. If specified as an integer, it gives the number of
-     * milliseconds to wait before timing out a communication.
-     */
-    private static final String TIMEOUT_PROPERTY = "spinnaker.scp_timeout";
-
-    /**
-     * The name of a <em>system property</em> that can override the default
-     * retries. If specified as an integer, it gives the number of retries
-     * to perform (on timeout of receiving a reply) before timing out a
-     * communication.
-     */
-    private static final String RETRY_PROPERTY = "spinnaker.scp_retries";
-
-    private static final Logger log = getLogger(RequestPipeline.class);
-
-    /**
      * The default number of outstanding responses to wait for before
      * continuing sending requests.
      */
@@ -108,6 +91,26 @@ public class TxrxProcess {
      */
     protected static final int RETRY_DELAY_MS = 1;
 
+    /** The default for the timeout (in ms). */
+    protected static final int SCP_TIMEOUT;
+
+    /**
+     * The name of a <em>system property</em> that can override the default
+     * timeouts. If specified as an integer, it gives the number of
+     * milliseconds to wait before timing out a communication.
+     */
+    private static final String TIMEOUT_PROPERTY = "spinnaker.scp_timeout";
+
+    /**
+     * The name of a <em>system property</em> that can override the default
+     * retries. If specified as an integer, it gives the number of retries
+     * to perform (on timeout of receiving a reply) before timing out a
+     * communication.
+     */
+    private static final String RETRY_PROPERTY = "spinnaker.scp_retries";
+
+    private static final Logger log = getLogger(RequestPipeline.class);
+
     private static final String REASON_TIMEOUT = "timeout";
 
     /**
@@ -115,8 +118,11 @@ public class TxrxProcess {
      */
     private static final int INTER_SEND_INTERVAL_NS = 60000;
 
-    /** The default for the timeout (in ms). */
-    protected static final int SCP_TIMEOUT;
+    /**
+     * The maps of outstanding requests on each connection.
+     */
+    private static final Map<SCPConnection,
+            Map<Integer, Req>> OUTSTANDING_REQUESTS = new WeakHashMap<>();
 
     static {
         // Read system properties
@@ -151,12 +157,6 @@ public class TxrxProcess {
     private final ConnectionSelector<? extends SCPConnection> selector;
 
     private final Map<SCPConnection, RequestPipeline> requestPipelines;
-
-    /**
-     * The maps of outstanding requests on each connection.
-     */
-    private static final Map<SCPConnection,
-            Map<Integer, Req>> OUTSTANDING_REQUESTS = new WeakHashMap<>();
 
     /**
      * An object used to track how many retries have been done, or

@@ -45,12 +45,14 @@ import uk.ac.manchester.spinnaker.machine.tags.TagID;
  *      Python Router Version</a>
  */
 public class Chip implements HasChipLocation {
-    @Valid
-    private final ChipLocation location;
+    private static final TreeMap<Integer, Processor> DEFAULT_USER_PROCESSORS =
+            defaultUserProcessors();
 
-    private TreeMap<@ValidP Integer, @Valid Processor> monitorProcessors;
+    private static final TreeMap<Integer,
+            Processor> DEFAULT_MONITOR_PROCESSORS = defaultMonitorProcessors();
 
-    private TreeMap<@ValidP Integer, @Valid Processor> userProcessors;
+    private static final List<Integer> DEFAULT_ETHERNET_TAG_IDS =
+            List.of(1, 2, 3, 4, 5, 6, 7);
 
     /** A router for the chip. */
     public final Router router;
@@ -62,9 +64,6 @@ public class Chip implements HasChipLocation {
     /** The IP address of the chip or {@code null} if no Ethernet attached. */
     public final InetAddress ipAddress;
 
-    /** List of SDP identifiers available. */
-    private final List<@TagID Integer> tagIds;
-
     /**
      * The nearest Ethernet-enabled chip coordinates, or {@code null} if none
      * known. ("Nearest" here means "on the same board".)
@@ -72,14 +71,15 @@ public class Chip implements HasChipLocation {
     @Valid
     public final ChipLocation nearestEthernet;
 
-    private static final TreeMap<Integer, Processor> DEFAULT_USER_PROCESSORS =
-            defaultUserProcessors();
+    @Valid
+    private final ChipLocation location;
 
-    private static final TreeMap<Integer,
-            Processor> DEFAULT_MONITOR_PROCESSORS = defaultMonitorProcessors();
+    private TreeMap<@ValidP Integer, @Valid Processor> monitorProcessors;
 
-    private static final List<Integer> DEFAULT_ETHERNET_TAG_IDS =
-            List.of(1, 2, 3, 4, 5, 6, 7);
+    private TreeMap<@ValidP Integer, @Valid Processor> userProcessors;
+
+    /** List of SDP identifiers available. */
+    private final List<@TagID Integer> tagIds;
 
     // Note: emergency_routing_enabled not implemented as not used
     // TODO convert_routing_table_entry_to_spinnaker_route

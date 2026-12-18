@@ -65,6 +65,20 @@ public class Configuration {
 
     private static final String SECTION_NAME = "spalloc";
 
+    /**
+     * Set up the default values in the map, so the configuration file doesn't
+     * need to have everything listed in it.
+     */
+    private static final Map<String, Object> DEFAULTS = Map.ofEntries(//
+            entry(PORT_PROPERTY, PORT_DEFAULT),
+            entry(KEEPALIVE_PROPERTY, KEEPALIVE_DEFAULT),
+            entry(TIMEOUT_PROPERTY, TIMEOUT_DEFAULT),
+            entry(MIN_RATIO_PROPERTY, MIN_RATIO_DEFAULT),
+            entry(MAX_DEAD_BOARDS_PROPERTY, MAX_DEAD_BOARDS_DEFAULT),
+            entry(REQUIRE_TORUS_PROPERTY, REQUIRE_TORUS_DEFAULT));
+
+    private static final String NULL_MARKER = "None";
+
     private Map<String, Object> configurationMap;
 
     private SubnodeConfiguration section;
@@ -211,20 +225,6 @@ public class Configuration {
     public boolean getRequireTorus() {
         return (Boolean) configurationMap.get(REQUIRE_TORUS_PROPERTY);
     }
-
-    /**
-     * Set up the default values in the map, so the configuration file doesn't
-     * need to have everything listed in it.
-     */
-    private static final Map<String, Object> DEFAULTS = Map.ofEntries(//
-            entry(PORT_PROPERTY, PORT_DEFAULT),
-            entry(KEEPALIVE_PROPERTY, KEEPALIVE_DEFAULT),
-            entry(TIMEOUT_PROPERTY, TIMEOUT_DEFAULT),
-            entry(MIN_RATIO_PROPERTY, MIN_RATIO_DEFAULT),
-            entry(MAX_DEAD_BOARDS_PROPERTY, MAX_DEAD_BOARDS_DEFAULT),
-            entry(REQUIRE_TORUS_PROPERTY, REQUIRE_TORUS_DEFAULT));
-
-    private static final String NULL_MARKER = "None";
 
     private static boolean isNull(String value) {
         return NULL_MARKER.equals(value);

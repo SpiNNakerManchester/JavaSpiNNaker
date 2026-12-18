@@ -42,6 +42,9 @@ import uk.ac.manchester.spinnaker.utils.MappableIterable;
  *      Python Version</a>
  */
 public class VirtualMachine extends Machine {
+    // Hide magic numbers
+    private static final int LOCAL_HOST_ONE = 127;
+
     /**
      * Creates a virtual machine to fill the machine dimensions.
      *
@@ -191,9 +194,6 @@ public class VirtualMachine extends Machine {
             return new Chip(location, router, ipAddress, ethernet);
         }
     }
-
-    // Hide magic numbers
-    private static final int LOCAL_HOST_ONE = 127;
 
     private Inet4Address getIpaddress(ChipLocation location,
             Set<ChipLocation> roots) {

@@ -36,12 +36,12 @@ import uk.ac.manchester.spinnaker.machine.Machine;
  * Utility for reporting on the machine.
  */
 public abstract class Reports {
-    private Reports() {
-    }
-
     private static final Logger log = getLogger(Reports.class);
 
     private static final String FILENAME = "machine_structure.rpt";
+
+    private Reports() {
+    }
 
     /**
      * Generate report on the physical structure of the target SpiNNaker

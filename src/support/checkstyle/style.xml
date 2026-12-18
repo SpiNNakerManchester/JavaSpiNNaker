@@ -70,6 +70,10 @@ limitations under the License.
     <module name="SuppressWithPlainTextCommentFilter"/>
 
     <module name="TreeWalker">
+        <module name="SuppressWithNearbyCommentFilter">
+            <property name = "influenceFormat" value = "1"></property>
+        </module>
+
         <!-- Annotation Checks -->
         <module name="AnnotationLocation"/>
         <!-- module name="AnnotationOnSameLine"/ Considered not good practice. -->
@@ -112,7 +116,7 @@ limitations under the License.
         <module name="AvoidNoArgumentSuperConstructorCall"/>
         <module name="ConstructorsDeclarationGrouping"/>
         <module name="CovariantEquals"/>
-        <!-- module name="DeclarationOrder"/ -->
+        <module name="DeclarationOrder"/>
         <module name="DefaultComesLast"/>
         <module name="EmptyStatement" />
         <module name="EqualsAvoidNull"/>

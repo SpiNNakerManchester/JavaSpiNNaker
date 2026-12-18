@@ -19,9 +19,6 @@ package uk.ac.manchester.spinnaker.messages.scp;
  * Various constants used in the flood fill sub-protocol.
  */
 abstract class FloodFillConstants {
-    private FloodFillConstants() {
-    }
-
     /** Send on all links. */
     static final int FORWARD_LINKS = 0x3F;
 
@@ -36,4 +33,7 @@ abstract class FloodFillConstants {
 
     /** Whether to issue an ID for the fill. */
     static final int ADD_ID = 1;
+
+    private FloodFillConstants() {
+    }
 }

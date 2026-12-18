@@ -34,6 +34,9 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
  */
 @JsonDeserialize(builder = JobDescription.Builder.class)
 public final class JobDescription {
+    /** Number of boards to list individually in the toString(). */
+    private static final int PRINT_EXACT_BOARDS_THRESHOLD = 6;
+
     private final int jobID;
 
     private final String owner;
@@ -57,9 +60,6 @@ public final class JobDescription {
     private final List<BoardCoordinates> boards;
 
     private final String keepAliveHost;
-
-    /** Number of boards to list individually in the toString(). */
-    private static final int PRINT_EXACT_BOARDS_THRESHOLD = 6;
 
     /**
      * Constructs the job description based on the provided details.

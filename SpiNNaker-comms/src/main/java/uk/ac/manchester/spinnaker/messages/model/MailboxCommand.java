@@ -35,11 +35,11 @@ public enum MailboxCommand {
     /** The mailbox contains a command. */
     SHM_CMD(4);
 
-    /** The SARK value. */
-    public final int value;
-
     private static final Map<Integer, MailboxCommand> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The SARK value. */
+    public final int value;
 
     MailboxCommand(int value) {
         this.value = value;

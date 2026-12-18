@@ -35,6 +35,10 @@ import uk.ac.manchester.spinnaker.messages.model.UnexpectedResponseCodeException
 public class GetFPGAResetStatus
         extends BMPRequest<GetFPGAResetStatus.Response> {
 
+    private static final int IO_PORT_CONTROL_WORD = 0x2009c034;
+
+    private static final int XIL_RST_BIT = 14;
+
     /**
      * Constructs a message to get the reset status.
      *
@@ -45,14 +49,10 @@ public class GetFPGAResetStatus
         super(board, CMD_READ, IO_PORT_CONTROL_WORD, WORD_SIZE, WORD.value);
     }
 
-    private static final int IO_PORT_CONTROL_WORD = 0x2009c034;
-
     @Override
     public Response getSCPResponse(ByteBuffer buffer) throws Exception {
         return new Response(buffer);
     }
-
-    private static final int XIL_RST_BIT = 14;
 
     /** The response to a request to get the FPGA reset status of a board. */
     protected final class Response

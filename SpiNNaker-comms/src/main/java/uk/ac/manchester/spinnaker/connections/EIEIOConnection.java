@@ -32,6 +32,10 @@ import uk.ac.manchester.spinnaker.messages.eieio.EIEIOMessage;
 /** A UDP connection for sending and receiving raw EIEIO messages. */
 public class EIEIOConnection
         extends UDPConnection<EIEIOMessage<? extends EIEIOHeader>> {
+    private static final int MASK = 0xC000;
+
+    private static final int FLAG = 0x4000;
+
     /**
      * Create an EIEIO connection only available for listening.
      *
@@ -155,10 +159,6 @@ public class EIEIOConnection
         b.flip();
         sendTo(b, ipAddress, port);
     }
-
-    private static final int MASK = 0xC000;
-
-    private static final int FLAG = 0x4000;
 
     @Override
     public EIEIOMessage<? extends EIEIOHeader> receiveMessage(int timeout)

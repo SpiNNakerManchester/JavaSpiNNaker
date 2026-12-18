@@ -28,20 +28,6 @@ public class ReinjectionStatus {
     /** Used to move value by one nybble. */
     static final int SHIFT = 4;
 
-    /**
-     * How to convert a timeout from mantissa and exponent into a single 8-bit
-     * float.
-     *
-     * @param mantissa
-     *            The timeout mantissa.
-     * @param exponent
-     *            The timeout exponent.
-     * @return The encoded value.
-     */
-    public static int encodeTimeout(int mantissa, int exponent) {
-        return (mantissa & MASK) | ((exponent & MASK) << SHIFT);
-    }
-
     /** The WAIT1 timeout value of the router in cycles. */
     private final RouterTimeout timeout;
 
@@ -103,6 +89,20 @@ public class ReinjectionStatus {
         this.linkDumps = buffer.getInt();
         this.processorDumps = buffer.getInt();
         this.flags = buffer.getInt();
+    }
+
+    /**
+     * How to convert a timeout from mantissa and exponent into a single 8-bit
+     * float.
+     *
+     * @param mantissa
+     *            The timeout mantissa.
+     * @param exponent
+     *            The timeout exponent.
+     * @return The encoded value.
+     */
+    public static int encodeTimeout(int mantissa, int exponent) {
+        return (mantissa & MASK) | ((exponent & MASK) << SHIFT);
     }
 
     /**

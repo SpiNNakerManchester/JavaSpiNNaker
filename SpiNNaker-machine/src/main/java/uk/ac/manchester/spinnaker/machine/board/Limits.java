@@ -21,9 +21,6 @@ package uk.ac.manchester.spinnaker.machine.board;
  */
 final class Limits {
 
-    private Limits() {
-    }
-
     /**
      * Max triad X coordinate. Any larger and the chips become unaddressible.
      */
@@ -48,4 +45,7 @@ final class Limits {
      * chips becoming unaddressible.
      */
     static final int MAX_FRAME = 31;
+
+    private Limits() {
+    }
 }

@@ -23,9 +23,6 @@ import java.time.Duration;
  * Constants relating to physical units.
  */
 public final class UnitConstants {
-    private UnitConstants() {
-    }
-
     /** The number of megahertz in each kilohertz. */
     public static final int MEGAHERTZ_PER_KILOHERTZ = 1000;
 
@@ -61,6 +58,9 @@ public final class UnitConstants {
      * horrible term.
      */
     public static final int MEGABYTE = 1024 * KILOBYTE;
+
+    private UnitConstants() {
+    }
 
     /**
      * Formats a duration with hours, minutes seconds and milliseconds as

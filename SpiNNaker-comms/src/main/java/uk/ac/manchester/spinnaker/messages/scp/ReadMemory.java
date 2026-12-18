@@ -34,14 +34,6 @@ import uk.ac.manchester.spinnaker.messages.model.UnexpectedResponseCodeException
  * Calls {@code sark_cmd_read()} in {@code sark_base.c}.
  */
 public class ReadMemory extends SCPRequest<ReadMemory.Response> {
-    private static int validate(int size) {
-        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
-            throw new IllegalArgumentException(
-                    "size must be in range 1 to 256");
-        }
-        return size;
-    }
-
     /**
      * Constructs a read request using this core.
      *
@@ -70,6 +62,14 @@ public class ReadMemory extends SCPRequest<ReadMemory.Response> {
     public ReadMemory(HasChipLocation chip, MemoryLocation address, int size) {
         super(chip.getScampCore(), CMD_READ, address.address, validate(size),
                 efficientTransferUnit(address, size).value);
+    }
+
+    private static int validate(int size) {
+        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
+            throw new IllegalArgumentException(
+                    "size must be in range 1 to 256");
+        }
+        return size;
     }
 
     @Override

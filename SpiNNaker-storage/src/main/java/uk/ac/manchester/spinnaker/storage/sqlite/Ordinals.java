@@ -17,10 +17,6 @@ package uk.ac.manchester.spinnaker.storage.sqlite;
 
 /** Ordinal numbers. Used for positional parameters in SQL statements. */
 final class Ordinals {
-
-    private Ordinals() {
-    }
-
     /** First. */
     static final int FIRST = 1;
 
@@ -38,4 +34,7 @@ final class Ordinals {
 
     /** Sixth. */
     static final int SIXTH = 6;
+
+    private Ordinals() {
+    }
 }

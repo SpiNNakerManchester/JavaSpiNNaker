@@ -51,6 +51,9 @@ import uk.ac.manchester.spinnaker.utils.ValueHolder;
  * Does not inherit from {@link TxrxProcess} for ugly type reasons.
  */
 class BMPCommandProcess {
+    /** Number of times we retry a BMP action. */
+    static final int BMP_RETRIES = 3;
+
     private static final Logger log = getLogger(BMPCommandProcess.class);
 
     /*
@@ -64,9 +67,6 @@ class BMPCommandProcess {
             (int) (MSEC_PER_SEC * BMP_TIMEOUT);
 
     private static final String TIMEOUT_TOKEN = "BMP timed out";
-
-    /** Number of times we retry a BMP action. */
-    static final int BMP_RETRIES = 3;
 
     private final ConnectionSelector<BMPConnection> connectionSelector;
 
