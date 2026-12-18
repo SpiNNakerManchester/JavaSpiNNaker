@@ -42,6 +42,11 @@ public final class SDPHeader implements SerializableMessage {
 
     private static final int PORT_MASK = (1 << PORT_BITS) - 1;
 
+    private static final Map<Byte, Flag> MAP =
+            makeEnumBackingMap(values(), v -> v.value);
+
+    public final byte value;
+
     @Valid
     private SDPLocation destination;
 
@@ -326,11 +331,6 @@ public final class SDPHeader implements SerializableMessage {
         REPLY_EXPECTED_NO_P2P(SCAMP.BOND | SCAMP.SDPF_REPLY | SCAMP.SDPF_NR);
 
         /** The SDP-encoded form of the flag. */
-        public final byte value;
-
-        private static final Map<Byte, Flag> MAP =
-                makeEnumBackingMap(values(), v -> v.value);
-
         Flag(int value) {
             this.value = (byte) value;
         }

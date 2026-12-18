@@ -34,10 +34,6 @@ import uk.ac.manchester.spinnaker.messages.model.UnexpectedResponseCodeException
  * {@code scamp-cmd.c}.
  */
 public final class FixedRouteInitialise extends SCPRequest<EmptyResponse> {
-    private static int argument1(AppID appID) {
-        return (appID.appID << BYTE1) | (FIXED.value << BYTE0);
-    }
-
     /**
      * Construct a request to set a fixed route int entry.
      *
@@ -66,6 +62,10 @@ public final class FixedRouteInitialise extends SCPRequest<EmptyResponse> {
     public FixedRouteInitialise(HasChipLocation chip, RoutingEntry entry,
             AppID appID) {
         this(chip.getScampCore(), entry.encode(), appID);
+    }
+
+    private static int argument1(AppID appID) {
+        return (appID.appID << BYTE1) | (FIXED.value << BYTE0);
     }
 
     @Override

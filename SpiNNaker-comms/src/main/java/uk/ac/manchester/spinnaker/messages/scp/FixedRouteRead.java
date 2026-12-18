@@ -36,15 +36,6 @@ import uk.ac.manchester.spinnaker.messages.model.UnexpectedResponseCodeException
  * {@code scamp-cmd.c}.
  */
 public final class FixedRouteRead extends SCPRequest<FixedRouteRead.Response> {
-    private static int argument1(AppID appID) {
-        return (appID.appID << BYTE1) | (FIXED.value << BYTE0);
-    }
-
-    // Top bit set = do a read
-    private static int argument2() {
-        return 1 << TOP_BIT;
-    }
-
     /**
      * Constructs a request to read a fixed route entry.
      *
@@ -55,6 +46,15 @@ public final class FixedRouteRead extends SCPRequest<FixedRouteRead.Response> {
      */
     public FixedRouteRead(HasChipLocation chip, AppID appID) {
         super(chip.getScampCore(), CMD_RTR, argument1(appID), argument2());
+    }
+
+    private static int argument1(AppID appID) {
+        return (appID.appID << BYTE1) | (FIXED.value << BYTE0);
+    }
+
+    // Top bit set = do a read
+    private static int argument2() {
+        return 1 << TOP_BIT;
     }
 
     @Override

@@ -44,6 +44,10 @@ public final class ADCInfo implements Serializable {
 
     private static final int FAN_SIZE = 4;
 
+    private static final int WARNING_OFFSET = 40;
+
+    private static final int SHUTDOWN_OFFSET = 44;
+
     // Indices into arrays
     private static final int V_1_2C = 1;
 
@@ -70,10 +74,6 @@ public final class ADCInfo implements Serializable {
     private static final int FAN1 = 1;
 
     private static final int FAN2 = 2;
-
-    private static final int WARNING_OFFSET = 40;
-
-    private static final int SHUTDOWN_OFFSET = 44;
 
     /** fan<sub>0</sub> rotation rate. */
     @SARKField("fan_0")

@@ -54,6 +54,8 @@ import uk.ac.manchester.spinnaker.utils.DefaultMap;
 public abstract class UDPTransceiver implements Closeable {
     private static final Logger log = getLogger(UDPTransceiver.class);
 
+    private static final InetAddress WILDCARD_ADDRESS;
+
     /**
      * A map of port &rarr; map of IP address &rarr; (connection, listener) for
      * UDP connections. Note listener might be {@code null} if the connection
@@ -116,8 +118,6 @@ public abstract class UDPTransceiver implements Closeable {
             }
         }
     }
-
-    private static final InetAddress WILDCARD_ADDRESS;
 
     static {
         try {

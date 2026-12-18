@@ -268,6 +268,20 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
     public static class Header implements EIEIOHeader {
         private static final int SHORT_WIDTH = 2;
 
+        private static final int PREFIX_BIT = 7;
+
+        private static final int PREFIX_TYPE_BIT = 6;
+
+        private static final int PAYLOAD_BIT = 5;
+
+        private static final int TIME_BIT = 4;
+
+        private static final int TYPE_BITS = 2;
+
+        private static final int TAG_BITS = 0;
+
+        private static final int TWO_BITS_MASK = 0b00000011;
+
         /** The type of packet (size of various fields). */
         public final EIEIOType eieioType;
 
@@ -411,20 +425,6 @@ public class EIEIODataMessage implements EIEIOMessage<EIEIODataMessage.Header>,
             }
             return size;
         }
-
-        private static final int PREFIX_BIT = 7;
-
-        private static final int PREFIX_TYPE_BIT = 6;
-
-        private static final int PAYLOAD_BIT = 5;
-
-        private static final int TIME_BIT = 4;
-
-        private static final int TYPE_BITS = 2;
-
-        private static final int TAG_BITS = 0;
-
-        private static final int TWO_BITS_MASK = 0b00000011;
 
         private static byte shift(int val, int shift) {
             return (byte) (val << shift);

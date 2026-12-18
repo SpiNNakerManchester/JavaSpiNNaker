@@ -43,11 +43,6 @@ public class IPTagGet extends SCPRequest<IPTagGet.Response>
 
     private SCPConnection conn;
 
-    // arg1 = flags[11:8] : timeout : command : dest_port : tag
-    private static int argument1(int tagID) {
-        return (GET.value << COMMAND_FIELD) | (tagID & THREE_BITS_MASK);
-    }
-
     /**
      * Constructs a request to get this IP tag on this Chip.
      *
@@ -60,6 +55,11 @@ public class IPTagGet extends SCPRequest<IPTagGet.Response>
             @TagID(scamp = true, ephemeral = true) int tag) {
         super(chip.getScampCore(), CMD_IPTAG, argument1(tag), 1);
         this.tag = tag;
+    }
+
+    // arg1 = flags[11:8] : timeout : command : dest_port : tag
+    private static int argument1(int tagID) {
+        return (GET.value << COMMAND_FIELD) | (tagID & THREE_BITS_MASK);
     }
 
     @Override

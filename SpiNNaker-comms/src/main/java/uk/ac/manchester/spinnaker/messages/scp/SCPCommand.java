@@ -145,11 +145,11 @@ public enum SCPCommand implements CommandCode {
      */
     public static final SCPCommand CMD_FPGA_WRITE = CMD_LINK_WRITE;
 
-    /** The SCAMP encoding. */
-    public final short value;
-
     private static final Map<Short, SCPCommand> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The SCAMP encoding. */
+    public final short value;
 
     SCPCommand(int value) {
         this.value = (short) value;

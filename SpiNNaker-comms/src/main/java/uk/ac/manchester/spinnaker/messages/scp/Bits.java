@@ -17,9 +17,6 @@ package uk.ac.manchester.spinnaker.messages.scp;
 
 /** Standard bit shifts. */
 abstract class Bits {
-    private Bits() {
-    }
-
     /** The top bit of the word. */
     static final int TOP_BIT = 31;
 
@@ -40,4 +37,7 @@ abstract class Bits {
 
     /** Bits 15&ndash;0. */
     static final int HALF0 = 0;
+
+    private Bits() {
+    }
 }

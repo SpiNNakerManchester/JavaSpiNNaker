@@ -71,7 +71,7 @@ public abstract class Constants {
     /** max user requested tag value. */
     public static final int MAX_TAG_ID = 7;
 
-    private static final int BMP_ADC_RANGE_BITS = 12;
+    public static final int BMP_ADC_RANGE_BITS = 12;
 
     /** The range of values the BMP's 12-bit ADCs can measure. */
     public static final int BMP_ADC_MAX = 1 << BMP_ADC_RANGE_BITS;

@@ -33,14 +33,6 @@ import uk.ac.manchester.spinnaker.messages.model.UnexpectedResponseCodeException
  * Calls {@code sf_read()} in {@code bmp_ssp.c}.
  */
 public class ReadSerialFlash extends BMPRequest<ReadSerialFlash.Response> {
-    private static int validate(int size) {
-        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
-            throw new IllegalArgumentException(
-                    "size must be in range 1 to 256");
-        }
-        return size;
-    }
-
     /**
      * Construct a request to read a region of serial flash.
      *
@@ -53,6 +45,14 @@ public class ReadSerialFlash extends BMPRequest<ReadSerialFlash.Response> {
      */
     public ReadSerialFlash(BMPBoard board, MemoryLocation address, int size) {
         super(board, CMD_BMP_SF, address.address, validate(size), READ.value);
+    }
+
+    private static int validate(int size) {
+        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
+            throw new IllegalArgumentException(
+                    "size must be in range 1 to 256");
+        }
+        return size;
     }
 
     @Override

@@ -54,11 +54,11 @@ public enum SCPResult {
     /** Packet transmission failed. */
     RC_PKT_TX(0x8f);
 
-    /** The encoded result value. */
-    public final short value;
-
     private static final Map<Short, SCPResult> MAP =
             makeEnumBackingMap(values(), v -> v.value);
+
+    /** The encoded result value. */
+    public final short value;
 
     SCPResult(int value) {
         this.value = (short) value;

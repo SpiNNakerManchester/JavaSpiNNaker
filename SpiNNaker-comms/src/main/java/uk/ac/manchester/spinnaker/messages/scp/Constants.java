@@ -19,9 +19,6 @@ package uk.ac.manchester.spinnaker.messages.scp;
  * Constants used elsewhere in this package only.
  */
 abstract class Constants {
-    private Constants() {
-    }
-
     /**
      * Indicates that all cores should receive a signal.
      */
@@ -31,4 +28,7 @@ abstract class Constants {
      * Mask for selecting application IDs for signals.
      */
     static final int APP_MASK = 0xFF;
+
+    private Constants() {
+    }
 }

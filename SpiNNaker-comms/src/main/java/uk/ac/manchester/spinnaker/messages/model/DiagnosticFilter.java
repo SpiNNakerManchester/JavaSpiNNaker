@@ -538,10 +538,10 @@ public class DiagnosticFilter {
         /** The encoded value's bit index. */
         public final int bit;
 
-        private final int value;
-
         private static final Map<Integer, Source> MAP =
                 makeEnumBackingMap(values(), v -> v.value);
+
+        private final int value;
 
         Source(int value) {
             this.bit = value + SOURCE_OFFSET;

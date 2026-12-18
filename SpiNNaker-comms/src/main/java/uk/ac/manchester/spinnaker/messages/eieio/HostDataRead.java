@@ -29,11 +29,11 @@ import java.nio.ByteBuffer;
  * @see HostDataReadAck
  */
 public class HostDataRead extends EIEIOCommandMessage {
+    private static final int NUM_REQUESTS_MASK = 0b00000111;
+
     private final Header header;
 
     private final Ack acks;
-
-    private static final int NUM_REQUESTS_MASK = 0b00000111;
 
     /**
      * Create.

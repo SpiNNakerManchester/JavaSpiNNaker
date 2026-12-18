@@ -34,9 +34,6 @@ import uk.ac.manchester.spinnaker.machine.MemoryLocation;
  * time of the response. </blockquote>
  */
 public abstract class CommonMemoryLocations {
-    private CommonMemoryLocations() {
-    }
-
     /**
      * Start of unbuffered access to SDRAM. Writes will block until they have
      * completed.
@@ -104,4 +101,7 @@ public abstract class CommonMemoryLocations {
     /** Where the system variables are located. Unbuffered system RAM. */
     public static final MemoryLocation SYS_VARS =
             new MemoryLocation(SYSTEM_VARIABLE_BASE_ADDRESS);
+
+    private CommonMemoryLocations() {
+    }
 }

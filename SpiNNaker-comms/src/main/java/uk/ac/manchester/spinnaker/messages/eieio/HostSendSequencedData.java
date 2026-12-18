@@ -27,6 +27,9 @@ import java.nio.ByteBuffer;
  * future use.
  */
 public class HostSendSequencedData extends EIEIOCommandMessage {
+    /** The length of the payload of the message. */
+    private static final int PAYLOAD_LENGTH = 2;
+
     /** What region will be moved. */
     public final int regionID;
 
@@ -35,9 +38,6 @@ public class HostSendSequencedData extends EIEIOCommandMessage {
 
     /** The data. */
     public final EIEIODataMessage eieioDataMessage;
-
-    /** The length of the payload of the message. */
-    private static final int PAYLOAD_LENGTH = 2;
 
     /**
      * Create a message.

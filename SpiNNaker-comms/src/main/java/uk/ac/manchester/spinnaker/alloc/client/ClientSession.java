@@ -100,6 +100,9 @@ final class ClientSession implements Session {
     private static final Pattern CSRF_ID_RE =
             Pattern.compile("name=\"_csrf\" value=\"([-_A-Za-z0-9]+)\"");
 
+    /** Time between pings of the websocket. 30s. */
+    private static final int PING_DELAY = 30;
+
     private final URI baseUri;
 
     private final String username;
@@ -198,9 +201,6 @@ final class ClientSession implements Session {
         authorizeConnection(c, forStateChange);
         return c;
     }
-
-    /** Time between pings of the websocket. 30s. */
-    private static final int PING_DELAY = 30;
 
     @Override
     public ProxyProtocolClient websocket(URI url)

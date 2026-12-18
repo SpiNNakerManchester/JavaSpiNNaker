@@ -38,6 +38,8 @@ import uk.ac.manchester.spinnaker.messages.scp.FloodFillStart;
 /** A process for writing memory on multiple SpiNNaker chips at once. */
 class WriteMemoryFloodProcess extends TxrxProcess {
 
+    private static final float BPW = 4.0F;
+
     /**
      * Constructs a process for writing memory on multiple SpiNNaker chips.
      *
@@ -53,8 +55,6 @@ class WriteMemoryFloodProcess extends TxrxProcess {
             RetryTracker retryTracker) {
         super(connectionSelector, retryTracker);
     }
-
-    private static final float BPW = 4.0F;
 
     private static int numBlocks(int numBytes) {
         return (int) ceil(ceil(numBytes / BPW) / UDP_MESSAGE_MAX_SIZE);

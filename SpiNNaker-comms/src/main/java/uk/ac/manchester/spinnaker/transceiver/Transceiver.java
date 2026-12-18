@@ -235,6 +235,9 @@ public class Transceiver extends UDPTransceiver
      */
     private static final int LARGE_WRITE_PARALLEL_MESSAGE_COUNT = 4;
 
+    // CRC calculations of megabytes can take a bit
+    private static final int CRC_TIMEOUT = 2000;
+
     /** The version of the board being connected to. */
     private MachineVersion version;
 
@@ -1820,9 +1823,6 @@ public class Transceiver extends UDPTransceiver
         return new BMPReadSerialFlashProcess(bmpConnection(bmp), this)
                 .read(board, baseAddress, length);
     }
-
-    // CRC calculations of megabytes can take a bit
-    private static final int CRC_TIMEOUT = 2000;
 
     @Override
     @CheckReturnValue

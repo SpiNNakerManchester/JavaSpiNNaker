@@ -56,6 +56,8 @@ import uk.ac.manchester.spinnaker.messages.scp.ReadMemory;
 class GetMachineProcess extends TxrxProcess {
     private static final Logger log = getLogger(GetMachineProcess.class);
 
+    private static final int THROTTLED = 3;
+
     /** A dictionary of (x, y) &rarr; ChipInfo. */
     private final Map<ChipLocation, ChipSummaryInfo> chipInfo;
 
@@ -66,23 +68,6 @@ class GetMachineProcess extends TxrxProcess {
     private final Map<ChipLocation, EnumSet<Direction>> ignoreLinksMap;
 
     private final Integer maxSDRAMSize;
-
-    private static <T> Set<T> def(Set<T> c) {
-        return c == null ? Set.of() : c;
-    }
-
-    private static <K, V> Map<K, V> def(Map<K, V> m) {
-        return m == null ? Map.of() : m;
-    }
-
-    private static int clamp(int value, Integer limit) {
-        if (limit == null) {
-            return value;
-        }
-        return min(value, limit);
-    }
-
-    private static final int THROTTLED = 3;
 
     /**
      * Constructs a process to get a machine.
@@ -118,6 +103,21 @@ class GetMachineProcess extends TxrxProcess {
         this.ignoreLinksMap = def(ignoreLinksMap);
         this.maxSDRAMSize = maxSDRAMSize;
         this.chipInfo = new HashMap<>();
+    }
+
+    private static <T> Set<T> def(Set<T> c) {
+        return c == null ? Set.of() : c;
+    }
+
+    private static <K, V> Map<K, V> def(Map<K, V> m) {
+        return m == null ? Map.of() : m;
+    }
+
+    private static int clamp(int value, Integer limit) {
+        if (limit == null) {
+            return value;
+        }
+        return min(value, limit);
     }
 
     /**

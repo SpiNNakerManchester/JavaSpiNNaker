@@ -35,14 +35,6 @@ import uk.ac.manchester.spinnaker.messages.model.UnexpectedResponseCodeException
  * Calls {@code cmd_link_read()} in {@code scamp-cmd.c}.
  */
 public class ReadLink extends SCPRequest<ReadLink.Response> {
-    private static int validate(int size) {
-        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
-            throw new IllegalArgumentException(
-                    "size must be in range 1 to 256");
-        }
-        return size;
-    }
-
     /**
      * Constructs a read request on the core.
      *
@@ -77,6 +69,14 @@ public class ReadLink extends SCPRequest<ReadLink.Response> {
             MemoryLocation baseAddress, int size) {
         super(chip.getScampCore(), CMD_LINK_READ, baseAddress.address,
                 validate(size), link.id);
+    }
+
+    private static int validate(int size) {
+        if (size < 1 || size > UDP_MESSAGE_MAX_SIZE) {
+            throw new IllegalArgumentException(
+                    "size must be in range 1 to 256");
+        }
+        return size;
     }
 
     @Override

@@ -24,9 +24,6 @@ import static uk.ac.manchester.spinnaker.messages.Constants.WORD_SIZE;
  */
 public final class BMPConstants {
 
-    private BMPConstants() {
-    }
-
     /** Location in serial flash of blacklist. */
     public static final MemoryLocation SF_BL_ADDR = new MemoryLocation(0x100);
 
@@ -50,4 +47,6 @@ public final class BMPConstants {
     /** Byte used to blank out the space used for blacklists. */
     public static final byte BLACKLIST_BLANK = (byte) 255;
 
+    private BMPConstants() {
+    }
 }
