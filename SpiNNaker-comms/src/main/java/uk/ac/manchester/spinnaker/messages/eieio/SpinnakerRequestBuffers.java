@@ -63,10 +63,10 @@ public class SpinnakerRequestBuffers extends EIEIOCommandMessage
     public SpinnakerRequestBuffers(HasCoreLocation core, byte regionID,
                                   byte sequenceNum, int spaceAvailable) {
         super(SPINNAKER_REQUEST_BUFFERS);
-            this.core = core;
-            this.regionID = regionID;
-            this.sequenceNum = sequenceNum;
-            this.spaceAvailable = spaceAvailable;
+        this.core = core;
+        this.regionID = regionID;
+        this.sequenceNum = sequenceNum;
+        this.spaceAvailable = spaceAvailable;
     }
 
     SpinnakerRequestBuffers(ByteBuffer data) {
