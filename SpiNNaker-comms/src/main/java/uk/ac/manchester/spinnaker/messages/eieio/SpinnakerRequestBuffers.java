@@ -48,25 +48,25 @@ public class SpinnakerRequestBuffers extends EIEIOCommandMessage
     /** How much space is available. */
     public final int spaceAvailable;
 
-   /**
-    * Create an instance.
-    *
-    * @param core
-    *            The core being talked about.
-    * @param regionID
-    *            The memory region being talked about.
-    * @param sequenceNum
-    *            The message sequence number.
-    * @param spaceAvailable
-    *            The space available, in bytes.
-    */
+    /**
+     * Create an instance.
+     *
+     * @param core
+     *            The core being talked about.
+     * @param regionID
+     *            The memory region being talked about.
+     * @param sequenceNum
+     *            The message sequence number.
+     * @param spaceAvailable
+     *            The space available, in bytes.
+     */
     public SpinnakerRequestBuffers(HasCoreLocation core, byte regionID,
                                   byte sequenceNum, int spaceAvailable) {
-    super(SPINNAKER_REQUEST_BUFFERS);
-        this.core = core;
-        this.regionID = regionID;
-        this.sequenceNum = sequenceNum;
-        this.spaceAvailable = spaceAvailable;
+        super(SPINNAKER_REQUEST_BUFFERS);
+            this.core = core;
+            this.regionID = regionID;
+            this.sequenceNum = sequenceNum;
+            this.spaceAvailable = spaceAvailable;
     }
 
     SpinnakerRequestBuffers(ByteBuffer data) {
