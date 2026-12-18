@@ -37,18 +37,6 @@ import uk.ac.manchester.spinnaker.transceiver.TransceiverInterface;
 import static uk.ac.manchester.spinnaker.utils.MathUtils.ceildiv;
 
 class BoardWorker {
-    /** The transceiver for talking to the SpiNNaker machine. */
-    protected final TransceiverInterface txrx;
-
-    /** The Ethernet data for this board.*/
-    protected final Ethernet board;
-
-    /** The database holding the DS data.*/
-    private final DSEStorage storage;
-
-    /** The system wide app id.*/
-    private final int appId;
-
     /** The dimensions of the machine.*/
     protected final MachineDimensions machineDimensions;
 
@@ -86,6 +74,18 @@ class BoardWorker {
     private static final int APP_PTR_TABLE_BYTE_SIZE =
             APP_PTR_TABLE_HEADER_SIZE
             + (MAX_MEM_REGIONS * APP_PTR_TABLE_REGION_SIZE);
+
+    /** The transceiver for talking to the SpiNNaker machine. */
+    protected final TransceiverInterface txrx;
+
+    /** The Ethernet data for this board.*/
+    protected final Ethernet board;
+
+    /** The database holding the DS data.*/
+    private final DSEStorage storage;
+
+    /** The system wide app id.*/
+    private final int appId;
 
     /**
      * Create the base/Shared Board worker.

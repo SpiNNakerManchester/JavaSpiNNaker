@@ -20,9 +20,6 @@ package uk.ac.manchester.spinnaker.front_end;
  */
 final class CommandDescriptions {
 
-    private CommandDescriptions() {
-    }
-
     /** Description of {@code download} command. */
     static final String DOWNLOAD_DESC = "Retrieve recording regions using "
             + "classic SpiNNaker control protocol transfers.";
@@ -64,4 +61,7 @@ final class CommandDescriptions {
     static final String LISTEN_DESC =
             "Listen for unbooted SpiNNaker boards on the local "
             + "network. Depends on receiving broadcast UDP messages.";
+
+    private CommandDescriptions() {
+    }
 }

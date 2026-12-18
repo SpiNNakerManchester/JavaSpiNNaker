@@ -118,10 +118,6 @@ public final class LogControl {
 
     /** The names of appenders. */
     private final class Loggers {
-
-        private Loggers() {
-        }
-
         /** Main log appender. */
         static final String MAIN = "tofile";
 
@@ -130,26 +126,26 @@ public final class LogControl {
 
         /** Parallel (board-localised) operation log appender. */
         static final String PARALLEL = "parallog";
+
+        private Loggers() {
+        }
     }
 
     /** The names of relevant system properties. */
     private final class Props {
-
-        private Props() {
-        }
 
         /** Logging level property. */
         static final String LOGGING_LEVEL_NAME = "logging.level";
 
         /** UDP low-level logging level property. */
         static final String UDP_LOGGING = "logging.udp";
+
+        private Props() {
+        }
     }
 
     /** The names of actual loggers (class names). */
     private final class Classes {
-
-        private Classes() {
-        }
 
         /** Base for logging domains (package name). */
         static final String BASE = "uk.ac.manchester.spinnaker.";
@@ -173,13 +169,12 @@ public final class LogControl {
         /** Low-level logging domain. */
         static final String UDP_CONN = BASE + "connections.UDPConnection";
 
+        private Classes() {
+        }
     }
 
     /** The names of various attributes of logger components. */
     private final class Attrs {
-
-        private Attrs() {
-        }
 
         /** Control attribute. */
         static final String ADDITIVITY = "additivity";
@@ -195,13 +190,13 @@ public final class LogControl {
 
         /** Control attribute. */
         static final String TARGET = "target";
+
+        private Attrs() {
+        }
     }
 
     /** The patterns used by loggers. */
     private final class  Patterns {
-
-        private Patterns() {
-        }
 
         /** Console log message pattern. */
         static final String CON = "%p: %m%n";
@@ -212,5 +207,8 @@ public final class LogControl {
         /** Parallel (board-localised) log message pattern. */
         static final String PARALLEL =
                 "%d{HH:mm:ss.SSS} %-5p %c{1}:%L %X{boardRoot} %m%n";
+
+        private Patterns() {
+        }
     }
 }
