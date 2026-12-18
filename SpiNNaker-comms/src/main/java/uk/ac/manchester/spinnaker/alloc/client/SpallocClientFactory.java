@@ -122,13 +122,13 @@ public class SpallocClientFactory {
     // Amount to divide keepalive interval by to get actual keep alive delay
     private static final int KEEPALIVE_DIVIDER = 2;
 
-    private final URI baseUrl;
-
     /**
      * Cache of machines, which don't expire.
      */
     private static final Map<String, Machine> MACHINE_MAP =
             synchronizedMap(new HashMap<>());
+
+    private final URI baseUrl;
 
     /**
      * Create a factory that can talk to a given service.
@@ -356,10 +356,10 @@ public class SpallocClientFactory {
     }
 
     private abstract static class Common {
-        private final SpallocClient client;
-
         /** The client used to access the server. */
         final Session s;
+
+        private final SpallocClient client;
 
         Common(SpallocClient client, Session s) {
             this.client = client != null ? client : (SpallocClient) this;
