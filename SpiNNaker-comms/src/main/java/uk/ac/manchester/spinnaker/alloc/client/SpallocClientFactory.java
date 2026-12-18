@@ -88,6 +88,12 @@ import uk.ac.manchester.spinnaker.utils.Daemon;
  * usually need to be closed.
  */
 public class SpallocClientFactory {
+    /** Used to convert to/from JSON. */
+    static final JsonMapper JSON_MAPPER = JsonMapper.builder()
+            .findAndAddModules().disable(WRITE_DATES_AS_TIMESTAMPS)
+            .addModule(new JavaTimeModule())
+            .propertyNamingStrategy(KEBAB_CASE).build();
+
     private static final Logger log = getLogger(SpallocClientFactory.class);
 
     private static final String CONTENT_TYPE = "Content-Type";
@@ -115,12 +121,6 @@ public class SpallocClientFactory {
 
     // Amount to divide keepalive interval by to get actual keep alive delay
     private static final int KEEPALIVE_DIVIDER = 2;
-
-    /** Used to convert to/from JSON. */
-    static final JsonMapper JSON_MAPPER = JsonMapper.builder()
-            .findAndAddModules().disable(WRITE_DATES_AS_TIMESTAMPS)
-            .addModule(new JavaTimeModule())
-            .propertyNamingStrategy(KEBAB_CASE).build();
 
     private final URI baseUrl;
 

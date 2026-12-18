@@ -75,6 +75,12 @@ public final class ADCInfo implements Serializable {
 
     private static final int FAN2 = 2;
 
+    // Bottom 5 bits are meaningless
+    private static final int TEMP_MASK = 0b00011111;
+
+    // Upper byte is whole number of degrees C
+    private static final double TEMP_FACTOR = 256;
+
     /** fan<sub>0</sub> rotation rate. */
     @SARKField("fan_0")
     public final Double fan0;
@@ -178,12 +184,6 @@ public final class ADCInfo implements Serializable {
         fan1 = fanScale(fan[FAN1]);
         fan2 = fanScale(fan[FAN2]);
     }
-
-    // Bottom 5 bits are meaningless
-    private static final int TEMP_MASK = 0b00011111;
-
-    // Upper byte is whole number of degrees C
-    private static final double TEMP_FACTOR = 256;
 
     private static Double tempScale(int rawValue) {
         if (rawValue == BMP_MISSING_TEMP) {

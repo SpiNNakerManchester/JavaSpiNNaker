@@ -91,6 +91,9 @@ public class TxrxProcess {
      */
     protected static final int RETRY_DELAY_MS = 1;
 
+    /** The default for the timeout (in ms). */
+    protected static final int SCP_TIMEOUT;
+
     /**
      * The name of a <em>system property</em> that can override the default
      * timeouts. If specified as an integer, it gives the number of
@@ -114,9 +117,6 @@ public class TxrxProcess {
      * Packet minimum send interval, in <em>nanoseconds</em>.
      */
     private static final int INTER_SEND_INTERVAL_NS = 60000;
-
-    /** The default for the timeout (in ms). */
-    protected static final int SCP_TIMEOUT;
 
     /**
      * The maps of outstanding requests on each connection.

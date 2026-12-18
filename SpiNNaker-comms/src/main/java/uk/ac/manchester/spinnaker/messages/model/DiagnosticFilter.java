@@ -535,11 +535,11 @@ public class DiagnosticFilter {
         /** Source is not a local core. */
         NON_LOCAL(1);
 
-        /** The encoded value's bit index. */
-        public final int bit;
-
         private static final Map<Integer, Source> MAP =
                 makeEnumBackingMap(values(), v -> v.value);
+
+        /** The encoded value's bit index. */
+        public final int bit;
 
         private final int value;
 

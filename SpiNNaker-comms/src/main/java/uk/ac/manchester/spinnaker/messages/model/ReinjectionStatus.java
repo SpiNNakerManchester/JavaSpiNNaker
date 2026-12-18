@@ -22,20 +22,6 @@ import java.nio.ByteBuffer;
  * reinjection core (an "extra monitor" core).
  */
 public class ReinjectionStatus {
-    /**
-     * How to convert a timeout from mantissa and exponent into a single 8-bit
-     * float.
-     *
-     * @param mantissa
-     *            The timeout mantissa.
-     * @param exponent
-     *            The timeout exponent.
-     * @return The encoded value.
-     */
-    public static int encodeTimeout(int mantissa, int exponent) {
-        return (mantissa & MASK) | ((exponent & MASK) << SHIFT);
-    }
-
     /** Used to pick low nybble of value. */
     static final int MASK = 0xF;
 
@@ -103,6 +89,20 @@ public class ReinjectionStatus {
         this.linkDumps = buffer.getInt();
         this.processorDumps = buffer.getInt();
         this.flags = buffer.getInt();
+    }
+
+    /**
+     * How to convert a timeout from mantissa and exponent into a single 8-bit
+     * float.
+     *
+     * @param mantissa
+     *            The timeout mantissa.
+     * @param exponent
+     *            The timeout exponent.
+     * @return The encoded value.
+     */
+    public static int encodeTimeout(int mantissa, int exponent) {
+        return (mantissa & MASK) | ((exponent & MASK) << SHIFT);
     }
 
     /**
