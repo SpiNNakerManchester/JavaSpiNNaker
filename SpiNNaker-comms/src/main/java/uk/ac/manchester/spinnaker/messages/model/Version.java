@@ -31,11 +31,11 @@ public final class Version implements Comparable<Version> {
     // This RE is in Extended mode syntax, which COMMENTS enables
     private static final Pattern VERSION_RE = Pattern.compile(
             "  ^(\"?)               # A optional quote\n"
-                    + "(?<major>\\d+)       # A major version number\n"
-                    + "(?:\\.(?<minor>\\d+) # An optional minor version number\n"
-                    + "(?:\\.(?<revision>\\d+))? # An optional revision number\n"
-                    + ")?\\1$               # Back reference to optional quote\n",
-            Pattern.COMMENTS);
+            + "(?<major>\\d+)       # A major version number\n"
+            + "(?:\\.(?<minor>\\d+) # An optional minor version number\n"
+            + "(?:\\.(?<revision>\\d+))? # An optional revision number\n"
+            + ")?\\1$               # Back reference to optional quote\n",
+        Pattern.COMMENTS);
 
     /**
      * The major version number. Two versions are not compatible if they have
